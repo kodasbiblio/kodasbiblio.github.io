@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kodas Biblio</title>
+<meta name="theme-color" content="#163026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kodas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#163026;--g2:#1f4436;--y:#f5c518;--cr:light-dark(#f6efe2,#0f1f19);--card:light-dark(#fff,#18302a);--ink:light-dark(#163026,#f3ecdf);--mut:light-dark(#5a6b63,#a9b8b0);--line:light-dark(#e6dcc8,#2a4a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Poppins,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,6vw,34px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--cr)}
+header{background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header img{height:34px}
+.pill{background:var(--y);color:var(--g);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.off{background:#3c5a4e;color:#fff}
+section{display:none}section.on{display:block}
+.pad{padding:22px 16px}
+.hero{position:relative;color:#fff;background:var(--g)}
+.hero img{width:100%;height:min(58vh,440px);object-fit:cover;object-position:50% 45%}
+.hero div{position:absolute;inset:auto 0 0 0;padding:70px 18px 22px;background:linear-gradient(transparent,rgba(22,48,38,.95) 55%)}
+.hero h1{font-size:clamp(34px,9vw,48px);font-weight:800}
+.hero h1 b{display:block;color:var(--y)}
+.hero p{margin:8px 0 0;opacity:.9}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}
+.quick a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;text-decoration:none;font-weight:600;font-size:14px;min-height:44px}
+.quick svg{width:28px;height:28px;margin:0 auto 6px;display:block;stroke:var(--g);fill:none;stroke-width:1.8}
+:root:not([data-theme=light]) .quick svg{stroke:light-dark(var(--g),var(--y))}
+.offers{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 18px}
+.offer{flex:0 0 82%;scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;color:#fff;background:var(--g);min-height:230px}
+.offer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.offer div{position:relative;padding:18px;display:flex;flex-direction:column;height:100%;min-height:230px;justify-content:flex-end;background:linear-gradient(transparent 20%,rgba(22,48,38,.9))}
+.offer small{font-weight:600;font-size:13px}
+.offer h3{font-size:24px;font-weight:800;margin-top:4px}
+.offer .price{font:800 34px Montserrat,sans-serif;color:var(--y)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;padding:8px 16px 10px}
+.lbl a{font-size:14px;font-weight:600;color:light-dark(var(--g2),var(--y))}
+.sig{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;margin:0 16px 12px;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.sig img{width:110px;height:130px;object-fit:cover}
+.sig div{padding:14px 14px 14px 0;display:flex;flex-direction:column;justify-content:center}
+.sig p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.sig b{margin-top:6px;font-family:Montserrat;font-weight:800}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 16px 14px;position:sticky;top:calc(58px + env(safe-area-inset-top,0px));background:var(--cr);z-index:4;padding-top:10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+.note{margin:0 16px 14px;padding:10px 14px;border-radius:12px;background:light-dark(#fff6d6,#3a3210);font-size:14px}
+.sub{margin:0 16px 4px;color:var(--mut);font-size:15px}
+.cat h3{padding:14px 16px 6px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.item img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}
+.item div{flex:1}
+.item p{margin:0;color:var(--mut);font-size:14px}
+.item strong{font-weight:600}
+.item span{font:700 16px Montserrat,sans-serif;white-space:nowrap}
+.tag{display:inline-block;background:var(--y);color:var(--g);border-radius:6px;padding:0 6px;font-size:12px;font-weight:600;margin-left:6px;vertical-align:2px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input,select,textarea{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-size:16px;min-height:48px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chips label{display:block;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:10px 16px;cursor:pointer;min-height:44px}
+.chips input:checked+label{background:var(--g);color:#fff;border-color:var(--g)}
+.chips input:focus-visible+label{outline:3px solid var(--y)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--y);color:var(--g);font-weight:600;min-height:52px;padding:12px 18px;cursor:pointer;text-decoration:none;width:100%}
+.btn.g{background:var(--g);color:#fff}
+.btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.prev{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px;white-space:pre-line;font-size:15px}
+.msg{font-size:14px;color:var(--mut);min-height:21px;margin:0}
+.loyal{margin:16px;border-radius:22px;background:var(--g);color:#fff;padding:22px 18px;position:relative;overflow:hidden}
+.loyal img{height:30px}
+.loyal h2{margin:14px 0 4px;color:#fff}
+.loyal p{margin:0;opacity:.85;font-size:15px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0 8px}
+.stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.4);display:grid;place-items:center;font-style:normal;font-weight:800;font-family:Montserrat;font-size:13px;color:rgba(255,255,255,.5)}
+.stamps i.f{background:var(--y);border:0;color:var(--g)}
+.stamps i.gift{border-color:var(--y);color:var(--y);font-size:11px}
+.stamps svg{width:60%;height:60%;stroke:var(--g);fill:none;stroke-width:2}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.dlg.on{display:flex}
+.dlg>div{background:var(--cr);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 16px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.info{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.info p{margin:4px 0 0;color:var(--mut)}
+.hours div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.hours div:last-child{border:0}
+.hours .today{font-weight:600;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--g);display:flex;justify-content:center;z-index:10;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:560px}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 2px 10px;color:#cfe0d8;text-decoration:none;font-size:12px;min-height:56px}
+nav a.on{color:var(--y)}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sample{font-size:13px;color:var(--mut);padding:4px 16px 18px;margin:0}
+@media(prefers-reduced-motion:no-preference){.offers{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><img src="img/logo-blanc.png" alt="Kodas Biblio"><span class="pill" id="open">Ouvert aujourd'hui</span></header>
+
+<section id="v-accueil" class="on">
+  <div class="hero"><img src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1>Café, livres<b>& coworking</b></h1><p>Ton coin pour lire, bosser et bien manger.</p></div></div>
+  <div class="quick">
+    <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Le menu</a>
+    <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
+    <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Ma carte</a>
+  </div>
+  <div class="lbl"><h2>Les offres</h2></div>
+  <div class="offers" id="offers"></div>
+  <div class="lbl"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
+  <div id="sigs"></div>
+</section>
+
+<section id="v-menu">
+  <div class="pad" style="padding-bottom:6px"><h2>Le menu</h2></div>
+  <div class="tabs" id="cats"></div>
+    <div id="list"></div>
+</section>
+
+<section id="v-reserver">
+  <div class="pad">
+    <h2>Réserver une table</h2>
+    <p style="color:var(--mut);margin:8px 0 18px">Remplis, on prépare ton message, tu l'envoies en DM Instagram. On te confirme là-bas.</p>
+    <form id="f">
+      <div><span style="font-weight:500;font-size:15px">C'est pour</span>
+        <div class="chips" style="margin-top:6px" id="types"></div></div>
+      <label>Ton prénom<input id="nom" autocomplete="given-name" placeholder="ex. Yasmine" required></label>
+      <div class="row">
+        <label>Jour<input id="jour" type="date" required></label>
+        <label>Heure<input id="heure" type="time" value="20:00" required></label>
+      </div>
+      <label>Nombre de personnes<select id="pers"></select></label>
+      <label>Un mot pour nous (facultatif)<textarea id="mot" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
+      <div class="prev" id="prev"></div>
+      <a class="btn" id="dm" href="https://ig.me/m/kodas_biblio" target="_blank" rel="noopener">Copier et ouvrir le DM Instagram</a>
+      <button type="button" class="btn o" id="cp">Copier le message seulement</button>
+      <p class="msg" id="rmsg" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-fidelite">
+  <div class="loyal">
+    <img src="img/logo-blanc.png" alt="">
+    <h2 id="lt">Ma carte fidélité</h2>
+    <p id="ls">9 cafés achetés, le 10e est offert.</p>
+    <div class="stamps" id="stamps"></div>
+  </div>
+  <div class="pad" style="padding-top:4px;display:grid;gap:10px">
+    <button class="btn" id="add">Le serveur valide un café</button>
+    <p class="msg">Montre ton écran au comptoir : le serveur tape le code du jour.</p>
+    <button class="btn o" id="undo">Annuler le dernier tampon</button>
+  </div>
+  <p class="sample">Version de démonstration : la carte est gardée sur ce téléphone seulement. Elle sera reliée à l'app équipe ensuite.</p>
+</section>
+
+<section id="v-infos">
+  <div class="pad" style="padding-bottom:12px"><h2>Infos pratiques</h2></div>
+  <div class="info"><h3>Horaires</h3><div class="hours" id="hours" style="margin-top:8px"></div></div>
+  <div class="info"><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div>
+  <div class="info"><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div>
+  <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table en DM.</p></div>
+  <div class="info"><h3>Nous suivre</h3><p><a href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
+  <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
+</section>
+</div>
+
+<nav><div id="nav">
+  <a href="#accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Menu</a>
+  <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
+  <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Fidélité</a>
+  <a href="#infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</a>
+</div></nav>
+
+<div class="dlg" id="dlg"><div>
+  <h3>Code du serveur</h3>
+  <label>Code du jour<input id="code" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></label>
+  <p class="msg" id="cmsg" aria-live="polite"></p>
+  <button class="btn g" id="ok">Valider le tampon</button>
+  <button class="btn o" id="ko">Annuler</button>
+</div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const OFFERS=[
+  {img:'cookie.webp',k:'Kodas & Go, offre de lancement',t:'Un café + un cookie',p:'9,9 DT',s:'Cookie au choix : lotus, pistache ou chocolat noisette.'},
+  {img:'match.webp',k:'Pendant les matchs',t:'Ton soda offert',p:'avec chaque plat',s:'Valable pendant le match. Réserve ta table en DM.'},
+  {img:'cowork.webp',k:'Vacances scolaires',t:'Coworking gratuit',p:'avec une conso',s:'Mode révisions activé.'}
+];
+const MENU=[
+  {c:'Petit-déj',n:'Compose ton petit-déj, de 9h30 à 14h00',g:[
+    {h:'1. Choisis ton duo',i:[['Duo classique','4.5','Café + viennoiserie','duo-classique.webp'],['Duo tunisien','5.5','Café + mlewi. Sucré : chocolat ou beurre & chamia. Salé : fromage harissa','mlewi.webp'],['Duo fresh','6','Jus + viennoiserie'],['Duo healthy','6.5','Bowl granola + café'],['Duo gourmand','10','Café + omelette toast club, jambon ou thon, petite salade','omelette.webp'],['Duo parisien','10','Café + crêpe salée ou chocolat']]},
+    {h:'2. Ajoute tes extras',i:[['عظمتين في الزبدة','6','Signature. Fromage triangle, harissa, huile d\'olive, olives','nebli.webp'],['Ojja','6','Signature','ojja.webp'],['Plat Nébli','6.5','2 œufs à la coque, harissa, fromage, olives, huile d\'olive. Mlewi ou 2 toasts offerts','nebli-plat.webp'],['Plat Hlou','6.5','2 œufs à la coque, zibda, dattes, maajoun, chamia. Mlewi ou 2 toasts offerts','hlou.webp'],['Omelette','4'],['Mini salade tunisienne','3'],['Bsiisa','3.5'],['Grain d\'Or','3.5'],['Thon ou jambon','2']]},
+    {h:'Suppléments',i:[['Mlewi, œuf, fromage ou huile d\'olive','1']]}]},
+  {c:'Kodas & Go',n:'Offre de lancement, à emporter : un café + un cookie au choix',g:[{i:[['Café + cookie lotus','9.9','','cookie.webp'],['Café + cookie pistache','9.9','','cookie-pistache.webp'],['Café + cookie chocolat noisette','9.9','','cookie-choco.webp']]}]},
+  {c:'Coffee',g:[{i:[['Express','2.8'],['Express macchiato','3.2'],['Nescafé','3.2'],['Chocolat au lait','3.2'],['Americano','3.2'],['Direct latté','3.5','','direct.webp'],['Americano double','4'],['Café turc','4'],['Cappuccino','4'],['Hot chocolate','5','','hotchoc.webp'],['Hot choco marshmallows','7']]}]},
+  {c:'Tea',g:[{i:[['Thé vert','3','','the-vert.webp'],['Thé noir','3'],['Thé au jasmin','3'],['Vert miel','4'],['Vert fruits secs','4.5'],['Infusion tea','4.5'],['Iced green nature','5'],['Iced yellow citron','7'],['Iced bleu turquoise','7'],['Iced red pinky','7']]}]},
+  {c:'Macchiato',n:'Hot coffee',g:[{h:'Arôme',i:[['Caramel','6'],['Noisette','6'],['Vanille','6'],['Bleu latte','6']]},{h:'Crème',i:[['Chocolat','6'],['Oreo','7'],['Spèculoos','7'],['Bueno','7'],['Pistachio','7.5']]}]},
+  {c:'Frappuccino',n:'Iced coffee',g:[{i:[['Healthy americano','6.5'],['Caramel','7.5'],['Noisette','7.5'],['Vanille','7.5'],['Bleu ice latte','7.5'],['Chocolat','8.5'],['Bueno','9.5'],['Oreo','9.5'],['Spèculoos','9.5'],['Pistache','9.5']]}]},
+  {c:'Iced coffee',n:'Classique',g:[{i:[['Latte','5'],['Americano','5'],['Chocolat','6.5'],['Bleu latte','6.5'],['Caramel','6.5'],['Noisette','6.5'],['Vanille','6.5']]}]},
+  {c:'Jus & smoothies',g:[{i:[['Citron','4'],['Orange','4'],['Banane','6'],['Fraise','6'],['Orange banane','6.5'],['Énergétique','7.5'],['Detox','7.5'],['Winter detox','9.5'],['Power green boost','9.5'],['Black énergétique','9.5']]}]},
+  {c:'Milk-shake',g:[{i:[['Banane','7'],['Chocolat','7'],['Banane chocolat','9'],['Banane vanille','9'],['Oreo vanille','9'],['Fruits rouges','9'],['Fraise vanille','9.5'],['Framboise fraise','9.5'],['Pistache black choco','10']]}]},
+  {c:'Mojito',g:[{i:[['Virgin','7'],['Bleu sky','8.5'],['Red bloody','8.5'],['Piña colada','8.5'],['Water-melon','8.5'],['Melon','8.5'],['Power-bull','12']]}]},
+  {c:'Sucré',n:'Pancakes, gaufres, crêpes',g:[{i:[['Black','8','Chocolat'],['Benna','10','Chocolat, banane ou fruits de saison'],['Soft healthy','12','Fruits de saison, miel, beurre de cacahuètes'],['Spechoco','12.5','Chocolat, spéculoos, fruits de saison'],['Buenochoco','13.5','Chocolat, bueno, fruits de saison'],['Pinky','14','Chocolat, framboise, fruits de saison','pinky.webp'],['Trendy caramel pancakes','14','Caramel, chocolat, fruits de saison'],['Trendy noisette pancakes','14','Noisette, chocolat, fruits de saison']]}]},
+  {c:'Salé',g:[
+    {h:'Omelette toasts club',i:[['Basic','8','','omelette.webp'],['Jambon','10'],['Pepperoni','10'],['Thon','10'],['Escalope','13'],['Cordon bleu','14']]},
+    {h:'Ciabatta ou toasts',i:[['Jambon','6'],['Thon','7'],['Pepperoni','7'],['Escalope','8'],['Cordon bleu','9.5']]},
+    {h:'Tacos ou mlewi',i:[['Jambon','6.5','','tacos-jambon.webp'],['Thon','7','','tacos-thon.webp'],['Pepperoni','7'],['Escalope','8','','tacos-escalope.webp'],['Cordon bleu','9.5']]},
+    {h:'Crêpes ou gaufres',i:[['Jambon','10'],['Thon','10'],['Tunisienne','12'],['Escalope','13'],['Pizza','12'],['French','12']]},
+    {h:'Healthy',i:[['Pizza healthy','15','Pâte aux flocons d\'avoine','pizza-healthy.webp']]},
+    {h:'Suppléments',i:[['Frites','2'],['Cheddar','2.5'],['Thon','3'],['Jambon','3'],['Double','2.5']]}]}
+];
+const SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],['Hot chocolate','5','Chaud, onctueux, gourmand','hotchoc.webp'],['Duo tunisien','5.5','Café + mlewi, de 9h30 à 14h','mlewi.webp']];
+const fp=p=>String(p).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+$('offers').innerHTML=OFFERS.map(o=>`<div class="offer"><img src="img/${o.img}" alt=""><div><small>${esc(o.k)}</small><h3>${esc(o.t)}</h3><span class="price">${esc(o.p)}</span><small style="font-weight:400;opacity:.9">${esc(o.s)}</small></div></div>`).join('');
+$('sigs').innerHTML=SIGS.map(([n,p,d,img,from])=>`<a class="sig" href="#menu" style="text-decoration:none"><img src="img/${img}" alt="${esc(n)}"><div><h3>${esc(n)}</h3><p>${esc(d)}</p><b>${from?'dès ':''}${fp(p)} DT</b></div></a>`).join('');
+
+let cat=0;
+const drawMenu=()=>{
+  $('cats').innerHTML=MENU.map((m,i)=>`<button type="button" data-i="${i}" class="${i===cat?'on':''}">${esc(m.c)}</button>`).join('');
+  const M=MENU[cat];$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img])=>`<div class="item">${img?`<img src="img/${img}" alt="">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${fp(p)} DT</span></div>`).join('')+`</div>`).join('');
+};
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.i;drawMenu()}});
+drawMenu();
+
+const TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
+$('types').innerHTML=TYPES.map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${t}" ${i?'':'checked'}><label for="t${i}">${t}</label>`).join('');
+$('pers').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}${i===11?'+':''}</option>`).join('');
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+$('jour').min=iso(now);if(!$('jour').value)$('jour').value=iso(now);
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const text=()=>{
+  const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
+  const [y,m,d]=($('jour').value||iso(now)).split('-').map(Number);
+  const dt=new Date(y,m-1,d);
+  const mot=$('mot').value.trim();
+  return `Bonjour Kodas ! Je voudrais réserver : ${t.toLowerCase()}\nPrénom : ${$('nom').value.trim()||'…'}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
+};
+const prev=()=>{
+  $('prev').textContent=text();
+  const [y,m,d]=($('jour').value||'').split('-').map(Number);
+  $('rmsg').textContent=(y&&new Date(y,m-1,d).getDay()===1)?'Attention : le lundi, Kodas est fermé.':'';
+};
+$('f').addEventListener('input',prev);$('f').addEventListener('change',prev);prev();
+const copy=async()=>{try{await navigator.clipboard.writeText(text());return true}catch(e){return false}};
+$('dm').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié. Colle-le dans le DM Instagram de @kodas_biblio.':'Copie impossible ici : recopie le message ci-dessus dans le DM.'});
+$('cp').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié.':'Copie impossible ici : sélectionne le message ci-dessus.'});
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+const KEY='kodas-fidelite';
+let st={n:0,gifts:0};
+try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cup='<svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></svg>';
+const drawCard=()=>{
+  $('stamps').innerHTML=Array.from({length:10},(_,i)=>i<st.n?`<i class="f">${cup}</i>`:i===9?'<i class="gift">Offert</i>':`<i>${i+1}</i>`).join('');
+  const left=9-st.n;
+  $('ls').textContent=st.n>=9?'Ton prochain café est offert ! Montre cet écran au comptoir.':`Encore ${left} café${left>1?'s':''} et le 10e est offert.`+(st.gifts?` Déjà ${st.gifts} café${st.gifts>1?'s':''} offert${st.gifts>1?'s':''}.`:'');
+  $('add').textContent=st.n>=9?'Le serveur valide le café offert':'Le serveur valide un café';
+};
+drawCard();
+const CODE='2027';
+$('add').addEventListener('click',()=>{$('code').value='';$('cmsg').textContent='';$('dlg').classList.add('on');$('code').focus()});
+$('ko').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('ok').addEventListener('click',()=>{
+  if($('code').value!==CODE){$('cmsg').textContent='Code incorrect. Demande au serveur.';return}
+  if(st.n>=9){st.n=0;st.gifts++}else st.n++;
+  save();drawCard();$('dlg').classList.remove('on');
+});
+$('undo').addEventListener('click',()=>{if(st.n>0){st.n--;save();drawCard()}});
+
+const H=[['Mardi','9h30 – 22h00'],['Mercredi','9h30 – 22h00'],['Jeudi','9h30 – 22h00'],['Vendredi','9h30 – 22h00'],['Samedi','9h30 – 22h00'],['Dimanche','9h30 – 22h00'],['Lundi','Fermé']];
+const today=JOURS[now.getDay()];
+$('hours').innerHTML=H.map(([d,h])=>`<div class="${d.toLowerCase()===today?'today':''}"><span>${d}</span><span>${h}</span></div>`).join('');
+const op=$('open');
+{const m=now.getHours()*60+now.getMinutes();if(now.getDay()===1){op.textContent='Fermé le lundi';op.classList.add('off')}else if(m<570||m>=1320){op.textContent='Fermé · ouvre à 9h30';op.classList.add('off')}else op.textContent='Ouvert jusqu\'à 22h'}
+
+const V=['accueil','menu','reserver','fidelite','infos'];
+const route=()=>{
+  const h=location.hash.slice(1);const v=V.includes(h)?h:'accueil';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  window.scrollTo(0,0);
+};
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
+</body>
+</html>
