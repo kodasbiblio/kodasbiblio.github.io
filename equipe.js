@@ -12,7 +12,7 @@ const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.
 const DEF_TASKS=['Ouvrir la salle et allumer les lumières','Machine à café chaude + test express','Vitrine remplie (cookies, viennoiseries)','Photo de la vitrine pour la story','Fond de caisse compté','Wifi + prises coworking vérifiées','Tables essuyées à la fermeture','Caisse comptée et notée'];
 
 let sb, CTX, toast;
-const S={tab:'tables',cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
+const S={msgs:[],msgF:'new',tab:'tables',cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
 const menu=()=>CTX.getMenu(), tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const dayData=()=>S.day||{tasks:DEF_TASKS.map(t=>({t,done:false})),notes:'',fond:0,dep:[]};
@@ -30,11 +30,12 @@ const store={
 async function loadOrders(){S.orders=(await chk(sb.from('orders').select('data').eq('day',TODAY))).map(r=>r.data)}
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
 async function loadDay(){const r=await chk(sb.from('days').select('data').eq('day',TODAY));S.day=r[0]?.data||null}
+async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
 async function loadCaisse(){S.caisseOrders=S.caisseDay===TODAY?null:(await chk(sb.from('orders').select('data').eq('day',S.caisseDay))).map(r=>r.data);render()}
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY){TODAY=d;S.caisseDay=d}
-  try{await Promise.all([loadOrders(),loadStock(),loadDay()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
+  try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
   render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
@@ -42,15 +43,20 @@ function live(){
   sb.channel('equipe').on('postgres_changes',{event:'*',schema:'public',table:'orders'},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'stock'},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'days'},soon)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ding();toast('Nouveau : '+(KIND[p.new?.kind]||'message')+' de '+(p.new?.name||'client'));soon()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},soon)
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},soon)
     .subscribe(s=>{if(s==='SUBSCRIBED')sync('En direct','#f4c430')});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll()});
   setInterval(loadAll,60000);
 }
 
 // ---------- nav ----------
-const IC={tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',caisse:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h4M7 16h10"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const TABS=[['tables','Tables'],['caisse','Caisse'],['stock','Stock'],['journee','Journée'],['gestion','Gestion']];
-function nav(){$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
+const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',caisse:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h4M7 16h10"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee','Journée'],['gestion','Gestion']];
+const unread=()=>S.msgs.filter(m=>m.status==='new').length;
+function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas équipe';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
+function nav(){$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${k==='messages'&&unread()?`<i class="bdg">${unread()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
 
 // ---------- calculs ----------
 const sum=o=>o.items.reduce((a,i)=>a+i.price*i.qty,0);
@@ -103,6 +109,45 @@ V.stock=()=>{
   <p class="note">Les articles du menu reliés à un stock (Gestion → Menu → article → « Baisse le stock ») le font baisser à chaque encaissement.</p>
   <div class="card"><h3 style="margin-top:0">Ajouter un article</h3><div class="grid2"><input id="nsN" placeholder="Nom (ex. Sucre)"><input id="nsU" placeholder="Unité (kg, pièces…)"></div><button id="nsAdd" style="width:100%;margin-top:8px">Ajouter</button></div>`;
 };
+const KIND={reservation:'Réservation',message:'Message',commande:'Commande'};
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='216'+d;return d};
+const when=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/60000);return m<60?ago(+d):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const pushState=()=>!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)?'none':Notification.permission==='granted'&&ls.get('push',false)?'on':Notification.permission==='denied'?'denied':'off';
+V.messages=()=>{
+  const ps=pushState();
+  const list=S.msgF==='new'?S.msgs.filter(m=>m.status!=='done'):S.msgs;
+  const card=m=>{const d=m.data||{},wa=waNum(m.phone),first=(m.name||'').split(' ')[0];
+    const items=m.kind==='commande'&&Array.isArray(d.items)?`<div class="card" style="background:var(--soft);border:0;margin:8px 0">${d.items.map(i=>`<div class="row"><span class="grow">${esc(i.q)} × ${esc(i.n)}</span><b>${fmt((+i.p||0)*(+i.q||0))}</b></div>`).join('')}<div class="total"><span>Total</span><span>${fmt(d.total)}</span></div><p class="note">${esc(d.mode||'')}${d.table?' · table '+esc(d.table):''}${d.note?' · '+esc(d.note):''}</p></div>`:`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
+    return `<div class="card mcard ${m.status}">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
+      <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
+      ${items}
+      <div class="btns">${wa?`<a class="ebtn wa" data-mread="${m.id}" href="https://wa.me/${wa}?text=${encodeURIComponent('Bonjour '+first+', ici Kodas Biblio ! ')}" target="_blank" rel="noopener">WhatsApp</a><a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
+      ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
+      <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
+  return `<h2>Messages des clients</h2>
+  <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow" style="flex:1">${ps==='on'?'🔔 Notifications activées sur cet appareil.':ps==='denied'?'Notifications bloquées : autorise-les dans les réglages du navigateur (cadenas à côté de l\'adresse).':ps==='none'?'Ce navigateur ne gère pas les notifications. Sur iPhone : ajoute d\'abord l\'app à l\'écran d\'accueil.':'Reçois une notification pour chaque message et chaque commande.'}</span>${ps==='off'?'<button class="acc" id="pushOn">Activer les notifications</button>':ps==='on'?'<button id="pushOn">Réactiver</button>':''}</div>
+  <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${S.msgs.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${S.msgs.length})</button></div>
+  ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations, messages et commandes envoyés depuis l\'app client arrivent ici.</p>'}`;
+};
+async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
+let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function enablePush(){
+  if(pushState()==='none'){toast('Notifications impossibles sur ce navigateur');return}
+  try{
+    const perm=await Notification.requestPermission();if(perm!=='granted'){render();toast('Notifications refusées');return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const C=window.KODAS_SUPABASE,{data:{session}}=await sb.auth.getSession();
+    const r=await fetch(C.url.replace(/\/$/,'')+'/functions/v1/notify',{headers:{apikey:C.key,Authorization:'Bearer '+(session?.access_token||C.key)}});
+    const {publicKey}=await r.json();if(!publicKey)throw new Error('clé introuvable');
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&ls.get('pushkey','')!==publicKey){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});
+    await chk(sb.from('push_subscriptions').upsert({endpoint:sub.endpoint,data:sub.toJSON(),email:session?.user?.email||null}));
+    ls.set('push',true);ls.set('pushkey',publicKey);render();toast('Notifications activées');
+  }catch(e){console.warn(e);toast('Activation impossible : '+(e.message||e))}
+}
 V.journee=()=>{
   const d=dayData(),st=stats(S.orders),op=openOrders(),low=lowStock();const done=d.tasks.filter(t=>t.done).length;
   return `<h2>Journée</h2>
@@ -164,6 +209,7 @@ function bind(){
   $('eqWho').addEventListener('click',()=>askName());
   const root=$('eq');
   root.addEventListener('click',async e=>{
+    const ml=e.target.closest('[data-mread]');if(ml){const m=S.msgs.find(x=>x.id==ml.dataset.mread);if(m&&m.status==='new')setMsg(m.id,{status:'read'});return}
     const sl=e.target.closest('[data-stedit]');if(sl){e.preventDefault();stockSheet(sl.dataset.stedit);return}
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.table!==undefined){if(!S.me){askName(()=>openTable(d.table));return}openTable(d.table);return}
@@ -185,6 +231,10 @@ function bind(){
     if(b.id==='addDep'){const l=$('depL').value.trim(),a=num($('depA').value);if(!l||!a)return;const v=structuredClone(dayData());v.dep.push({label:l,amount:a,by:S.me});b.blur();$('depL').value='';$('depA').value='';store.saveDay(v).catch(writeErr);return}
     if(d.deldep!==undefined){const v=structuredClone(dayData());v.dep.splice(+d.deldep,1);store.saveDay(v).catch(writeErr);return}
     if(b.id==='copyZ'){copyZ();return}
+    if(d.mf){S.msgF=d.mf;render();return}
+    if(d.mst){setMsg(d.mid,{status:d.mst});return}
+    if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
+    if(b.id==='pushOn'){enablePush();return}
   });
   root.addEventListener('change',e=>{
     const t=e.target,d=t.dataset;
@@ -211,7 +261,7 @@ async function copyZ(){
 }
 
 return {
-  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   refresh:render
 };
