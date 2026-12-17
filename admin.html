@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kodas équipe</title>
 <link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-admin.png">
+<link rel="icon" href="icon-admin-192.png">
+<meta name="apple-mobile-web-app-title" content="Kodas Admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#163026">
-<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +129,7 @@ textarea{min-height:70px}
 </head>
 <body>
 <div class="app">
-<header><img src="img/logo-blanc.png" alt="Kodas"><b>ÉQUIPE</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="out" hidden>Sortir</button></header>
+<header><img src="img/logo-blanc.png" alt="Kodas"><b>ÉQUIPE</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="inst" hidden>Installer</button><button id="out" hidden>Sortir</button></header>
 
 <div id="v-setup" class="login" hidden>
   <h2>Pas encore branché</h2>
@@ -233,6 +236,7 @@ textarea{min-height:70px}
 <script src="config.js"></script>
 <script src="equipe.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+<script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').hidden=false});document.getElementById('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;document.getElementById('inst').hidden=true});addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true);</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=i=>document.getElementById(i);
