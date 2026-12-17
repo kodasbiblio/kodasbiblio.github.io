@@ -329,7 +329,7 @@ drawHours();
 const apply=D=>{
   if(!D||!D.items||!D.categories)return;
   const t=iso(new Date());
-  MENU=D.categories.filter(c=>c.visible).map(c=>{
+  MENU=D.categories.filter(c=>c.visible&&!c.staff_only).map(c=>{
     const g=[];D.items.filter(i=>i.category_id===c.id&&i.visible).forEach(i=>{
       let last=g[g.length-1];if(!last||last.h!==(i.section||'')){last={h:i.section||'',i:[]};g.push(last)}
       last.i.push([i.name,String(+i.price),i.description||'',i.photo_url||'',!i.available]);
