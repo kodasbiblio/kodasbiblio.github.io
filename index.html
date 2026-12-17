@@ -30,6 +30,8 @@ header img{height:34px}
 .pill{background:var(--y);color:var(--g);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .pill.off{background:#3c5a4e;color:#fff}
 section{display:none}section.on{display:block}
+.annonce{margin:0;background:var(--y);color:var(--g);font-weight:600;padding:10px 16px;text-align:center}
+.item.ko{opacity:.55}.item.ko span{font-size:13px}
 .pad{padding:22px 16px}
 .hero{position:relative;color:#fff;background:var(--g)}
 .hero img{width:100%;height:min(58vh,440px);object-fit:cover;object-position:50% 45%}
@@ -115,7 +117,8 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 <header><img src="img/logo-blanc.png" alt="Kodas Biblio"><span class="pill" id="open">Ouvert aujourd'hui</span></header>
 
 <section id="v-accueil" class="on">
-  <div class="hero"><img src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1>Café, livres<b>& coworking</b></h1><p>Ton coin pour lire, bosser et bien manger.</p></div></div>
+  <p class="annonce" id="annonce" hidden></p>
+  <div class="hero"><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1><span id="heroT">Café, livres</span><b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <div class="quick">
     <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Le menu</a>
     <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
@@ -123,7 +126,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   </div>
   <div class="lbl"><h2>Les offres</h2></div>
   <div class="offers" id="offers"></div>
-  <div class="lbl"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
+  <div class="lbl" id="lbl-sigs"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
   <div id="sigs"></div>
 </section>
 
@@ -167,16 +170,18 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
     <p class="msg">Montre ton écran au comptoir : le serveur tape le code du jour.</p>
     <button class="btn o" id="undo">Annuler le dernier tampon</button>
   </div>
-  <p class="sample">Version de démonstration : la carte est gardée sur ce téléphone seulement. Elle sera reliée à l'app équipe ensuite.</p>
+  <p class="sample">La carte est gardée sur ce téléphone.</p>
 </section>
 
 <section id="v-infos">
   <div class="pad" style="padding-bottom:12px"><h2>Infos pratiques</h2></div>
   <div class="info"><h3>Horaires</h3><div class="hours" id="hours" style="margin-top:8px"></div></div>
+  <div id="infos">
   <div class="info"><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div>
   <div class="info"><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div>
   <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table en DM.</p></div>
-  <div class="info"><h3>Nous suivre</h3><p><a href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
+  </div>
+  <div class="info"><h3>Nous suivre</h3><p><a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 </div>
@@ -197,15 +202,16 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <button class="btn o" id="ko">Annuler</button>
 </div></div>
 
+<script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
-const OFFERS=[
+let OFFERS=[
   {img:'cookie.webp',k:'Kodas & Go, offre de lancement',t:'Un café + un cookie',p:'9,9 DT',s:'Cookie au choix : lotus, pistache ou chocolat noisette.'},
   {img:'match.webp',k:'Pendant les matchs',t:'Ton soda offert',p:'avec chaque plat',s:'Valable pendant le match. Réserve ta table en DM.'},
   {img:'cowork.webp',k:'Vacances scolaires',t:'Coworking gratuit',p:'avec une conso',s:'Mode révisions activé.'}
 ];
-const MENU=[
+let MENU=[
   {c:'Petit-déj',n:'Compose ton petit-déj, de 9h30 à 14h00',g:[
     {h:'1. Choisis ton duo',i:[['Duo classique','4.5','Café + viennoiserie','duo-classique.webp'],['Duo tunisien','5.5','Café + mlewi. Sucré : chocolat ou beurre & chamia. Salé : fromage harissa','mlewi.webp'],['Duo fresh','6','Jus + viennoiserie'],['Duo healthy','6.5','Bowl granola + café'],['Duo gourmand','10','Café + omelette toast club, jambon ou thon, petite salade','omelette.webp'],['Duo parisien','10','Café + crêpe salée ou chocolat']]},
     {h:'2. Ajoute tes extras',i:[['عظمتين في الزبدة','6','Signature. Fromage triangle, harissa, huile d\'olive, olives','nebli.webp'],['Ojja','6','Signature','ojja.webp'],['Plat Nébli','6.5','2 œufs à la coque, harissa, fromage, olives, huile d\'olive. Mlewi ou 2 toasts offerts','nebli-plat.webp'],['Plat Hlou','6.5','2 œufs à la coque, zibda, dattes, maajoun, chamia. Mlewi ou 2 toasts offerts','hlou.webp'],['Omelette','4'],['Mini salade tunisienne','3'],['Bsiisa','3.5'],['Grain d\'Or','3.5'],['Thon ou jambon','2']]},
@@ -228,23 +234,29 @@ const MENU=[
     {h:'Healthy',i:[['Pizza healthy','15','Pâte aux flocons d\'avoine','pizza-healthy.webp']]},
     {h:'Suppléments',i:[['Frites','2'],['Cheddar','2.5'],['Thon','3'],['Jambon','3'],['Double','2.5']]}]}
 ];
-const SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],['Hot chocolate','5','Chaud, onctueux, gourmand','hotchoc.webp'],['Duo tunisien','5.5','Café + mlewi, de 9h30 à 14h','mlewi.webp']];
+let SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],['Hot chocolate','5','Chaud, onctueux, gourmand','hotchoc.webp'],['Duo tunisien','5.5','Café + mlewi, de 9h30 à 14h','mlewi.webp']];
 const fp=p=>String(p).replace('.',',');
+const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
-$('offers').innerHTML=OFFERS.map(o=>`<div class="offer"><img src="img/${o.img}" alt=""><div><small>${esc(o.k)}</small><h3>${esc(o.t)}</h3><span class="price">${esc(o.p)}</span><small style="font-weight:400;opacity:.9">${esc(o.s)}</small></div></div>`).join('');
-$('sigs').innerHTML=SIGS.map(([n,p,d,img,from])=>`<a class="sig" href="#menu" style="text-decoration:none"><img src="img/${img}" alt="${esc(n)}"><div><h3>${esc(n)}</h3><p>${esc(d)}</p><b>${from?'dès ':''}${fp(p)} DT</b></div></a>`).join('');
+const drawHome=()=>{
+$('offers').innerHTML=OFFERS.map(o=>`<div class="offer">${o.img?`<img src="${esc(ph(o.img))}" alt="">`:''}<div><small>${esc(o.k||'')}</small><h3>${esc(o.t)}</h3><span class="price">${esc(o.p||'')}</span><small style="font-weight:400;opacity:.9">${esc(o.s||'')}</small></div></div>`).join('');
+$('sigs').innerHTML=SIGS.map(([n,p,d,img,from])=>`<a class="sig" href="#menu" style="text-decoration:none">${img?`<img src="${esc(ph(img))}" alt="${esc(n)}">`:''}<div><h3>${esc(n)}</h3><p>${esc(d||'')}</p><b>${from?'dès ':''}${fp(p)} DT</b></div></a>`).join('');
+$('lbl-sigs').hidden=!SIGS.length;$('offers').hidden=!OFFERS.length;
+};
+drawHome();
 
 let cat=0;
 const drawMenu=()=>{
   $('cats').innerHTML=MENU.map((m,i)=>`<button type="button" data-i="${i}" class="${i===cat?'on':''}">${esc(m.c)}</button>`).join('');
-  const M=MENU[cat];$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img])=>`<div class="item">${img?`<img src="img/${img}" alt="">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${fp(p)} DT</span></div>`).join('')+`</div>`).join('');
+  if(cat>=MENU.length)cat=0;const M=MENU[cat];if(!M){$('cats').innerHTML='';$('list').innerHTML='';return}$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span></div>`).join('')+`</div>`).join('');
 };
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.i;drawMenu()}});
 drawMenu();
 
-const TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
-$('types').innerHTML=TYPES.map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${t}" ${i?'':'checked'}><label for="t${i}">${t}</label>`).join('');
+let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
+const drawTypes=()=>{$('types').innerHTML=TYPES.map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${esc(t)}" ${i?'':'checked'}><label for="t${i}">${esc(t)}</label>`).join('')};
+drawTypes();
 $('pers').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}${i===11?'+':''}</option>`).join('');
 const pad=n=>String(n).padStart(2,'0');
 const now=new Date();
@@ -265,7 +277,7 @@ const prev=()=>{
 };
 $('f').addEventListener('input',prev);$('f').addEventListener('change',prev);prev();
 const copy=async()=>{try{await navigator.clipboard.writeText(text());return true}catch(e){return false}};
-$('dm').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié. Colle-le dans le DM Instagram de @kodas_biblio.':'Copie impossible ici : recopie le message ci-dessus dans le DM.'});
+$('dm').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié. Colle-le dans le DM Instagram de @'+IG+'.':'Copie impossible ici : recopie le message ci-dessus dans le DM.'});
 $('cp').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié.':'Copie impossible ici : sélectionne le message ci-dessus.'});
 $('f').addEventListener('submit',e=>e.preventDefault());
 
@@ -281,7 +293,7 @@ const drawCard=()=>{
   $('add').textContent=st.n>=9?'Le serveur valide le café offert':'Le serveur valide un café';
 };
 drawCard();
-const CODE='2027';
+let CODE='2027',IG='kodas_biblio';
 $('add').addEventListener('click',()=>{$('code').value='';$('cmsg').textContent='';$('dlg').classList.add('on');$('code').focus()});
 $('ko').addEventListener('click',()=>$('dlg').classList.remove('on'));
 $('ok').addEventListener('click',()=>{
@@ -291,11 +303,66 @@ $('ok').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{if(st.n>0){st.n--;save();drawCard()}});
 
-const H=[['Mardi','9h30 – 22h00'],['Mercredi','9h30 – 22h00'],['Jeudi','9h30 – 22h00'],['Vendredi','9h30 – 22h00'],['Samedi','9h30 – 22h00'],['Dimanche','9h30 – 22h00'],['Lundi','Fermé']];
-const today=JOURS[now.getDay()];
-$('hours').innerHTML=H.map(([d,h])=>`<div class="${d.toLowerCase()===today?'today':''}"><span>${d}</span><span>${h}</span></div>`).join('');
-const op=$('open');
-{const m=now.getHours()*60+now.getMinutes();if(now.getDay()===1){op.textContent='Fermé le lundi';op.classList.add('off')}else if(m<570||m>=1320){op.textContent='Fermé · ouvre à 9h30';op.classList.add('off')}else op.textContent='Ouvert jusqu\'à 22h'}
+let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
+let SET={};
+const NOMS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const hm=t=>{const [a,b]=String(t).split(':');return a.replace(/^0/,'')+'h'+b};
+const mins=t=>{const [a,b]=String(t).split(':').map(Number);return a*60+b};
+const drawHours=()=>{
+  const by={};HRS.forEach(h=>by[h[0]]=h);
+  const order=[2,3,4,5,6,0,1];
+  $('hours').innerHTML=order.map(d=>{const h=by[d]||[d];return `<div class="${d===now.getDay()?'today':''}"><span>${NOMS[d]}</span><span>${h[1]&&h[2]?hm(h[1])+' – '+hm(h[2]):'Fermé'}</span></div>`}).join('');
+  const op=$('open');op.classList.remove('off');
+  const m=now.getHours()*60+now.getMinutes(),h=by[now.getDay()]||[now.getDay()];
+  const next=()=>{for(let i=1;i<=7;i++){const n=by[(now.getDay()+i)%7];if(n&&n[1])return (i===1?'demain ':NOMS[n[0]].toLowerCase()+' ')+'à '+hm(n[1])}return ''};
+  if(SET.closed_today){op.textContent='Fermé aujourd\'hui';op.classList.add('off')}
+  else if(!h[1]||!h[2]){op.textContent='Fermé le '+NOMS[now.getDay()].toLowerCase();op.classList.add('off')}
+  else if(m<mins(h[1])){op.textContent='Fermé · ouvre à '+hm(h[1]);op.classList.add('off')}
+  else if(m>=mins(h[2])){op.textContent='Fermé · ouvre '+next();op.classList.add('off')}
+  else op.textContent='Ouvert jusqu\'à '+hm(h[2]);
+  const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
+  $('annonce').hidden=!an;$('annonce').textContent=an||'';
+};
+drawHours();
+
+/* ---- Données en direct depuis Supabase (si configuré) ---- */
+const apply=D=>{
+  if(!D||!D.items||!D.categories)return;
+  const t=iso(new Date());
+  MENU=D.categories.filter(c=>c.visible).map(c=>{
+    const g=[];D.items.filter(i=>i.category_id===c.id&&i.visible).forEach(i=>{
+      let last=g[g.length-1];if(!last||last.h!==(i.section||'')){last={h:i.section||'',i:[]};g.push(last)}
+      last.i.push([i.name,String(+i.price),i.description||'',i.photo_url||'',!i.available]);
+    });return {c:c.name,n:c.note||'',g};
+  }).filter(c=>c.g.length);
+  SIGS=D.items.filter(i=>i.visible&&i.signature_position!=null).sort((a,b)=>a.signature_position-b.signature_position).map(i=>[i.signature_title||i.name,String(+i.price),i.signature_text||i.description||'',i.photo_url||'',i.signature_from]);
+  OFFERS=(D.offers||[]).filter(o=>o.active&&(!o.starts_on||o.starts_on<=t)&&(!o.ends_on||o.ends_on>=t)).map(o=>({img:o.photo_url||'',k:o.kicker,t:o.title,p:o.price_text,s:o.subtitle}));
+  if(D.hours&&D.hours.length)HRS=D.hours.map(h=>h.closed?[h.dow]:[h.dow,(h.opens||'').slice(0,5),(h.closes||'').slice(0,5)]);
+  SET=(D.settings&&D.settings[0])||{};
+  if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
+  if(SET.hero_photo)$('heroImg').src=ph(SET.hero_photo);
+  if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
+  if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram';$('dm').href='https://ig.me/m/'+IG}
+  if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
+  if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('');
+  drawHome();drawMenu();drawHours();
+};
+const CFG=window.KODAS_SUPABASE||{};
+const CK='kodas-data';
+try{apply(JSON.parse(localStorage.getItem(CK)))}catch(e){}
+let lastLoad=0;
+const load=async()=>{
+  if(!CFG.url||!CFG.key||Date.now()-lastLoad<30000)return;lastLoad=Date.now();
+  const hd={apikey:CFG.key};if(/^eyJ/.test(CFG.key))hd.Authorization='Bearer '+CFG.key;
+  const get=q=>fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+q,{headers:hd,cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  try{
+    const [categories,items,offers,hours,settings,infos]=await Promise.all(['categories?select=*&order=position','items?select=*&order=position','offers?select=*&order=position','hours?select=*','settings?select=*','infos?select=*&order=position'].map(get));
+    const D={categories,items,offers,hours,settings,infos};apply(D);
+    try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}
+  }catch(e){console.warn('Kodas: données en ligne indisponibles',e)}
+};
+load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 
 const V=['accueil','menu','reserver','fidelite','infos'];
 const route=()=>{

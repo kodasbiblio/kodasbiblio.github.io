@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kodas Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163026">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#163026;--g2:#1f4436;--y:#f5c518;--cr:#f6efe2;--card:#fff;--ink:#163026;--mut:#5a6b63;--line:#e6dcc8;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.45 Poppins,system-ui,sans-serif}
+h1,h2,h3{font-family:Montserrat,Poppins,sans-serif;margin:0;line-height:1.1}
+h2{font-size:24px;font-weight:800}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:640px;margin:0 auto;padding-bottom:40px}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header img{height:30px}header b{font:800 15px Montserrat;color:var(--y);margin-right:auto}
+header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:var(--cr);position:sticky;top:54px;z-index:4}
+nav button,.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;white-space:nowrap;font-weight:600;font-size:14px}
+nav button.on,.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.pad{padding:8px 16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row img,.row .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--cr)}
+.row .t{flex:1;cursor:pointer}.row .t small{display:block;color:var(--mut);font-size:13px}
+.row .t.off{opacity:.45}
+.price{font-weight:700;white-space:nowrap}
+.sec{font:700 13px Montserrat;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 0}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
+textarea{min-height:70px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:500;margin:12px 0}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--g)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;background:var(--g);color:#fff;font-weight:600;margin-top:12px;text-align:center}
+.btn.y{background:var(--y);color:var(--g)}.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.r{background:none;color:var(--red);border:1px solid #b3261e44}
+.btn:disabled{opacity:.5}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 9px;font-size:13px}
+.tg{border:0;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:600;background:#e7f3ec;color:#1f6b46;white-space:nowrap}
+.tg.no{background:#fbe9e7;color:var(--red)}
+.msg{font-size:14px;color:var(--mut);min-height:1.4em}
+.err{color:var(--red)}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheet>div{background:var(--cr);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.pic{display:flex;gap:12px;align-items:center}.pic img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#fff}
+.hrow{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}.hrow input[type=time]{padding:8px}
+.hrow input:disabled{opacity:.35}
+.login{max-width:420px;margin:40px auto;padding:0 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<header><img src="img/logo-blanc.png" alt="Kodas"><b>ADMIN</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="out" hidden>Sortir</button></header>
+
+<div id="v-setup" class="login" hidden>
+  <h2>Pas encore branché</h2>
+  <p>Il faut remplir <b>config.js</b> avec l'adresse et la clé publique de Supabase.</p>
+</div>
+
+<div id="v-login" class="login" hidden>
+  <h2>Connexion</h2>
+  <form id="lf">
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Se connecter</button>
+  </form>
+  <button class="btn o" id="signup">Première fois : créer mon compte</button>
+  <button class="btn o" id="forgot">Mot de passe oublié</button>
+  <p class="msg" id="lmsg"></p>
+</div>
+
+<div id="v-newpw" class="login" hidden>
+  <h2>Nouveau mot de passe</h2>
+  <form id="npf"><label>Nouveau mot de passe<input id="npw" type="password" minlength="8" autocomplete="new-password" required></label>
+  <button class="btn">Enregistrer</button></form>
+  <p class="msg" id="npmsg"></p>
+</div>
+
+<div id="v-noadmin" class="login" hidden>
+  <h2>Accès refusé</h2>
+  <p>Ce compte n'est pas dans la liste des admins de Kodas.</p>
+</div>
+
+<div id="v-app" hidden>
+  <nav id="nav">
+    <button data-t="menu" class="on">Menu</button>
+    <button data-t="offres">Offres</button>
+    <button data-t="horaires">Horaires</button>
+    <button data-t="infos">Infos</button>
+    <button data-t="reglages">Accueil & réglages</button>
+  </nav>
+
+  <section class="pad" id="t-menu">
+    <div class="chips" id="cats"></div>
+    <div id="catbar" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div class="card" id="items"></div>
+    <button class="btn y" id="addItem">+ Ajouter un article</button>
+    <button class="btn o" id="addCat">+ Nouvelle catégorie</button>
+  </section>
+
+  <section class="pad" id="t-offres" hidden>
+    <p class="msg">Les offres s'affichent sur l'accueil de l'app, dans cet ordre.</p>
+    <div class="card" id="offers"></div>
+    <button class="btn y" id="addOffer">+ Ajouter une offre</button>
+  </section>
+
+  <section class="pad" id="t-horaires" hidden>
+    <div class="card" id="hours"></div>
+    <button class="btn" id="saveHours">Enregistrer les horaires</button>
+  </section>
+
+  <section class="pad" id="t-reglages" hidden>
+    <div class="card">
+      <h3>Annonce & fermeture</h3>
+      <label>Annonce en haut de l'accueil (vide = rien)<textarea id="ann" placeholder="ex. Ce soir : Barça – Real sur grand écran à 21h"></textarea></label>
+      <div class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></div>
+      <label>Message de fermeture<input id="cm" placeholder="Fermé exceptionnellement aujourd'hui"></label>
+      <button class="btn" data-save>Enregistrer</button>
+    </div>
+    <div class="card" id="heroCard">
+      <h3>Grande photo de l'accueil</h3>
+      <label>Titre<input id="hT"></label>
+      <label>2e ligne (en jaune)<input id="hH"></label>
+      <label>Phrase<input id="hS"></label>
+      <div id="heroPic"></div>
+      <button class="btn" data-save>Enregistrer</button>
+    </div>
+    <div class="card">
+      <h3>Réservation, Instagram, fidélité</h3>
+      <label>Types de réservation (séparés par des virgules)<input id="rT"></label>
+      <label>Compte Instagram (sans @)<input id="ig"></label>
+      <label>Code fidélité (tapé par le serveur pour un tampon)<input id="fc" inputmode="numeric" maxlength="8"></label>
+      <button class="btn" data-save>Enregistrer</button>
+    </div>
+  </section>
+
+  <section class="pad" id="t-infos" hidden>
+    <p class="msg">Les blocs de la page « Infos » de l'app (les horaires sont dans l'onglet Horaires).</p>
+    <div class="card" id="infos"></div>
+    <button class="btn y" id="addInfo">+ Ajouter un bloc</button>
+  </section>
+</div>
+</div>
+
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ph=p=>!p?'':/^(https?:|img\/)/.test(p)?p:'img/'+p;
+const fp=p=>String(+p).replace('.',',');
+const show=v=>['setup','login','newpw','noadmin','app'].forEach(x=>$('v-'+x).hidden=x!==v);
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)};
+
+const CFG=window.KODAS_SUPABASE||{};
+if(!CFG.url||!CFG.key){show('setup');throw 0}
+const sb=createClient(CFG.url,CFG.key);
+
+/* ---------- Connexion ---------- */
+let recovering=false;
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw')}});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Connexion…';
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error){$('lmsg').textContent='Email ou mot de passe incorrect.';return}
+  $('lmsg').textContent='';start();
+});
+$('signup').addEventListener('click',async()=>{const em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||pw.length<8){$('lmsg').textContent='Écris ton email et un mot de passe (8 caractères minimum), puis appuie ici.';return}
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
+  if(error){$('lmsg').textContent='Erreur : '+error.message;return}
+  if(data.session)start();else $('lmsg').textContent='Compte créé. Ouvre l\'email de confirmation reçu, puis reviens te connecter.';
+});
+$('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
+  $('lmsg').textContent=error?'Erreur : '+error.message:'Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.';
+});
+$('npf').addEventListener('submit',async e=>{e.preventDefault();
+  const {error}=await sb.auth.updateUser({password:$('npw').value});
+  if(error){$('npmsg').textContent='Erreur : '+error.message;return}
+  recovering=false;history.replaceState(null,'',location.pathname);start();
+});
+$('out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+
+async function start(){
+  if(recovering)return;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('login');$('out').hidden=true;return}
+  $('out').hidden=false;
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){show('noadmin');return}
+  show('app');await loadAll();
+}
+
+/* ---------- Données ---------- */
+let C=[],I=[],O=[],H=[],N=[],S={},cur=null;
+const fail=e=>{toast('Erreur : '+(e.message||e));console.error(e)};
+async function q(p){const {data,error}=await p;if(error)throw error;return data}
+async function loadAll(){
+  try{
+    [C,I,O,H,N]=await Promise.all([
+      q(sb.from('categories').select('*').order('position')),
+      q(sb.from('items').select('*').order('position')),
+      q(sb.from('offers').select('*').order('position')),
+      q(sb.from('hours').select('*').order('dow')),
+      q(sb.from('infos').select('*').order('position'))]);
+    S=(await q(sb.from('settings').select('*').eq('id',1)))[0]||{};
+  }catch(e){fail(e)}
+  if(!cur||!C.find(c=>c.id===cur))cur=C[0]?.id;
+  drawMenu();drawOffers();drawHours();drawInfos();drawSet();
+}
+
+/* ---------- Onglets ---------- */
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['menu','offres','horaires','infos','reglages'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
+});
+
+/* ---------- Photos : compression puis envoi ---------- */
+async function shrink(file){
+  const img=await createImageBitmap(file);
+  const k=Math.min(1,1200/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/webp',.82));
+}
+async function upload(file){
+  const blob=await shrink(file);
+  const name=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.webp';
+  const {error}=await sb.storage.from('photos').upload(name,blob,{contentType:'image/webp',cacheControl:'31536000'});
+  if(error)throw error;
+  return sb.storage.from('photos').getPublicUrl(name).data.publicUrl;
+}
+function picField(url,x='pic',rm=true){
+  return `<label>Photo</label><div class="pic"><img id="${x}Img" src="${esc(ph(url))}" alt="" ${url?'':'style="visibility:hidden"'}>
+  <div style="flex:1"><input type="file" id="${x}In" accept="image/*">${rm?`<button type="button" class="mini" id="${x}Rm" style="margin-top:6px">Enlever la photo</button>`:''}<p class="msg" id="${x}Msg"></p></div></div>`;
+}
+function bindPic(obj,x='pic'){
+  $(x+'In').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$(x+'Msg').textContent='Envoi de la photo…';
+    try{obj.photo_url=await upload(f);$(x+'Img').src=obj.photo_url;$(x+'Img').style.visibility='';$(x+'Msg').textContent='Photo prête. Pense à enregistrer.'}
+    catch(err){$(x+'Msg').textContent='Erreur photo : '+err.message}});
+  if($(x+'Rm'))$(x+'Rm').addEventListener('click',()=>{obj.photo_url=null;$(x+'Img').style.visibility='hidden';$(x+'Msg').textContent='Photo enlevée. Pense à enregistrer.'});
+}
+const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.add('on')};
+const closeSheet=()=>$('sheet').classList.remove('on');
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+/* ---------- Menu ---------- */
+function drawMenu(){
+  $('cats').innerHTML=C.map(c=>`<button data-id="${esc(c.id)}" class="${c.id===cur?'on':''}">${esc(c.name)}${c.visible?'':' (cachée)'}</button>`).join('');
+  const c=C.find(x=>x.id===cur);
+  $('catbar').innerHTML=c?`<button class="mini" id="editCat">Modifier « ${esc(c.name)} »</button><button class="mini" data-mv="-1">◀ Avant</button><button class="mini" data-mv="1">Après ▶</button>`:'';
+  const list=I.filter(i=>i.category_id===cur);
+  let h='',sec=null;
+  list.forEach((i,k)=>{
+    if((i.section||'')!==sec){sec=i.section||'';if(sec)h+=`<p class="sec">${esc(sec)}</p>`}
+    h+=`<div class="row">${i.photo_url?`<img src="${esc(ph(i.photo_url))}" alt="" loading="lazy">`:'<span class="ph"></span>'}
+      <div class="t ${i.visible?'':'off'}" data-edit="${i.id}"><b>${esc(i.name)}</b><small>${i.visible?'':'Caché · '}${i.signature_position!=null?'★ Signature · ':''}${esc(i.description||'')}</small></div>
+      <span class="price">${fp(i.price)} DT</span>
+      <button class="tg ${i.available?'':'no'}" data-av="${i.id}">${i.available?'Dispo':'Épuisé'}</button></div>`;
+  });
+  $('items').innerHTML=h||'<p class="msg">Aucun article dans cette catégorie.</p>';
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.id;drawMenu()}});
+$('catbar').addEventListener('click',async e=>{
+  if(e.target.id==='editCat')return catSheet(C.find(x=>x.id===cur));
+  const mv=+e.target.dataset.mv;if(!mv)return;
+  const k=C.findIndex(x=>x.id===cur),j=k+mv;if(j<0||j>=C.length)return;
+  [C[k],C[j]]=[C[j],C[k]];
+  try{await Promise.all(C.map((c,n)=>q(sb.from('categories').update({position:(n+1)*10}).eq('id',c.id))));await loadAll();toast('Ordre enregistré')}catch(err){fail(err)}
+});
+$('items').addEventListener('click',async e=>{
+  const av=e.target.closest('[data-av]');
+  if(av){const it=I.find(x=>x.id==av.dataset.av);
+    try{await q(sb.from('items').update({available:!it.available}).eq('id',it.id));it.available=!it.available;drawMenu();toast(it.available?'Disponible':'Marqué épuisé')}catch(err){fail(err)}return}
+  const ed=e.target.closest('[data-edit]');if(ed)itemSheet(I.find(x=>x.id==ed.dataset.edit));
+});
+$('addItem').addEventListener('click',()=>{const list=I.filter(i=>i.category_id===cur);
+  itemSheet({category_id:cur,section:list.at(-1)?.section||'',name:'',price:'',description:'',photo_url:null,visible:true,available:true,position:(list.at(-1)?.position||0)+10})});
+
+function itemSheet(it){
+  const o={...it};
+  const secs=[...new Set(I.filter(i=>i.category_id===o.category_id&&i.section).map(i=>i.section))];
+  openSheet(`<h2>${o.id?'Modifier':'Nouvel article'}</h2>
+  <label>Nom<input id="fN" value="${esc(o.name)}" required></label>
+  <label>Prix (DT)<input id="fP" inputmode="decimal" value="${esc(o.price===''?'':fp(o.price))}"></label>
+  <label>Description (facultatif)<textarea id="fD">${esc(o.description)}</textarea></label>
+  <label>Catégorie<select id="fC">${C.map(c=>`<option value="${esc(c.id)}" ${c.id===o.category_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Sous-titre dans la catégorie (facultatif)<input id="fS" list="secs" value="${esc(o.section)}"><datalist id="secs">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+  ${picField(o.photo_url)}
+  <div class="sw"><input type="checkbox" id="fA" ${o.available?'checked':''}><span>Disponible (sinon « Épuisé »)</span></div>
+  <div class="sw"><input type="checkbox" id="fV" ${o.visible?'checked':''}><span>Visible dans l'app</span></div>
+  <div class="sw"><input type="checkbox" id="fSig" ${o.signature_position!=null?'checked':''}><span>★ Dans « Nos signatures » (accueil)</span></div>
+  <div id="sigF" ${o.signature_position!=null?'':'hidden'}>
+    <label>Titre sur l'accueil (facultatif)<input id="fST" value="${esc(o.signature_title)}" placeholder="${esc(o.name)}"></label>
+    <label>Phrase sur l'accueil<input id="fSX" value="${esc(o.signature_text)}"></label>
+    <div class="sw"><input type="checkbox" id="fSF" ${o.signature_from?'checked':''}><span>Écrire « dès » devant le prix</span></div>
+  </div>
+  ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
+  <p class="msg err" id="fMsg"></p>
+  <button class="btn" id="fSave">Enregistrer</button>
+  <button class="btn o" id="fCancel">Annuler</button>
+  ${o.id?'<button class="btn r" id="fDel">Supprimer cet article</button>':''}`);
+  bindPic(o);
+  $('fSig').addEventListener('change',e=>$('sigF').hidden=!e.target.checked);
+  $('fCancel').onclick=closeSheet;
+  $('fSave').onclick=async()=>{
+    const name=$('fN').value.trim(),price=parseFloat(String($('fP').value).replace(',','.'));
+    if(!name||!(price>=0)){$('fMsg').textContent='Il faut un nom et un prix.';return}
+    const sig=$('fSig').checked;
+    const maxSig=Math.max(0,...I.map(i=>i.signature_position||0));
+    const row={name,price,description:$('fD').value.trim()||null,category_id:$('fC').value,section:$('fS').value.trim()||null,
+      photo_url:o.photo_url||null,available:$('fA').checked,visible:$('fV').checked,
+      signature_position:sig?(o.signature_position??maxSig+10):null,signature_title:sig?($('fST').value.trim()||null):null,
+      signature_text:sig?($('fSX').value.trim()||null):null,signature_from:sig&&$('fSF').checked};
+    if(row.category_id!==o.category_id||!o.id)row.position=Math.max(0,...I.filter(i=>i.category_id===row.category_id).map(i=>i.position))+10;
+    $('fSave').disabled=true;
+    try{if(o.id)await q(sb.from('items').update(row).eq('id',o.id));else await q(sb.from('items').insert(row));
+      closeSheet();cur=row.category_id;await loadAll();toast('Enregistré')}catch(err){$('fMsg').textContent='Erreur : '+err.message}
+    $('fSave').disabled=false;
+  };
+  if(o.id){
+    $('fDel').onclick=async()=>{if(!confirm('Supprimer « '+o.name+' » ? (Pour le cacher seulement, décoche « Visible ».)'))return;
+      try{await q(sb.from('items').delete().eq('id',o.id));closeSheet();await loadAll();toast('Supprimé')}catch(err){fail(err)}};
+    const move=async d=>{const list=I.filter(i=>i.category_id===o.category_id);const k=list.findIndex(i=>i.id===o.id),j=k+d;if(j<0||j>=list.length)return;
+      [list[k],list[j]]=[list[j],list[k]];
+      try{await Promise.all(list.map((i,n)=>q(sb.from('items').update({position:(n+1)*10}).eq('id',i.id))));await loadAll();toast('Déplacé')}catch(err){fail(err)}};
+    $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
+  }
+}
+
+function catSheet(c){
+  const o=c?{...c}:{id:'',name:'',note:'',visible:true};
+  openSheet(`<h2>${c?'Modifier la catégorie':'Nouvelle catégorie'}</h2>
+  <label>Nom<input id="cN" value="${esc(o.name)}"></label>
+  <label>Petite phrase (facultatif)<input id="cNo" value="${esc(o.note)}"></label>
+  <div class="sw"><input type="checkbox" id="cV" ${o.visible?'checked':''}><span>Visible dans l'app</span></div>
+  <p class="msg err" id="cMsg"></p>
+  <button class="btn" id="cSave">Enregistrer</button><button class="btn o" id="cCancel">Annuler</button>
+  ${c?'<button class="btn r" id="cDel">Supprimer la catégorie et ses articles</button>':''}`);
+  $('cCancel').onclick=closeSheet;
+  $('cSave').onclick=async()=>{const name=$('cN').value.trim();if(!name){$('cMsg').textContent='Il faut un nom.';return}
+    const row={name,note:$('cNo').value.trim()||null,visible:$('cV').checked};
+    try{
+      if(c)await q(sb.from('categories').update(row).eq('id',c.id));
+      else{let id=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat';
+        while(C.find(x=>x.id===id))id+='-2';
+        await q(sb.from('categories').insert({...row,id,position:Math.max(0,...C.map(x=>x.position))+10}));cur=id}
+      closeSheet();await loadAll();toast('Enregistré')}catch(err){$('cMsg').textContent='Erreur : '+err.message}};
+  if(c)$('cDel').onclick=async()=>{const n=I.filter(i=>i.category_id===c.id).length;
+    if(!confirm(`Supprimer « ${c.name} » et ses ${n} article(s) ? C'est définitif. (Pour la cacher, décoche « Visible ».)`))return;
+    try{await q(sb.from('categories').delete().eq('id',c.id));cur=null;closeSheet();await loadAll();toast('Supprimée')}catch(err){fail(err)}};
+}
+$('addCat').addEventListener('click',()=>catSheet(null));
+
+/* ---------- Offres ---------- */
+function drawOffers(){
+  $('offers').innerHTML=O.map(o=>`<div class="row">${o.photo_url?`<img src="${esc(ph(o.photo_url))}" alt="">`:'<span class="ph"></span>'}
+    <div class="t ${o.active?'':'off'}" data-edit="${o.id}"><b>${esc(o.title)}</b><small>${esc([o.kicker,o.price_text].filter(Boolean).join(' · '))}${o.ends_on?' · jusqu\'au '+o.ends_on.split('-').reverse().join('/'):''}</small></div>
+    <button class="tg ${o.active?'':'no'}" data-ac="${o.id}">${o.active?'Active':'Arrêtée'}</button></div>`).join('')||'<p class="msg">Aucune offre.</p>';
+}
+$('offers').addEventListener('click',async e=>{
+  const ac=e.target.closest('[data-ac]');
+  if(ac){const o=O.find(x=>x.id==ac.dataset.ac);try{await q(sb.from('offers').update({active:!o.active}).eq('id',o.id));o.active=!o.active;drawOffers();toast(o.active?'Offre activée':'Offre arrêtée')}catch(err){fail(err)}return}
+  const ed=e.target.closest('[data-edit]');if(ed)offerSheet(O.find(x=>x.id==ed.dataset.edit));
+});
+$('addOffer').addEventListener('click',()=>offerSheet({title:'',kicker:'',price_text:'',subtitle:'',photo_url:null,active:true}));
+function offerSheet(of){
+  const o={...of};
+  openSheet(`<h2>${o.id?'Modifier l\'offre':'Nouvelle offre'}</h2>
+  <label>Petite ligne du haut<input id="oK" value="${esc(o.kicker)}" placeholder="ex. Pendant les matchs"></label>
+  <label>Titre<input id="oT" value="${esc(o.title)}" placeholder="ex. Ton soda offert"></label>
+  <label>Prix ou accroche (en jaune)<input id="oP" value="${esc(o.price_text)}" placeholder="ex. 9,9 DT"></label>
+  <label>Détail<input id="oS" value="${esc(o.subtitle)}"></label>
+  ${picField(o.photo_url)}
+  <label>Visible à partir du (facultatif)<input id="oA" type="date" value="${esc(o.starts_on)}"></label>
+  <label>Visible jusqu'au (facultatif)<input id="oB" type="date" value="${esc(o.ends_on)}"></label>
+  <div class="sw"><input type="checkbox" id="oV" ${o.active?'checked':''}><span>Offre active</span></div>
+  ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">◀ Avant</button><button class="mini" id="dn">Après ▶</button></div>`:''}
+  <p class="msg err" id="oMsg"></p>
+  <button class="btn" id="oSave">Enregistrer</button><button class="btn o" id="oCancel">Annuler</button>
+  ${o.id?'<button class="btn r" id="oDel">Supprimer l\'offre</button>':''}`);
+  bindPic(o);$('oCancel').onclick=closeSheet;
+  $('oSave').onclick=async()=>{const title=$('oT').value.trim();if(!title){$('oMsg').textContent='Il faut un titre.';return}
+    const row={title,kicker:$('oK').value.trim()||null,price_text:$('oP').value.trim()||null,subtitle:$('oS').value.trim()||null,
+      photo_url:o.photo_url||null,starts_on:$('oA').value||null,ends_on:$('oB').value||null,active:$('oV').checked};
+    try{if(o.id)await q(sb.from('offers').update(row).eq('id',o.id));else await q(sb.from('offers').insert({...row,position:Math.max(0,...O.map(x=>x.position))+10}));
+      closeSheet();await loadAll();toast('Enregistré')}catch(err){$('oMsg').textContent='Erreur : '+err.message}};
+  if(o.id){
+    $('oDel').onclick=async()=>{if(!confirm('Supprimer cette offre ? (Pour la garder pour plus tard, décoche « Offre active ».)'))return;
+      try{await q(sb.from('offers').delete().eq('id',o.id));closeSheet();await loadAll();toast('Supprimée')}catch(err){fail(err)}};
+    const move=async d=>{const k=O.findIndex(x=>x.id===o.id),j=k+d;if(j<0||j>=O.length)return;const L=[...O];[L[k],L[j]]=[L[j],L[k]];
+      try{await Promise.all(L.map((x,n)=>q(sb.from('offers').update({position:(n+1)*10}).eq('id',x.id))));closeSheet();await loadAll();toast('Déplacée')}catch(err){fail(err)}};
+    $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
+  }
+}
+
+/* ---------- Horaires ---------- */
+const NOMS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+function drawHours(){
+  const by={};H.forEach(h=>by[h.dow]=h);
+  $('hours').innerHTML=`<p class="msg" style="margin:0 0 6px">Ouverture · Fermeture · Fermé</p>`+[2,3,4,5,6,0,1].map(d=>{const h=by[d]||{dow:d,closed:true};
+    return `<div class="hrow" data-d="${d}"><b>${NOMS[d]}</b><input type="time" value="${esc((h.opens||'09:30').slice(0,5))}" ${h.closed?'disabled':''}><input type="time" value="${esc((h.closes||'22:00').slice(0,5))}" ${h.closed?'disabled':''}><input type="checkbox" ${h.closed?'checked':''} style="width:22px;height:22px;accent-color:var(--g)" aria-label="Fermé le ${NOMS[d]}"></div>`}).join('');
+}
+$('hours').addEventListener('change',e=>{if(e.target.type==='checkbox')e.target.closest('.hrow').querySelectorAll('input[type=time]').forEach(i=>i.disabled=e.target.checked)});
+$('saveHours').addEventListener('click',async()=>{
+  const rows=[...document.querySelectorAll('.hrow')].map(r=>{const [a,b,c]=r.querySelectorAll('input');return {dow:+r.dataset.d,opens:c.checked?null:a.value,closes:c.checked?null:b.value,closed:c.checked}});
+  try{await q(sb.from('hours').upsert(rows));await loadAll();toast('Horaires enregistrés')}catch(err){fail(err)}
+});
+
+/* ---------- Réglages ---------- */
+let heroObj={};
+function drawSet(){
+  $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
+  $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
+  $('rT').value=S.reservation_types||'';$('ig').value=S.instagram||'';$('fc').value=S.fidelity_code||'';
+  heroObj={photo_url:S.hero_photo||null};
+  $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
+}
+document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
+  const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
+    hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
+    reservation_types:$('rT').value.trim()||null,instagram:$('ig').value.trim().replace(/^@/,'')||null,fidelity_code:$('fc').value.trim()||null};
+  try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
+}));
+
+/* ---------- Infos ---------- */
+function drawInfos(){
+  $('infos').innerHTML=N.map(n=>`<div class="row"><div class="t ${n.visible?'':'off'}" data-edit="${n.id}"><b>${esc(n.title)}</b><small>${n.visible?'':'Caché · '}${esc(n.body||'')}</small></div></div>`).join('')||'<p class="msg">Aucun bloc.</p>';
+}
+$('infos').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed)infoSheet(N.find(x=>x.id==ed.dataset.edit))});
+$('addInfo').addEventListener('click',()=>infoSheet({title:'',body:'',visible:true}));
+function infoSheet(n){
+  const o={...n};
+  openSheet(`<h2>${o.id?'Modifier le bloc':'Nouveau bloc'}</h2>
+  <label>Titre<input id="iT" value="${esc(o.title)}"></label>
+  <label>Texte<textarea id="iB" style="min-height:120px">${esc(o.body)}</textarea></label>
+  <div class="sw"><input type="checkbox" id="iV" ${o.visible?'checked':''}><span>Visible dans l'app</span></div>
+  ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
+  <p class="msg err" id="iMsg"></p>
+  <button class="btn" id="iSave">Enregistrer</button><button class="btn o" id="iCancel">Annuler</button>
+  ${o.id?'<button class="btn r" id="iDel">Supprimer le bloc</button>':''}`);
+  $('iCancel').onclick=closeSheet;
+  $('iSave').onclick=async()=>{const title=$('iT').value.trim();if(!title){$('iMsg').textContent='Il faut un titre.';return}
+    const row={title,body:$('iB').value.trim()||null,visible:$('iV').checked};
+    try{if(o.id)await q(sb.from('infos').update(row).eq('id',o.id));else await q(sb.from('infos').insert({...row,position:Math.max(0,...N.map(x=>x.position))+10}));
+      closeSheet();await loadAll();toast('Enregistré')}catch(err){$('iMsg').textContent='Erreur : '+err.message}};
+  if(o.id){
+    $('iDel').onclick=async()=>{if(!confirm('Supprimer ce bloc ?'))return;try{await q(sb.from('infos').delete().eq('id',o.id));closeSheet();await loadAll();toast('Supprimé')}catch(err){fail(err)}};
+    const move=async d=>{const k=N.findIndex(x=>x.id===o.id),j=k+d;if(j<0||j>=N.length)return;const L=[...N];[L[k],L[j]]=[L[j],L[k]];
+      try{await Promise.all(L.map((x,i)=>q(sb.from('infos').update({position:(i+1)*10}).eq('id',x.id))));closeSheet();await loadAll();toast('Déplacé')}catch(err){fail(err)}};
+    $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
+  }
+}
+
+start();
+</script>
+</body>
+</html>
