@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kodas équipe</title>
+<link rel="manifest" href="admin.webmanifest">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#163026">
 <link rel="icon" href="icon-192.png">
@@ -94,10 +95,14 @@ textarea{min-height:70px}
 .eq .pri{background:var(--g);color:#fff}.acc{background:var(--y);color:#1b1b1b;font-weight:600}.dan{background:transparent;color:var(--red);border:1px solid var(--red)}
 .eq .btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1 1 120px}
 .eq .total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding-top:10px}
-.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.bnav button{border:0;cursor:pointer;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mut)}
+.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.bnav button{position:relative;border:0;cursor:pointer;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mut)}
 .bnav button svg{width:24px;height:24px}
 .bnav button.on{color:var(--g);font-weight:600}
+.bnav .bdg{position:absolute;top:0;left:calc(50% + 4px);background:var(--red);color:#fff;font:700 11px/18px sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 4px;font-style:normal}
+.eq .ebtn{flex:1 1 120px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);color:inherit;text-decoration:none;font-weight:500}
+.eq .ebtn.wa{background:#25d366;color:#fff}
+.eq .mcard.done{opacity:.7}
 .eq .bars .b{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0}
 .eq .bars .track{background:var(--soft);border-radius:8px;height:30px;position:relative;overflow:hidden}
 .eq .bars .fill{background:light-dark(#bfe0cc,#2c6b4f);height:100%;border-radius:8px}
@@ -227,6 +232,7 @@ textarea{min-height:70px}
 
 <script src="config.js"></script>
 <script src="equipe.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=i=>document.getElementById(i);

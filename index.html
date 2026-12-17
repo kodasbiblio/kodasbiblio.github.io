@@ -32,6 +32,18 @@ header img{height:34px}
 section{display:none}section.on{display:block}
 .annonce{margin:0;background:var(--y);color:var(--g);font-weight:600;padding:10px 16px;text-align:center}
 .item.ko{opacity:.55}.item.ko span{font-size:13px}
+.add{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.add:active{background:var(--y);color:var(--g)}
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 32px));z-index:9;display:none}
+.cartbar.on{display:flex}
+.cartbar button{flex:1;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:16px;background:var(--y);color:var(--g);font:700 16px Poppins,sans-serif;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.cl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cl div{flex:1}.cl small{display:block;color:var(--mut)}
+.q{display:flex;align-items:center;gap:6px}.q button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;color:var(--ink)}
+.tot{display:flex;justify-content:space-between;font:800 20px Montserrat,sans-serif;padding-top:6px}
+.btn.wa{background:#25d366;color:#fff}
+.avis{margin:0 16px 16px;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.avis b{display:block}.avis small{color:var(--mut)}.avis .st{color:#f5a623;font-size:22px;letter-spacing:1px;white-space:nowrap}
+.hide{display:none!important}
 .pad{padding:22px 16px}
 .hero{position:relative;color:#fff;background:var(--g)}
 .hero img{width:100%;height:min(58vh,440px);object-fit:cover;object-position:50% 45%}
@@ -128,6 +140,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <div class="offers" id="offers"></div>
   <div class="lbl" id="lbl-sigs"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
   <div id="sigs"></div>
+  <a class="avis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span class="st">★★★★★</span><span><b>Tu as aimé ?</b><small>Laisse-nous un avis sur Google, ça nous aide beaucoup.</small></span></a>
 </section>
 
 <section id="v-menu">
@@ -138,21 +151,22 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 
 <section id="v-reserver">
   <div class="pad">
-    <h2>Réserver une table</h2>
-    <p style="color:var(--mut);margin:8px 0 18px">Remplis, on prépare ton message, tu l'envoies en DM Instagram. On te confirme là-bas.</p>
+    <h2>Réserver ou nous écrire</h2>
+    <p style="color:var(--mut);margin:8px 0 18px">Ton message arrive directement chez Kodas. On te répond sur ton numéro (WhatsApp ou appel).</p>
     <form id="f">
       <div><span style="font-weight:500;font-size:15px">C'est pour</span>
         <div class="chips" style="margin-top:6px" id="types"></div></div>
-      <label>Ton prénom<input id="nom" autocomplete="given-name" placeholder="ex. Yasmine" required></label>
-      <div class="row">
+      <label>Ton prénom<input id="nom" autocomplete="given-name" placeholder="ex. Yasmine" maxlength="80" required></label>
+      <label>Ton numéro (WhatsApp)<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="ex. 55 123 456" maxlength="30" required></label>
+      <div class="row" id="resa">
         <label>Jour<input id="jour" type="date" required></label>
         <label>Heure<input id="heure" type="time" value="20:00" required></label>
       </div>
-      <label>Nombre de personnes<select id="pers"></select></label>
-      <label>Un mot pour nous (facultatif)<textarea id="mot" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
+      <label id="persL">Nombre de personnes<select id="pers"></select></label>
+      <label><span id="motL">Un mot pour nous (facultatif)</span><textarea id="mot" maxlength="1500" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
       <div class="prev" id="prev"></div>
-      <a class="btn" id="dm" href="https://ig.me/m/kodas_biblio" target="_blank" rel="noopener">Copier et ouvrir le DM Instagram</a>
-      <button type="button" class="btn o" id="cp">Copier le message seulement</button>
+      <button type="button" class="btn g" id="send">Envoyer à Kodas</button>
+      <a class="btn wa" id="wa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
       <p class="msg" id="rmsg" aria-live="polite"></p>
     </form>
   </div>
@@ -181,6 +195,8 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <div class="info"><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div>
   <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table en DM.</p></div>
   </div>
+  <div class="info"><h3>Ton avis compte</h3><p><a href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Laisser un avis sur Google ★★★★★</a></p></div>
+  <div class="info"><h3>Nous écrire sur WhatsApp</h3><p><a href="https://wa.me/21654116928" target="_blank" rel="noopener">+216 54 116 928</a></p></div>
   <div class="info"><h3>Nous suivre</h3><p><a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
@@ -194,6 +210,21 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <a href="#infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</a>
 </div></nav>
 
+<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span>Mon panier · <span id="cbN"></span></span><span id="cbT"></span></button></div>
+<div class="dlg" id="cart"><div style="max-height:92vh;overflow:auto">
+  <h3>Ma commande</h3>
+  <div id="cLines"></div>
+  <div class="tot"><span>Total</span><span id="cTot"></span></div>
+  <label>Pour<select id="oMode"><option value="sur place">Sur place</option><option value="à emporter">À emporter</option></select></label>
+  <label id="oTableL">Numéro de table (si tu es déjà là)<input id="oTable" maxlength="10" placeholder="ex. 4"></label>
+  <label>Ton prénom<input id="oNom" autocomplete="given-name" maxlength="80"></label>
+  <label>Ton numéro (WhatsApp)<input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
+  <label>Une remarque (facultatif)<input id="oNote" maxlength="300" placeholder="ex. sans sucre"></label>
+  <p class="msg" id="omsg" aria-live="polite"></p>
+  <button type="button" class="btn g" id="oSend">Envoyer la commande à Kodas</button>
+  <a class="btn wa" id="oWa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Commander sur WhatsApp</a>
+  <button type="button" class="btn o" id="cClose">Continuer mes achats</button>
+</div></div>
 <div class="dlg" id="dlg"><div>
   <h3>Code du serveur</h3>
   <label>Code du jour<input id="code" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></label>
@@ -237,6 +268,10 @@ let MENU=[
 let SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],['Hot chocolate','5','Chaud, onctueux, gourmand','hotchoc.webp'],['Duo tunisien','5.5','Café + mlewi, de 9h30 à 14h','mlewi.webp']];
 const fp=p=>String(p).replace('.',',');
 const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
+const WA='21654116928';
+let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
+const closedDow=()=>HRS.filter(h=>!h[1]).map(h=>h[0]);
+const sendMsg=async m=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return false;const hd={apikey:C.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(m)});return r.ok}catch(e){return false}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 const drawHome=()=>{
@@ -247,15 +282,51 @@ $('lbl-sigs').hidden=!SIGS.length;$('offers').hidden=!OFFERS.length;
 drawHome();
 
 let cat=0;
+const lab=(M,g,n)=>{const dup=MENU.reduce((a,m)=>a+m.g.reduce((b,x)=>b+x.i.filter(i=>i[0]===n).length,0),0)>1;if(!dup)return n;return ((g.h&&!/^\d|extras|duo|arôme|crème/i.test(g.h))?g.h:M.c)+' · '+n};
 const drawMenu=()=>{
   $('cats').innerHTML=MENU.map((m,i)=>`<button type="button" data-i="${i}" class="${i===cat?'on':''}">${esc(m.c)}</button>`).join('');
-  if(cat>=MENU.length)cat=0;const M=MENU[cat];if(!M){$('cats').innerHTML='';$('list').innerHTML='';return}$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span></div>`).join('')+`</div>`).join('');
+  if(cat>=MENU.length)cat=0;const M=MENU[cat];if(!M){$('cats').innerHTML='';$('list').innerHTML='';return}$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span>${ko||!(+p>0)?'':`<button type="button" class="add" data-n="${esc(lab(M,g,n))}" data-p="${esc(p)}" aria-label="Ajouter ${esc(n)}">+</button>`}</div>`).join('')+`</div>`).join('');
 };
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.i;drawMenu()}});
-drawMenu();
+/* ---- Panier / commande ---- */
+const CART_K='kodas-panier';let CART=[];
+try{CART=JSON.parse(localStorage.getItem(CART_K))||[]}catch(e){}
+const money=x=>fp(Math.round(x*100)/100);
+const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
+const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
+const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
+const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&location.hash==='#menu');$('cbN').textContent=n+' article'+(n>1?'s':'');$('cbT').textContent=money(cartTot())+' DT'};
+const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
+  return 'Bonjour Kodas ! Ma commande :\n'+CART.map(c=>`${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · table '+tb:''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
+const drawCart=()=>{
+  $('cLines').innerHTML=CART.map((c,i)=>`<div class="cl"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="msg">Ton panier est vide.</p>';
+  $('cTot').textContent=money(cartTot())+' DT';
+  $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
+  $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
+  drawCartBar();
+};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const n=b.dataset.n,p=+b.dataset.p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q++;else CART.push({n,p,q:1});saveCart();drawCart();b.textContent='✓';setTimeout(()=>b.textContent='+',700)});
+$('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
+$('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
+$('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
+$('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
+$('oSend').addEventListener('click',async()=>{
+  const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
+  if(!CART.length)return;
+  if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
+  const sp=$('oMode').value==='sur place';
+  $('oSend').disabled=true;$('omsg').textContent='Envoi…';
+  const ok=await sendMsg({kind:'commande',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
+  $('oSend').disabled=false;
+  if(ok){CART=[];saveCart();drawCart();$('cLines').innerHTML='<p class="msg" style="font-size:17px;color:var(--g);font-weight:600">Merci ! Ta commande est bien arrivée chez Kodas. On la prépare.</p>';$('omsg').textContent=''}
+  else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
+});
+addEventListener('hashchange',drawCartBar);
+drawMenu();drawCart();
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
-const drawTypes=()=>{$('types').innerHTML=TYPES.map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${esc(t)}" ${i?'':'checked'}><label for="t${i}">${esc(t)}</label>`).join('')};
+const MSG='Juste un message';
+const drawTypes=()=>{$('types').innerHTML=[...TYPES,MSG].map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${esc(t)}" ${i?'':'checked'}><label for="t${i}">${esc(t)}</label>`).join('')};
 drawTypes();
 $('pers').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}${i===11?'+':''}</option>`).join('');
 const pad=n=>String(n).padStart(2,'0');
@@ -263,22 +334,35 @@ const now=new Date();
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 $('jour').min=iso(now);if(!$('jour').value)$('jour').value=iso(now);
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const isMsg=()=>(document.querySelector('input[name=type]:checked')?.value)===MSG;
 const text=()=>{
   const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
+  const mot=$('mot').value.trim(),nom=$('nom').value.trim()||'…',tel=$('tel').value.trim();
+  if(t===MSG)return `Bonjour Kodas ! ${mot||'…'}\n${nom}${tel?' · '+tel:''}`;
   const [y,m,d]=($('jour').value||iso(now)).split('-').map(Number);
   const dt=new Date(y,m-1,d);
-  const mot=$('mot').value.trim();
-  return `Bonjour Kodas ! Je voudrais réserver : ${t.toLowerCase()}\nPrénom : ${$('nom').value.trim()||'…'}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
+  return `Bonjour Kodas ! Je voudrais réserver : ${t.toLowerCase()}\nPrénom : ${nom}${tel?'\nTél : '+tel:''}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
 };
 const prev=()=>{
-  $('prev').textContent=text();
+  const msg=isMsg();$('resa').classList.toggle('hide',msg);$('persL').classList.toggle('hide',msg);
+  $('motL').textContent=msg?'Ton message':'Un mot pour nous (facultatif)';
+  $('prev').textContent=text();$('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(text());
   const [y,m,d]=($('jour').value||'').split('-').map(Number);
-  $('rmsg').textContent=(y&&new Date(y,m-1,d).getDay()===1)?'Attention : le lundi, Kodas est fermé.':'';
+  $('rmsg').textContent=(!msg&&y&&closedDow().includes(new Date(y,m-1,d).getDay()))?'Attention : Kodas est fermé ce jour-là.':'';
 };
 $('f').addEventListener('input',prev);$('f').addEventListener('change',prev);prev();
-const copy=async()=>{try{await navigator.clipboard.writeText(text());return true}catch(e){return false}};
-$('dm').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié. Colle-le dans le DM Instagram de @'+IG+'.':'Copie impossible ici : recopie le message ci-dessus dans le DM.'});
-$('cp').addEventListener('click',async()=>{const ok=await copy();$('rmsg').textContent=ok?'Message copié.':'Copie impossible ici : sélectionne le message ci-dessus.'});
+$('send').addEventListener('click',async()=>{
+  const msg=isMsg(),nom=$('nom').value.trim(),tel=$('tel').value.trim(),mot=$('mot').value.trim();
+  if(!nom||!tel){$('rmsg').textContent='Écris ton prénom et ton numéro pour qu\'on puisse te répondre.';return}
+  if(msg&&!mot){$('rmsg').textContent='Écris ton message.';return}
+  const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
+  const data=msg?{}:{type:t,jour:$('jour').value,heure:$('heure').value,personnes:$('pers').value,note:mot};
+  $('send').disabled=true;$('rmsg').textContent='Envoi…';
+  const ok=await sendMsg({kind:msg?'message':'reservation',name:nom,phone:tel,body:text(),data});
+  $('send').disabled=false;
+  if(ok){$('mot').value='';prev()}
+  $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
+});
 $('f').addEventListener('submit',e=>e.preventDefault());
 
 const KEY='kodas-fidelite';
@@ -303,7 +387,6 @@ $('ok').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{if(st.n>0){st.n--;save();drawCard()}});
 
-let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
 let SET={};
 const NOMS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const hm=t=>{const [a,b]=String(t).split(':');return a.replace(/^0/,'')+'h'+b};
@@ -342,7 +425,7 @@ const apply=D=>{
   if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
   if(SET.hero_photo)$('heroImg').src=ph(SET.hero_photo);
   if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
-  if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram';$('dm').href='https://ig.me/m/'+IG}
+  if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram'}
   if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
   if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('');
   drawHome();drawMenu();drawHours();
