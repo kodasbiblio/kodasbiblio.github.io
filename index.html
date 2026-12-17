@@ -193,7 +193,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <div id="infos">
   <div class="info"><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div>
   <div class="info"><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div>
-  <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table en DM.</p></div>
+  <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table dans l'app.</p></div>
   </div>
   <div class="info"><h3>Ton avis compte</h3><p><a href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Laisser un avis sur Google ★★★★★</a></p></div>
   <div class="info"><h3>Nous écrire sur WhatsApp</h3><p><a href="https://wa.me/21654116928" target="_blank" rel="noopener">+216 54 116 928</a></p></div>
@@ -221,6 +221,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <label>Ton numéro (WhatsApp)<input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
   <label>Une remarque (facultatif)<input id="oNote" maxlength="300" placeholder="ex. sans sucre"></label>
   <p class="msg" id="omsg" aria-live="polite"></p>
+  <p class="annonce" id="oClosed" hidden style="border-radius:14px;margin:0"></p>
   <button type="button" class="btn g" id="oSend">Envoyer la commande à Kodas</button>
   <a class="btn wa" id="oWa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Commander sur WhatsApp</a>
   <button type="button" class="btn o" id="cClose">Continuer mes achats</button>
@@ -239,7 +240,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 const $=i=>document.getElementById(i);
 let OFFERS=[
   {img:'cookie.webp',k:'Kodas & Go, offre de lancement',t:'Un café + un cookie',p:'9,9 DT',s:'Cookie au choix : lotus, pistache ou chocolat noisette.'},
-  {img:'match.webp',k:'Pendant les matchs',t:'Ton soda offert',p:'avec chaque plat',s:'Valable pendant le match. Réserve ta table en DM.'},
+  {img:'match.webp',k:'Pendant les matchs',t:'Ton soda offert',p:'avec chaque plat',s:'Valable pendant le match. Réserve ta table dans l\'app.'},
   {img:'cowork.webp',k:'Vacances scolaires',t:'Coworking gratuit',p:'avec une conso',s:'Mode révisions activé.'}
 ];
 let MENU=[
@@ -269,6 +270,7 @@ let SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],
 const fp=p=>String(p).replace('.',',');
 const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
 const WA='21654116928';
+let OPEN=true,OPENTXT='';
 let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
 const closedDow=()=>HRS.filter(h=>!h[1]).map(h=>h[0]);
 const sendMsg=async m=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return false;const hd={apikey:C.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(m)});return r.ok}catch(e){return false}};
@@ -303,6 +305,8 @@ const drawCart=()=>{
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
+  $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':'Kodas est fermé en ce moment ('+OPENTXT.replace(/^Fermé ·? ?/,'').trim()+'). Tu pourras commander à l\'ouverture.';
+  $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
   drawCartBar();
 };
 $('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const n=b.dataset.n,p=+b.dataset.p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q++;else CART.push({n,p,q:1});saveCart();drawCart();b.textContent='✓';setTimeout(()=>b.textContent='+',700)});
@@ -312,7 +316,7 @@ $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
 $('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
 $('oSend').addEventListener('click',async()=>{
   const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
-  if(!CART.length)return;
+  if(!CART.length||!OPEN)return;
   if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
   const sp=$('oMode').value==='sur place';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
@@ -321,7 +325,7 @@ $('oSend').addEventListener('click',async()=>{
   if(ok){CART=[];saveCart();drawCart();$('cLines').innerHTML='<p class="msg" style="font-size:17px;color:var(--g);font-weight:600">Merci ! Ta commande est bien arrivée chez Kodas. On la prépare.</p>';$('omsg').textContent=''}
   else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
 });
-addEventListener('hashchange',drawCartBar);
+addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
 drawMenu();drawCart();
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
@@ -380,8 +384,12 @@ drawCard();
 let CODE='2027',IG='kodas_biblio';
 $('add').addEventListener('click',()=>{$('code').value='';$('cmsg').textContent='';$('dlg').classList.add('on');$('code').focus()});
 $('ko').addEventListener('click',()=>$('dlg').classList.remove('on'));
-$('ok').addEventListener('click',()=>{
-  if($('code').value!==CODE){$('cmsg').textContent='Code incorrect. Demande au serveur.';return}
+const checkCode=async c=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return c===CODE;const hd={apikey:C.key,'Content-Type':'application/json'};if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;
+  try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/verifier_code_fidelite',{method:'POST',headers:hd,body:JSON.stringify({code:c})});return r.ok&&(await r.json())===true}catch(e){return null}};
+$('ok').addEventListener('click',async()=>{
+  $('ok').disabled=true;$('cmsg').textContent='Vérification…';const good=await checkCode($('code').value.trim());$('ok').disabled=false;
+  if(good===null){$('cmsg').textContent='Pas de connexion internet. Réessaie.';return}
+  if(!good){$('cmsg').textContent='Code incorrect. Demande au serveur.';return}
   if(st.n>=9){st.n=0;st.gifts++}else st.n++;
   save();drawCard();$('dlg').classList.remove('on');
 });
@@ -392,6 +400,7 @@ const NOMS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const hm=t=>{const [a,b]=String(t).split(':');return a.replace(/^0/,'')+'h'+b};
 const mins=t=>{const [a,b]=String(t).split(':').map(Number);return a*60+b};
 const drawHours=()=>{
+  const now=new Date();
   const by={};HRS.forEach(h=>by[h[0]]=h);
   const order=[2,3,4,5,6,0,1];
   $('hours').innerHTML=order.map(d=>{const h=by[d]||[d];return `<div class="${d===now.getDay()?'today':''}"><span>${NOMS[d]}</span><span>${h[1]&&h[2]?hm(h[1])+' – '+hm(h[2]):'Fermé'}</span></div>`}).join('');
@@ -403,10 +412,11 @@ const drawHours=()=>{
   else if(m<mins(h[1])){op.textContent='Fermé · ouvre à '+hm(h[1]);op.classList.add('off')}
   else if(m>=mins(h[2])){op.textContent='Fermé · ouvre '+next();op.classList.add('off')}
   else op.textContent='Ouvert jusqu\'à '+hm(h[2]);
+  OPEN=!op.classList.contains('off');OPENTXT=op.textContent;drawCart();
   const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
   $('annonce').hidden=!an;$('annonce').textContent=an||'';
 };
-drawHours();
+drawHours();setInterval(drawHours,60000);
 
 /* ---- Données en direct depuis Supabase (si configuré) ---- */
 const apply=D=>{

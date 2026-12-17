@@ -35,7 +35,7 @@ async function loadCaisse(){S.caisseOrders=S.caisseDay===TODAY?null:(await chk(s
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY){TODAY=d;S.caisseDay=d}
-  try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
+  try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
   render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
@@ -56,7 +56,7 @@ const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1
 const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee','Journée'],['gestion','Gestion']];
 const unread=()=>S.msgs.filter(m=>m.status==='new').length;
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas équipe';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
-function nav(){$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${k==='messages'&&unread()?`<i class="bdg">${unread()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
+function nav(){const TT=TABS.filter(([k])=>!(CTX.staffOnly&&k==='gestion'));$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${k==='messages'&&unread()?`<i class="bdg">${unread()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
 
 // ---------- calculs ----------
 const sum=o=>o.items.reduce((a,i)=>a+i.price*i.qty,0);
@@ -122,6 +122,7 @@ V.messages=()=>{
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
+      ${m.kind==='commande'?(d.order_id?'<p class="note">✓ Ajoutée à la caisse</p>':`<button class="acc" data-mcaisse="${m.id}" style="width:100%;margin-bottom:8px">Ajouter à la caisse</button>`):''}
       <div class="btns">${wa?`<a class="ebtn wa" data-mread="${m.id}" href="https://wa.me/${wa}?text=${encodeURIComponent('Bonjour '+first+', ici Kodas Biblio ! ')}" target="_blank" rel="noopener">WhatsApp</a><a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
@@ -130,6 +131,29 @@ V.messages=()=>{
   <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${S.msgs.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${S.msgs.length})</button></div>
   ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations, messages et commandes envoyés depuis l\'app client arrivent ici.</p>'}`;
 };
+function guessTable(d){const T=tables();if(d.mode!=='sur place')return T.find(t=>/emport/i.test(t))||'À emporter';const n=String(d.table||'').trim();if(!n)return T[0];return T.find(t=>t.toLowerCase()===n.toLowerCase())||T.find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||T[0]}
+function caisseSheet(m){
+  const d=m.data||{},T=[...new Set([...tables(),'À emporter'])],g=guessTable(d);
+  $('eqSheetIn').innerHTML=`<h2>Ajouter à la caisse</h2><p class="note">Commande de ${esc(m.name||'client')} · ${fmt(d.total)}</p>
+  <label class="note">Table</label><select id="mcT">${T.map(t=>`<option ${t===g?'selected':''}>${esc(t)}</option>`).join('')}</select>
+  <p class="note" style="margin-top:8px">Si la table a déjà une commande ouverte, les articles s'ajoutent dessus.</p>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="mcOk">Ajouter</button><button id="mcNo">Fermer</button></div>`;
+  $('eqSheet').classList.add('on');
+  $('mcNo').onclick=()=>$('eqSheet').classList.remove('on');
+  $('mcOk').onclick=async()=>{
+    if(!S.me){$('eqSheet').classList.remove('on');askName(()=>caisseSheet(m));return}
+    const t=$('mcT').value,M=menu(),cur=openOrders().find(o=>o.table===t);
+    const o=cur?{...cur,items:cur.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};
+    (d.items||[]).forEach(it=>{const n=String(it.n||''),p=+it.p||0,q=+it.q||1,flat=n.replace(' · ',' ');
+      const mi=M.find(x=>x.name===n||x.name===flat)||M.find(x=>x.price===p&&(n.endsWith(x.short)||flat.endsWith(x.name)));
+      const id=mi?mi.id:'client-'+n,ex=o.items.find(i=>i.id===id);ex?ex.qty+=q:o.items.push({id,name:mi?mi.name:n,price:mi?mi.price:p,qty:q})});
+    const note=[d.note,'App : '+(m.name||'client')+(m.phone?' '+m.phone:'')].filter(Boolean).join(' · ');o.note=o.note?o.note+' · '+note:note;
+    try{await store.saveOrder(o);await chk(sb.from('messages').update({status:'done',data:{...d,order_id:o.id}}).eq('id',m.id));
+      const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],status:'done',data:{...d,order_id:o.id}};
+      badge();$('eqSheet').classList.remove('on');toast('Ajoutée à '+t);render()}catch(e){writeErr(e)}
+  };
+}
+async function loadCode(){try{const {data}=await sb.rpc('code_du_jour');const e=$('eqCode');if(e)e.textContent=data?'🎟 '+data:''}catch(e){}}
 async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
 let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -232,6 +256,7 @@ function bind(){
     if(d.deldep!==undefined){const v=structuredClone(dayData());v.dep.splice(+d.deldep,1);store.saveDay(v).catch(writeErr);return}
     if(b.id==='copyZ'){copyZ();return}
     if(d.mf){S.msgF=d.mf;render();return}
+    if(d.mcaisse){const m=S.msgs.find(x=>x.id==d.mcaisse);if(m)caisseSheet(m);return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}

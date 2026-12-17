@@ -22,6 +22,7 @@ h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
 .eqbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g2);color:#fff;font-size:13px}
+.eqbar .eqcode{background:var(--y);color:#16302a;border-radius:99px;padding:2px 8px;font-weight:700;white-space:nowrap}.eqbar .eqcode:empty{display:none}
 .eqbar .dot{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
 .eq .eqwho{min-height:0;font-weight:500;margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:6px 12px;font-size:13px}
 #gestion{padding-bottom:20px}
@@ -162,7 +163,7 @@ textarea{min-height:70px}
 
 <div id="v-app" hidden>
  <div id="eq" class="eq">
-  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
+  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
   <main id="eqView"></main>
   <div class="sheet" id="eqSheet"><div class="in" id="eqSheetIn"></div></div>
  </div>
@@ -173,6 +174,7 @@ textarea{min-height:70px}
     <button data-t="horaires">Horaires</button>
     <button data-t="infos">Infos</button>
     <button data-t="reglages">Accueil & réglages</button>
+    <button data-t="equipe">Équipe</button>
   </div>
 
   <section class="pad" id="t-menu">
@@ -214,9 +216,21 @@ textarea{min-height:70px}
       <h3>Réservation, Instagram, fidélité</h3>
       <label>Types de réservation (séparés par des virgules)<input id="rT"></label>
       <label>Compte Instagram (sans @)<input id="ig"></label>
-      <label>Code fidélité (tapé par le serveur pour un tampon)<input id="fc" inputmode="numeric" maxlength="8"></label>
+      <p class="msg">Code fidélité : il change tout seul chaque jour. L'équipe le voit en haut de l'app (pastille jaune 🎟).</p>
       <label>Tables de l'équipe (une par ligne)<textarea id="tb" style="min-height:140px"></textarea></label>
       <button class="btn" data-save>Enregistrer</button>
+    </div>
+  </section>
+
+  <section class="pad" id="t-equipe" hidden>
+    <div class="card">
+      <h3>Comptes de l'équipe</h3>
+      <p class="msg">Un employé voit Tables, Messages, Caisse, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
+      <div id="staffList"></div>
+      <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
+      <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
+      <button class="btn y" id="stAdd">+ Ajouter à l'équipe</button>
+      <p class="msg">Ensuite, l'employé ouvre l'app, écrit cet email et un mot de passe, puis appuie sur « Première fois : créer mon compte » et confirme l'email reçu.</p>
     </div>
   </section>
 
@@ -281,10 +295,10 @@ async function start(){
   if(!session){show('login');$('out').hidden=true;return}
   $('out').hidden=false;
   const {data:ok}=await sb.rpc('is_admin');
-  if(!ok){show('noadmin');return}
-  show('app');await loadAll();
-  if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    window.KodasEquipe.start({sb,toast,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+  let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
+  show('app');await loadAll();if(!staff)loadStaff();
+  if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+    window.KodasEquipe.start({sb,toast,staffOnly:staff,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion'}});}
 }
 let eqStarted=false;
@@ -318,7 +332,7 @@ async function loadAll(){
 /* ---------- Onglets ---------- */
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['menu','offres','horaires','infos','reglages'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
+  ['menu','offres','horaires','infos','reglages','equipe'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
 });
 
 /* ---------- Photos : compression puis envoi ---------- */
@@ -520,16 +534,26 @@ let heroObj={};
 function drawSet(){
   $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
   $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
-  $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';$('fc').value=S.fidelity_code||'';
+  $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';
   heroObj={photo_url:S.hero_photo||null};
   $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
 }
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
   const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
     hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
-    reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null,fidelity_code:$('fc').value.trim()||null};
+    reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
   try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
 }));
+
+/* ---------- Équipe (comptes employés) ---------- */
+let STAFF=[];
+async function loadStaff(){try{STAFF=await q(sb.from('staff').select('*').order('created_at'));drawStaff()}catch(e){console.warn(e)}}
+function drawStaff(){$('staffList').innerHTML=STAFF.map(m=>`<div class="row"><div class="t"><b>${esc(m.name||m.email)}</b><small>${esc(m.email)}</small></div><button class="btn o" style="width:auto;min-height:40px" data-stdel="${esc(m.email)}">Retirer</button></div>`).join('')||'<p class="msg">Aucun employé pour le moment.</p>'}
+$('stAdd').addEventListener('click',async()=>{const email=$('stE').value.trim().toLowerCase(),name=$('stN').value.trim()||null;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Écris un email valide');return}
+  try{await q(sb.from('staff').upsert({email,name}));$('stE').value='';$('stN').value='';await loadStaff();toast('Ajouté à l\'équipe')}catch(e){fail(e)}});
+$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b)return;if(!confirm('Retirer '+b.dataset.stdel+' de l\'équipe ?'))return;
+  try{await q(sb.from('staff').delete().eq('email',b.dataset.stdel));await loadStaff();toast('Retiré')}catch(er){fail(er)}});
 
 /* ---------- Infos ---------- */
 function drawInfos(){
