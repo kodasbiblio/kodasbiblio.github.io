@@ -1,4 +1,4 @@
-const C='kodas-v3';
+const C='kodas-v4';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
 // Notifications push (messages clients + commandes) pour l'app équipe
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Kodas',{body:d.body||'',tag:d.tag||'kodas',renotify:true,icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'admin.html#messages'}}));
+  e.waitUntil(self.registration.showNotification(d.title||'Kodas',{body:d.body||'',tag:d.tag||'kodas',renotify:true,icon:'icon-admin-192.png',badge:'icon-admin-192.png',data:{url:d.url||'admin.html#messages'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
