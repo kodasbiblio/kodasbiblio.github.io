@@ -277,6 +277,13 @@ button,a,label{-webkit-user-select:none;user-select:none}
 /* continuité héro → bloc petit-déj : même vert, sans coupure */
 .hero>div:not(.pdj){background:linear-gradient(transparent,rgba(22,48,38,.95) 55%,var(--g))}
 .pdj{margin:0 0 16px;border-radius:0 0 26px 26px;padding-top:8px}
+
+/* offres : 1re carte alignée avec le titre (16px), pas collée au bord */
+.offers{scroll-padding-inline:16px}
+.offers>.offer:last-child{margin-right:16px}
+
+.dots.dk i{background:rgba(22,48,38,.22)}.dots.dk i.on{background:var(--g)}
+#offDots{margin:-8px 0 8px}
 </style>
 </head>
 <body>
@@ -301,7 +308,7 @@ button,a,label{-webkit-user-select:none;user-select:none}
     <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Ma carte</a>
   </div>
   <div class="lbl"><h2>Les offres</h2></div>
-  <div class="offers" id="offers"></div>
+  <div class="offers" id="offers"></div><div class="dots dk" id="offDots" aria-hidden="true"></div>
   <div class="lbl" id="lbl-sigs"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
   <div id="sigs"></div>
   <a class="avis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span class="st">★★★★★</span><span><b>Tu as aimé ?</b><small>Laisse-nous un avis sur Google, ça nous aide beaucoup.</small></span></a>
@@ -710,6 +717,11 @@ let t=0;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{
 const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.dir='auto';return}if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}else if(el.dir==='auto')el.removeAttribute('dir')});
 fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
+<script>{const c=document.getElementById('offers'),d=document.getElementById('offDots');
+const on=()=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect().width+12;let i=Math.round(c.scrollLeft/w);if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)i=c.children.length-1;[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};
+const sync=()=>{const n=c.children.length;d.hidden=c.hidden||n<2;if(d.children.length!==n)d.innerHTML='<i></i>'.repeat(n);on()};
+let t=0;c.addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;on()})},{passive:true});
+new MutationObserver(sync).observe(c,{childList:true,attributes:true,attributeFilter:['hidden']});sync();}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
