@@ -76,6 +76,17 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 .duo img,.duo i{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;background:#ffffff10;display:block}
 .duo b,.duo small,.duo span{padding:0 10px}.duo b{font-size:15px;line-height:1.2}.duo small{font-size:12px;color:#cfe0d8;line-height:1.3}.duo span{font-weight:700;color:var(--y);margin-top:auto}
 .duo[aria-checked=true]{border-color:var(--y);background:#ffffff22}
+/* Duo tunisien mis en avant */
+.duo em.fav{position:absolute;top:8px;left:8px;background:var(--y);color:var(--g);border-radius:99px;padding:2px 10px;font:700 12px Poppins,sans-serif;font-style:normal}
+.pdjv{margin:4px 0 14px;display:grid;gap:10px}
+.pdjv[hidden]{display:none}
+.pdjv p{margin:0;font-size:14px;font-weight:600;color:#fff}
+.pdjv .vc{display:flex;flex-wrap:wrap;gap:8px}
+.pdjv .vc button{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer;font:inherit}
+.pdjv .vc button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--g);font-weight:600}
+.pdjv .tip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff14;color:#fff;font-size:14px}
+.pdjv .tip span{flex:1}
+.pdjv .tip button{border:0;background:var(--y);color:var(--g);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;white-space:nowrap;font:inherit;font-weight:600}
 .duo:disabled{opacity:.45;cursor:default}
 .xcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-bottom:6px}
 .xc{position:relative;border-radius:16px;overflow:hidden;border:2px solid #ffffff22;background:#0f221b;display:flex;flex-direction:column}
@@ -368,6 +379,7 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
     <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><i class="pdjs" aria-hidden="true"></i><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
     <h3>1. Choisis ton duo</h3>
     <div class="duos car" id="pdjD" role="radiogroup" aria-label="Duo"></div><div class="dots" aria-hidden="true"></div>
+    <div class="pdjv" id="pdjV" hidden></div>
     <h3>2. Ajoute tes extras <small>(facultatif)</small></h3>
     <div id="pdjX"></div>
     <div class="pdjf"><div><small>Total</small><b id="pdjT">0 DT</b></div><button type="button" class="btn" id="pdjAdd">Ajouter au panier</button></div>
@@ -574,6 +586,10 @@ const syncDots=()=>document.querySelectorAll('#pdj .car').forEach(c=>{const d=c.
   if(!c.dataset.sc){c.dataset.sc=1;c.addEventListener('scroll',()=>{if(c._t)return;c._t=requestAnimationFrame(()=>{c._t=0;dotOn(c,d)})},{passive:true})}dotOn(c,d)});
 const dotOn=(c,d)=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect().width+12;let i=Math.round(c.scrollLeft/w);if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)i=c.children.length-1;[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};
 let PD={duo:-1,x:{}},PDA=null,PDT=null,PDraf=0;
+/* Duo tunisien en avant : 1er, présélectionné, choix sucré/salé, suggestion */
+const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const isFav=n=>/tunisien/.test(nrm(n));
+const FAV_VARS=['Chocolat','Beurre & chamia','Fromage harissa'],FAV_TIP='ojja';
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 const pdjFit=()=>{const h=document.querySelector('.pdjh');if(!h)return;const d=h.querySelector(':scope>div'),t=h.querySelector('h2'),p=$('pdjP'),cs=getComputedStyle(h),pl=parseFloat(cs.paddingLeft)||16;
   const o=d.style.transform,oT=d.style.transition;d.style.transition='none';d.style.transform='none';const tx=h.getBoundingClientRect().left+pl-d.getBoundingClientRect().left;d.style.transform=o;void d.offsetWidth;d.style.transition=oT;const av=h.clientWidth-pl-p.offsetWidth-14,w=t.scrollWidth||1;h.style.setProperty('--tx',tx+'px');h.style.setProperty('--ts',Math.min(1,av/w).toFixed(3))};
@@ -591,7 +607,9 @@ const hh=a=>a[0]+'h'+String(a[1]).padStart(2,'0');
 const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
   $('pdjH').textContent=D.from?'De '+hh(D.from)+' à '+hh(D.to):(D.M.n||'');
   if(PD.duo>=D.dg.i.length)PD.duo=-1;
-  const hD=D.dg.i.map(([n,p,d,img,ko],i)=>`<button type="button" class="duo" style="--n:${i}" role="radio" aria-checked="false" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:'<i></i>'}<b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`).join('');
+  if(PD.duo<0){const f=D.dg.i.findIndex(x=>isFav(x[0])&&!x[4]);if(f>=0)PD.duo=f}
+  const ord=D.dg.i.map((x,i)=>i).sort((a,b)=>isFav(D.dg.i[b][0])-isFav(D.dg.i[a][0]));
+  const hD=ord.map(i=>{const [n,p,d0,img,ko]=D.dg.i[i],fv=isFav(n),d=fv?String(d0||'').split('.')[0]:d0;return `<button type="button" class="duo" style="--n:${i}" role="radio" aria-checked="false" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}${fv?'<em class="fav">Le préféré de Kodas</em>':''}<b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`}).join('');
   if($('pdjD').dataset.h!==hD){$('pdjD').innerHTML=hD;$('pdjD').dataset.h=hD}
   $('pdjD').querySelectorAll('.duo').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===PD.duo));
   const qb=(k,n,q)=>`<div class="q"><button type="button" data-k="${k}" data-d="-1" aria-label="Moins ${esc(n)}" disabled>−</button><b>0</b><button type="button" data-k="${k}" data-d="1" aria-label="Plus ${esc(n)}">+</button></div>`;
@@ -602,6 +620,11 @@ const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
     +tx.map(({k,it:[n,p,d]},ti)=>{const q=0;return `<div class="xr" style="--n:${ti+4}"><div><b>${esc(n)}</b><small>${fp(p)} DT${d?' · '+esc(d):''}</small></div>${qb(k,n,q)}</div>`}).join('');
   if($('pdjX').dataset.h!==hX){$('pdjX').innerHTML=hX;$('pdjX').dataset.h=hX}
   $('pdjX').querySelectorAll('.q').forEach(qd=>{const mb=qd.querySelector('[data-d="-1"]'),k=mb.dataset.k,q=PD.x[k]||0;const bb=qd.querySelector('b');if(bb.textContent!=String(q))bb.textContent=q;mb.disabled=!q;qd.closest('.xc')?.classList.toggle('on',!!q)});
+  {const fv=PD.duo>=0&&isFav(D.dg.i[PD.duo][0]);const V=$('pdjV');
+    let tk=null,ti=null;D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(!tk&&!it[4]&&nrm(it[0]).includes(FAV_TIP)){tk=gi+'-'+i;ti=it}}));
+    if(!fv)PD.v=null;
+    const hV=fv?`<p>Sucré ou salé ?</p><div class="vc">${FAV_VARS.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${PD.v===v}">${esc(v)}</button>`).join('')}</div>`+(tk&&!PD.x[tk]?`<div class="tip"><span>Parfait avec une ${esc(ti[0])} (+${fp(ti[1])} DT)</span><button type="button" data-tip="${tk}">Ajouter</button></div>`:''):'';
+    V.hidden=!fv;if(V.dataset.h!==hV){V.innerHTML=hV;V.dataset.h=hV}}
   syncDots();
   const tot=(PD.duo>=0?+D.dg.i[PD.duo][1]:0)+Object.entries(PD.x).reduce((a,[k,q])=>{const [gi,i]=k.split('-').map(Number);const it=D.xs[gi]?.i[i];return a+(it?+it[1]*q:0)},0);
   pdjTot(tot);
@@ -613,11 +636,14 @@ const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
   $('pdjAdd').style.display=op?'':'none';$('pdjAdd').textContent=!op?'':PD.duo<0?'Choisis ton duo':'Ajouter au panier';
 };
 $('pdjD').addEventListener('click',e=>{const b=e.target.closest('.duo');if(!b||b.disabled)return;PDA={duo:+b.dataset.i};PD.duo=+b.dataset.i;$('pdjM').textContent='';drawPdj()});
+$('pdjV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v!=null){PD.v=PD.v===b.dataset.v?null:b.dataset.v;drawPdj()}
+  else if(b.dataset.tip){const k=b.dataset.tip;PDA={k,d:1};PD.x[k]=(PD.x[k]||0)+1;drawPdj()}});
 $('pdjX').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;PDA={k,d:+b.dataset.d};PD.x[k]=Math.max(0,(PD.x[k]||0)+ +b.dataset.d);if(!PD.x[k])delete PD.x[k];drawPdj()});
 $('pdjAdd').addEventListener('click',()=>{const D=pdjData();if(!D||PD.duo<0)return;
   const put=(M,g,it,q)=>{const n=lab(M,g,it[0]),p=+it[1];const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q+=q;else CART.push({n,p,q})};
-  put(D.M,D.dg,D.dg.i[PD.duo],1);Object.entries(PD.x).forEach(([k,q])=>{const [gi,i]=k.split('-').map(Number);const g=D.xs[gi];if(g&&g.i[i])put(D.M,g,g.i[i],q)});
-  saveCart();drawCart();PD={duo:-1,x:{}};drawPdj();$('pdjM').innerHTML='Ajouté ! <a href="#" id="pdjGo">Voir mon panier</a>';
+  {const di=D.dg.i[PD.duo].slice();if(PD.v&&isFav(di[0]))di[0]=lab(D.M,D.dg,di[0])+' ('+PD.v.toLowerCase()+')';put(D.M,D.dg,di,1)}Object.entries(PD.x).forEach(([k,q])=>{const [gi,i]=k.split('-').map(Number);const g=D.xs[gi];if(g&&g.i[i])put(D.M,g,g.i[i],q)});
+  saveCart();drawCart();PD={duo:-1,x:{},v:null};drawPdj();$('pdjM').innerHTML='Ajouté ! <a href="#" id="pdjGo">Voir mon panier</a>';
   const cb=document.querySelector('.cartbar button');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}
 });
 $('pdjM').addEventListener('click',e=>{if(e.target.id==='pdjGo'){e.preventDefault();$('omsg').textContent='';drawCart();$('cart').classList.add('on')}});
