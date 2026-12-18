@@ -366,6 +366,47 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 .pdjh.tot svg{width:40px;margin-right:0;opacity:0}.pdjh.tot h2{font-size:clamp(19px,5.8vw,24px)}
 @media(max-width:380px){.pdjp{min-width:90px;padding:0 12px;font-size:16px}.pdjh.tot svg{width:30px;margin-right:0}.pdjh.tot h2{font-size:clamp(16px,4.9vw,19px)}}
 @media(prefers-reduced-motion:reduce){.pdjp,.pdjh>div,.pdjh svg{transition:none}.pdjp.bump{animation:none}}
+/* ---- composeur petit-déj v2 : Duo tunisien en grand, autres duos en liste, choix cuisine, barre Ajouter collée ---- */
+#pdjD{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.duo.fv img,.duo.fv i{aspect-ratio:16/9}
+.duo.fv b{font-size:20px}.duo.fv small{font-size:14px}.duo.fv span{font-size:19px}
+.duo.fv em.fav{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.dalt{margin:10px 0 0;font-size:14px;font-weight:600;color:#d6e8de}.dalt:empty{display:none}
+.duo.dr{flex-direction:row;align-items:center;gap:12px;padding:8px 48px 8px 8px;border-radius:14px;min-height:72px}
+.duo.dr img,.duo.dr>i{width:56px;height:56px;aspect-ratio:1;border-radius:10px;flex:none}
+.duo.dr>div{flex:1;min-width:0;display:grid;gap:1px}
+.duo.dr b,.duo.dr small,.duo.dr span{padding:0}
+.duo.dr b{font-size:16px}.duo.dr small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duo.dr span{font-size:15px;margin:2px 0 0}
+.duo.dr::before{content:"";position:absolute;right:12px;top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;border:2px solid #ffffff55;box-sizing:border-box}
+.duo.dr[aria-checked=true]::after{top:calc(50% - 12px);right:12px}
+.vg{display:grid;gap:8px;padding:12px;border-radius:14px;background:#ffffff10;border:1px solid #ffffff22;margin:-2px 0 4px}
+.vg>p{margin:0;font-size:15px;font-weight:600;color:#fff}
+.vg .vc{display:flex;flex-wrap:wrap;gap:8px}
+.vg .vc button{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer;font:inherit;font-size:14px}
+.vg .vc button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--g);font-weight:600}
+.vg .tip{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:12px;background:#0f221b;color:#fff;font-size:14px}
+.vg .tip span{flex:1}.vg .tip small{color:var(--y);font-weight:600}
+.vg .tip button{border:0;background:var(--y);color:var(--g);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer;white-space:nowrap;font:inherit;font-weight:600}
+.vg.shake{animation:pdsh .45s ease}@keyframes pdsh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.vg.shake{animation:none;outline:2px solid var(--y)}}
+/* extras : juste « + » tant qu'on n'a rien pris */
+.q.z [data-d="-1"],.q.z b{display:none}
+.xc .q.z button[data-d="1"],.xr .q.z button[data-d="1"]{background:var(--y);color:var(--g);border-color:var(--y);font-weight:700}
+.xr.on b{color:var(--y)}
+/* pied : total + bouton, collé en bas pendant la composition */
+.pdjf{flex-wrap:wrap;margin:0 -16px -18px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--g);border-radius:0 0 0 0}
+body.pdjon .pdjf{position:sticky;bottom:0;z-index:4;box-shadow:0 -10px 18px -10px rgba(0,0,0,.5)}
+body.pdjon nav{transform:translate(-50%,calc(100% + 20px))}
+body.pdjon .cartbar{opacity:0;pointer-events:none}
+.cartbar{transition:bottom .25s ease,opacity .2s}
+.pdjf .btn.need{background:transparent;color:var(--y);box-shadow:inset 0 0 0 2px var(--y)}
+.pdjo{flex:1 1 60%;margin:0;font-size:14px;line-height:1.35;color:#fff}.pdjo:empty{display:none}
+.pdjf .pdjok{display:none;flex:1 1 100%;min-width:0;gap:10px}
+.pdjf.done>.pdjt,.pdjf.done>#pdjAdd,.pdjf.done>.pdjo{display:none!important}
+.pdjf.done .pdjok{display:grid}
+.pdjok p{margin:0;font-weight:600;color:#fff;line-height:1.35}.pdjok p b{color:var(--y);font-size:18px;margin-right:2px}
+.pdjf .pdjok>div{display:flex;gap:10px;flex:none}.pdjok .btn{flex:1;min-height:48px}.pdjok .pdjmore{flex:1;padding:0 12px;font:inherit;font-weight:600}
+.pdjm{color:var(--y)}
 </style>
 </head>
 <body>
@@ -378,12 +419,12 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
   <div class="pdj" id="pdj" hidden>
     <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><i class="pdjs" aria-hidden="true"></i><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
     <h3>1. Choisis ton duo</h3>
-    <div class="duos car" id="pdjD" role="radiogroup" aria-label="Duo"></div><div class="dots" aria-hidden="true"></div>
-    <div class="pdjv" id="pdjV" hidden></div>
+    <div class="duos" id="pdjD" role="radiogroup" aria-label="Duo"></div>
     <h3>2. Ajoute tes extras <small>(facultatif)</small></h3>
     <div id="pdjX"></div>
-    <div class="pdjf"><div><small>Total</small><b id="pdjT">0 DT</b></div><button type="button" class="btn" id="pdjAdd">Ajouter au panier</button></div>
     <p class="pdjm" id="pdjM" aria-live="polite"></p>
+    <div class="pdjf" id="pdjF"><div class="pdjt"><small>Total</small><b id="pdjT">0 DT</b></div><button type="button" class="btn" id="pdjAdd">Ajouter au panier</button><p class="pdjo" id="pdjO"></p>
+      <div class="pdjok" aria-live="polite"><p><b aria-hidden="true">✓</b> <span id="pdjOkT"></span></p><div><button type="button" class="btn" id="pdjGo">Voir mon panier</button><button type="button" class="pdjmore" id="pdjNew">Composer un autre</button></div></div></div>
   </div>
   <div class="quick">
     <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Le menu</a>
@@ -585,11 +626,11 @@ const syncDots=()=>document.querySelectorAll('#pdj .car').forEach(c=>{const d=c.
   if(d.children.length!==n)d.innerHTML='<i></i>'.repeat(n);
   if(!c.dataset.sc){c.dataset.sc=1;c.addEventListener('scroll',()=>{if(c._t)return;c._t=requestAnimationFrame(()=>{c._t=0;dotOn(c,d)})},{passive:true})}dotOn(c,d)});
 const dotOn=(c,d)=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect().width+12;let i=Math.round(c.scrollLeft/w);if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)i=c.children.length-1;[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};
-let PD={duo:-1,x:{}},PDA=null,PDT=null,PDraf=0;
+let PD={duo:-1,x:{},v:null},PDA=null,PDT=null,PDraf=0;
 /* Duo tunisien en avant : 1er, présélectionné, choix sucré/salé, suggestion */
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const isFav=n=>/tunisien/.test(nrm(n));
-const FAV_VARS=['Chocolat','Beurre & chamia','Fromage harissa'],FAV_TIP='ojja';
+const FAV_TIP='ojja';
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 const pdjFit=()=>{const h=document.querySelector('.pdjh');if(!h)return;const d=h.querySelector(':scope>div'),t=h.querySelector('h2'),p=$('pdjP'),cs=getComputedStyle(h),pl=parseFloat(cs.paddingLeft)||16;
   const o=d.style.transform,oT=d.style.transition;d.style.transition='none';d.style.transform='none';const tx=h.getBoundingClientRect().left+pl-d.getBoundingClientRect().left;d.style.transform=o;void d.offsetWidth;d.style.transition=oT;const av=h.clientWidth-pl-p.offsetWidth-14,w=t.scrollWidth||1;h.style.setProperty('--tx',tx+'px');h.style.setProperty('--ts',Math.min(1,av/w).toFixed(3))};
@@ -604,50 +645,76 @@ const pdjData=()=>{const M=MENU.find(m=>/petit/i.test(m.c));if(!M)return null;
   return {M,dg,xs,from:t?[+t[1],+(t[2]||0)]:null,to:t?[+t[3],+(t[4]||0)]:null}};
 const pdjOpen=D=>{if(!D.from)return OPEN;const d=new Date(),m=d.getHours()*60+d.getMinutes();return OPEN&&m>=D.from[0]*60+D.from[1]&&m<D.to[0]*60+D.to[1]};
 const hh=a=>a[0]+'h'+String(a[1]).padStart(2,'0');
+/* choix à préciser pour la cuisine (sucré/salé, jambon/thon…) */
+const DVARS=[
+  {re:/tunisien/,q:'Sucré ou salé ?',btn:'Choisis sucré ou salé',o:['Sucré · chocolat','Sucré · beurre & chamia','Salé · fromage harissa']},
+  {re:/gourmand/,q:'Jambon ou thon ?',btn:'Choisis jambon ou thon',o:['Jambon','Thon']},
+  {re:/parisien/,q:'Ta crêpe ?',btn:'Choisis ta crêpe',o:['Crêpe salée','Crêpe chocolat']}];
+const dVars=n=>DVARS.find(v=>v.re.test(nrm(n)))||null;
+/* extras à plat ; les suppléments « a, b ou c » deviennent une ligne chacun (même prix) */
+const pdjItems=D=>{const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(it[4])return;const [n,p,d,img]=it;
+  if(/suppl/i.test(g.h||'')&&/,| ou /.test(n))n.split(/,\s*|\s+ou\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,j)=>X.push({k:gi+'-'+i+'-'+j,n:s.charAt(0).toUpperCase()+s.slice(1),p,d:'Supplément',cart:'Supplément '+s.toLowerCase()}));
+  else X.push({k:gi+'-'+i,n,p,d,img,cart:lab(D.M,g,n)})}));return X};
+const pdjNote=D=>{if(!D.from)return OPEN?'':'Kodas est fermé pour le moment.';const f=hh(D.from),t=hh(D.to),m=new Date().getHours()*60+new Date().getMinutes(),inH=m>=D.from[0]*60+D.from[1]&&m<D.to[0]*60+D.to[1];
+  return inH?'Kodas est fermé pour le moment. Le petit-déj revient dès la réouverture.':`Petit-déj servi de ${f} à ${t}. Prépare-le, tu pourras commander dès ${f}.`};
 const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
   $('pdjH').textContent=D.from?'De '+hh(D.from)+' à '+hh(D.to):(D.M.n||'');
   if(PD.duo>=D.dg.i.length)PD.duo=-1;
-  if(PD.duo<0){const f=D.dg.i.findIndex(x=>isFav(x[0])&&!x[4]);if(f>=0)PD.duo=f}
-  const ord=D.dg.i.map((x,i)=>i).sort((a,b)=>isFav(D.dg.i[b][0])-isFav(D.dg.i[a][0]));
-  const hD=ord.map(i=>{const [n,p,d0,img,ko]=D.dg.i[i],fv=isFav(n),d=fv?String(d0||'').split('.')[0]:d0;return `<button type="button" class="duo" style="--n:${i}" role="radio" aria-checked="false" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}${fv?'<em class="fav">Le préféré de Kodas</em>':''}<b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`}).join('');
-  if($('pdjD').dataset.h!==hD){$('pdjD').innerHTML=hD;$('pdjD').dataset.h=hD}
-  $('pdjD').querySelectorAll('.duo').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===PD.duo));
-  const qb=(k,n,q)=>`<div class="q"><button type="button" data-k="${k}" data-d="-1" aria-label="Moins ${esc(n)}" disabled>−</button><b>0</b><button type="button" data-k="${k}" data-d="1" aria-label="Plus ${esc(n)}">+</button></div>`;
-  const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(!it[4])X.push({k:gi+'-'+i,it})}));
-  const ph1=X.filter(x=>x.it[3]),tx=X.filter(x=>!x.it[3]);
-  const hX=(ph1.length?`<div class="xcards car">${ph1.map(({k,it:[n,p,d,img]},xi)=>{const q=0,sig=/^signature\.?\s*/i.test(d||'');const dd=(d||'').replace(/^signature\.?\s*/i,'');
-      return `<div class="xc" style="--n:${xi+2}" data-k="${k}"><img src="${esc(ph(img))}" alt="" loading="lazy">${sig?'<em>★ signature</em>':''}<div><b>${esc(n)}</b><span>${fp(p)} DT</span>${dd?`<small>${esc(dd)}</small>`:''}${qb(k,n,q)}</div></div>`}).join('')}</div><div class="dots" aria-hidden="true"></div>`:'')
-    +tx.map(({k,it:[n,p,d]},ti)=>{const q=0;return `<div class="xr" style="--n:${ti+4}"><div><b>${esc(n)}</b><small>${fp(p)} DT${d?' · '+esc(d):''}</small></div>${qb(k,n,q)}</div>`}).join('');
+  if(PD.duo<0&&!PD.done){const f=D.dg.i.findIndex(x=>isFav(x[0])&&!x[4]);if(f>=0)PD.duo=f}
+  const sel=PD.duo>=0?D.dg.i[PD.duo]:null,V=sel?dVars(sel[0]):null;if(!V)PD.v=null;
+  const X=pdjItems(D);
+  let tk=null;X.forEach(x=>{if(!tk&&nrm(x.n).includes(FAV_TIP))tk=x});
+  const vg=i=>{if(i!==PD.duo||!V)return '';const tip=isFav(sel[0])&&tk&&!PD.x[tk.k]?`<div class="tip"><span>Parfait avec une ${esc(tk.n)} <small>+${fp(tk.p)} DT</small></span><button type="button" data-tip="${tk.k}">Ajouter</button></div>`:'';
+    return `<div class="vg" id="pdjVg" role="group" aria-label="${esc(V.q)}"><p>${esc(V.q)}</p><div class="vc">${V.o.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${PD.v===v}">${esc(v)}</button>`).join('')}</div>${tip}</div>`};
+  const fi=D.dg.i.findIndex(x=>isFav(x[0]));
+  const card=i=>{const [n,p,d0,img,ko]=D.dg.i[i],d=String(d0||'').split('.')[0];
+    return `<button type="button" class="duo fv" style="--n:0" role="radio" aria-checked="${i===PD.duo}" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<em class="fav">Le préféré de Kodas</em><b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`};
+  const row=(i,k)=>{const [n,p,d,img,ko]=D.dg.i[i];
+    return `<button type="button" class="duo dr" style="--n:${k+1}" role="radio" aria-checked="${i===PD.duo}" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></div></button>`};
+  const others=D.dg.i.map((x,i)=>i).filter(i=>i!==fi);
+  const hD=(fi>=0?card(fi)+vg(fi)+`<p class="dalt">${others.length?'Ou un autre duo':''}</p>`:'')+others.map((i,k)=>row(i,k)+vg(i)).join('');
+  const ae=document.activeElement,af=ae&&$('pdjD').contains(ae)?(ae.dataset.i!=null?`[data-i="${ae.dataset.i}"]`:ae.dataset.v!=null?`[data-v="${CSS.escape(ae.dataset.v)}"]`:null):null;
+  if($('pdjD').dataset.h!==hD){$('pdjD').innerHTML=hD;$('pdjD').dataset.h=hD;if(af)$('pdjD').querySelector(af)?.focus({preventScroll:true})}
+  const qb=(k,n)=>`<div class="q z"><button type="button" data-k="${k}" data-d="-1" aria-label="Moins ${esc(n)}">−</button><b>0</b><button type="button" data-k="${k}" data-d="1" aria-label="Ajouter ${esc(n)}">+</button></div>`;
+  const ph1=X.filter(x=>x.img),tx=X.filter(x=>!x.img);
+  const hX=(ph1.length?`<div class="xcards car">${ph1.map(({k,n,p,d,img},xi)=>{const sig=/^signature\.?\s*/i.test(d||'');const dd=(d||'').replace(/^signature\.?\s*/i,'');
+      return `<div class="xc" style="--n:${xi+2}" data-k="${k}"><img src="${esc(ph(img))}" alt="" loading="lazy">${sig?'<em>★ signature</em>':''}<div><b>${esc(n)}</b><span>${fp(p)} DT</span>${dd?`<small>${esc(dd)}</small>`:''}${qb(k,n)}</div></div>`}).join('')}</div><div class="dots" aria-hidden="true"></div>`:'')
+    +tx.map(({k,n,p,d},ti)=>`<div class="xr" style="--n:${ti+4}"><div><b>${esc(n)}</b><small>${fp(p)} DT${d?' · '+esc(d):''}</small></div>${qb(k,n)}</div>`).join('');
   if($('pdjX').dataset.h!==hX){$('pdjX').innerHTML=hX;$('pdjX').dataset.h=hX}
-  $('pdjX').querySelectorAll('.q').forEach(qd=>{const mb=qd.querySelector('[data-d="-1"]'),k=mb.dataset.k,q=PD.x[k]||0;const bb=qd.querySelector('b');if(bb.textContent!=String(q))bb.textContent=q;mb.disabled=!q;qd.closest('.xc')?.classList.toggle('on',!!q)});
-  {const fv=PD.duo>=0&&isFav(D.dg.i[PD.duo][0]);const V=$('pdjV');
-    let tk=null,ti=null;D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(!tk&&!it[4]&&nrm(it[0]).includes(FAV_TIP)){tk=gi+'-'+i;ti=it}}));
-    if(!fv)PD.v=null;
-    const hV=fv?`<p>Sucré ou salé ?</p><div class="vc">${FAV_VARS.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${PD.v===v}">${esc(v)}</button>`).join('')}</div>`+(tk&&!PD.x[tk]?`<div class="tip"><span>Parfait avec une ${esc(ti[0])} (+${fp(ti[1])} DT)</span><button type="button" data-tip="${tk}">Ajouter</button></div>`:''):'';
-    V.hidden=!fv;if(V.dataset.h!==hV){V.innerHTML=hV;V.dataset.h=hV}}
+  $('pdjX').querySelectorAll('.q').forEach(qd=>{const mb=qd.querySelector('[data-d="-1"]'),k=mb.dataset.k,q=PD.x[k]||0;const bb=qd.querySelector('b');if(bb.textContent!=String(q))bb.textContent=q;qd.classList.toggle('z',!q);qd.closest('.xc')?.classList.toggle('on',!!q);qd.closest('.xr')?.classList.toggle('on',!!q)});
   syncDots();
-  const tot=(PD.duo>=0?+D.dg.i[PD.duo][1]:0)+Object.entries(PD.x).reduce((a,[k,q])=>{const [gi,i]=k.split('-').map(Number);const it=D.xs[gi]?.i[i];return a+(it?+it[1]*q:0)},0);
+  const tot=(sel?+sel[1]:0)+X.reduce((a,x)=>a+(+x.p)*(PD.x[x.k]||0),0);
   pdjTot(tot);
-  const op=pdjOpen(D),wasDis=$('pdjAdd').disabled;$('pdjAdd').disabled=PD.duo<0||!op;
+  const op=pdjOpen(D),wasDis=$('pdjAdd').disabled,need=!!(V&&!PD.v);$('pdjAdd').disabled=!sel||!op;
+  $('pdjF').classList.toggle('done',!!PD.done);$('pdjOkT').textContent=PD.done||'';
+  $('pdjO').textContent=op?'':pdjNote(D);
   if(PDA){const rs=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};if(PDA.duo!=null)rs($('pdjD').querySelector(`.duo[data-i="${PDA.duo}"]`),'pop');
     if(PDA.k){const bb=$('pdjX').querySelector(`button[data-k="${PDA.k}"]`)?.parentNode;const nb=bb?.querySelector('b');nb?.classList.remove('up','dn');rs(nb,PDA.d>0?'up':'dn');rs(bb?.closest('.xc'),'pop')}
     if(wasDis&&!$('pdjAdd').disabled){const a=$('pdjAdd');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
     PDA=null}
-  $('pdjAdd').style.display=op?'':'none';$('pdjAdd').textContent=!op?'':PD.duo<0?'Choisis ton duo':'Ajouter au panier';
+  $('pdjAdd').style.display=op?'':'none';$('pdjAdd').textContent=!op?'':!sel?'Choisis ton duo':need?V.btn:'Ajouter au panier';$('pdjAdd').classList.toggle('need',need);
 };
-$('pdjD').addEventListener('click',e=>{const b=e.target.closest('.duo');if(!b||b.disabled)return;PDA={duo:+b.dataset.i};PD.duo=+b.dataset.i;$('pdjM').textContent='';drawPdj()});
-$('pdjV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.v!=null){PD.v=PD.v===b.dataset.v?null:b.dataset.v;drawPdj()}
-  else if(b.dataset.tip){const k=b.dataset.tip;PDA={k,d:1};PD.x[k]=(PD.x[k]||0)+1;drawPdj()}});
-$('pdjX').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;PDA={k,d:+b.dataset.d};PD.x[k]=Math.max(0,(PD.x[k]||0)+ +b.dataset.d);if(!PD.x[k])delete PD.x[k];drawPdj()});
-$('pdjAdd').addEventListener('click',()=>{const D=pdjData();if(!D||PD.duo<0)return;
-  const put=(M,g,it,q)=>{const n=lab(M,g,it[0]),p=+it[1];const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q+=q;else CART.push({n,p,q})};
-  {const di=D.dg.i[PD.duo].slice();if(PD.v&&isFav(di[0]))di[0]=lab(D.M,D.dg,di[0])+' ('+PD.v.toLowerCase()+')';put(D.M,D.dg,di,1)}Object.entries(PD.x).forEach(([k,q])=>{const [gi,i]=k.split('-').map(Number);const g=D.xs[gi];if(g&&g.i[i])put(D.M,g,g.i[i],q)});
-  saveCart();drawCart();PD={duo:-1,x:{},v:null};drawPdj();$('pdjM').innerHTML='Ajouté ! <a href="#" id="pdjGo">Voir mon panier</a>';
+/* après un ajout, le récap reste affiché ; le prochain tap repart d'un petit-déj neuf */
+const pdjFresh=()=>{if(PD.done){PD={duo:-1,x:{},v:null};$('pdjD').dataset.h=''}$('pdjM').textContent=''};
+$('pdjD').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.i!=null){pdjFresh();const i=+b.dataset.i;if(i!==PD.duo)PD.v=null;PDA={duo:i};PD.duo=i;drawPdj()}
+  else if(b.dataset.v!=null){pdjFresh();PD.v=PD.v===b.dataset.v?null:b.dataset.v;drawPdj()}
+  else if(b.dataset.tip){pdjFresh();const k=b.dataset.tip;PDA={k,d:1};PD.x[k]=(PD.x[k]||0)+1;drawPdj()}});
+$('pdjX').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;pdjFresh();const k=b.dataset.k;PDA={k,d:+b.dataset.d};PD.x[k]=Math.max(0,(PD.x[k]||0)+ +b.dataset.d);if(!PD.x[k])delete PD.x[k];drawPdj()});
+$('pdjAdd').addEventListener('click',()=>{const D=pdjData();if(!D||PD.duo<0)return;const it=D.dg.i[PD.duo],V=dVars(it[0]);
+  if(V&&!PD.v){const g=$('pdjVg');$('pdjM').textContent='Dis-nous '+V.q.toLowerCase().replace(/\s*\?$/,'')+', pour que la cuisine prépare le bon.';if(g){g.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');g.querySelector('button')?.focus({preventScroll:true})}return}
+  const put=(n,p,q)=>{p=+p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q+=q;else CART.push({n,p,q})};
+  const dn=lab(D.M,D.dg,it[0])+(PD.v?' ('+PD.v.toLowerCase()+')':'');put(dn,it[1],1);
+  const X=pdjItems(D),parts=[dn];X.forEach(x=>{const q=PD.x[x.k];if(q){put(x.cart,x.p,q);parts.push((q>1?q+' × ':'')+x.n)}});
+  saveCart();drawCart();PD.done='Ajouté au panier : '+parts.join(' + ');drawPdj();
   const cb=document.querySelector('.cartbar button');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}
 });
-$('pdjM').addEventListener('click',e=>{if(e.target.id==='pdjGo'){e.preventDefault();$('omsg').textContent='';drawCart();$('cart').classList.add('on')}});
+$('pdjGo').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
+$('pdjNew').addEventListener('click',()=>{pdjFresh();drawPdj();$('pdj').scrollIntoView({behavior:RM.matches?'auto':'smooth'})});
 drawPdj();
+/* barre « Ajouter » collée en bas pendant qu'on compose ; le menu flottant s'efface */
+{let t=0;const run=()=>{t=0;const p=$('pdj'),r=p.getBoundingClientRect(),h=innerHeight;document.body.classList.toggle('pdjon',!!p.offsetParent&&r.top<h*.4&&r.bottom>h*.45)};
+  addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(run)},{passive:true});addEventListener('resize',run);addEventListener('hashchange',()=>requestAnimationFrame(run));run()}
 if('IntersectionObserver' in window&&!RM.matches){const el=$('pdj');el.classList.add('pjs');let seen=0,go=0;
   const start=()=>{if(go||!seen||!(window.KREADY||start.to))return;go=1;el.classList.add('ent','entd');setTimeout(()=>el.classList.remove('ent'),1800)};
   setTimeout(()=>{start.to=1;start()},1500);addEventListener('kodas:ready',start);
