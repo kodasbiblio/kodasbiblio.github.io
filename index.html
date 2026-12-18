@@ -334,6 +334,14 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 .pdjp.on{transform:none}
 .pdjp.bump{animation:pdpb2 .45s ease}@keyframes pdpb2{40%{background:#ffd84a;color:#0d2219}}
 @media(max-width:380px){.pdjp{padding:0 12px;font-size:15px}}
+/* quand le total est là : tout le titre sticky passe en jaune, texte vert (demande de Sadok) */
+.pdjh{transition:background-color .45s ease,box-shadow .3s}.pdjh h2{transition:font-size .3s,color .45s ease}
+.pdjh.tot{background:var(--y)}.pdjh.tot h2{color:var(--g)}
+.pdjh.tot .pdjs{background:rgba(22,48,38,.3)}.pdjs{transition:opacity .25s,background-color .45s}
+.pdjp{margin:-10px -16px -10px 0;background:transparent;color:var(--g);font-size:19px;padding:0 16px 0 12px;transition:opacity .3s ease .1s,transform .45s cubic-bezier(.3,1.4,.5,1) .1s}
+.pdjp.bump{animation:pdpb3 .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pdpb3{40%{transform:scale(1.12)}}
+@media(max-width:380px){.pdjp{font-size:16px;padding:0 12px 0 8px}}
+@media(prefers-reduced-motion:reduce){.pdjh,.pdjh h2,.pdjs{transition:none}}
 </style>
 </head>
 <body>
