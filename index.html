@@ -26,7 +26,13 @@ a{color:inherit}
 button,input,select,textarea{font:inherit}
 .app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--cr)}
 header{background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
-header img{height:34px}
+header img{height:34px;display:block}
+.hlogo{display:block;-webkit-tap-highlight-color:transparent}
+.hinfo{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
+.hinfo.on{background:var(--y);color:var(--g);border-color:var(--y)}
+.hinfo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9}
+.hinfo i{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#3ddc84;border:2px solid var(--g)}
+.hinfo i.off{background:#e5534b}
 .pill{background:var(--y);color:var(--g);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .pill.off{background:#3c5a4e;color:#fff}
 section{display:none}section.on{display:block}
@@ -147,21 +153,22 @@ textarea{min-height:80px;resize:vertical}
 .hours div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 .hours div:last-child{border:0}
 .hours .today{font-weight:600;color:var(--ink)}
-nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(536px,calc(100% - 24px));transform:translateX(-50%);z-index:10;border-radius:30px;overflow:hidden;
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));transform:translateX(-50%);z-index:10;border-radius:30px;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06)) ,rgba(22,48,38,.5);
   -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12)}
 nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at 20% -20%,rgba(255,255,255,.35),transparent 55%)}
-nav div{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
+nav div{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:6px}
 nav a{display:grid;justify-items:center;align-content:center;gap:1px;padding:6px 2px;color:#fff;text-decoration:none;font-size:11.5px;font-weight:500;min-height:54px;border-radius:24px;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:background .2s}
 nav a{position:relative;z-index:1;transition:color .25s}
 nav a.on{color:var(--g);text-shadow:none;font-weight:600}
-nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 20px)/5);border-radius:24px;
+nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 16px)/3);border-radius:24px;
   background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.72));
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.18);
-  transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+nav .ind.none{opacity:0}
 @media(prefers-reduced-motion:reduce){nav .ind{transition:none}}
 nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:rgba(22,48,38,.94)}}
@@ -171,7 +178,7 @@ nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9}
 </head>
 <body>
 <div class="app">
-<header><img src="img/logo-blanc.png" alt="Kodas Biblio"><span class="pill" id="open">Ouvert aujourd'hui</span></header>
+<header><a href="#accueil" class="hlogo" aria-label="Accueil"><img src="img/logo-blanc.png" alt="Kodas Biblio"></a><a href="#infos" class="hinfo" id="hinfo" aria-label="Infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><i id="hdot"></i></a><span id="open" hidden></span></header>
 
 <section id="v-accueil" class="on">
   <p class="annonce" id="annonce" hidden></p>
@@ -257,11 +264,9 @@ nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9}
 </div>
 
 <nav><div id="nav"><span class="ind" aria-hidden="true"></span>
-  <a href="#accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
   <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Menu</a>
   <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
   <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Fidélité</a>
-  <a href="#infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</a>
 </div></nav>
 
 <div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span>Mon panier · <span id="cbN"></span></span><span id="cbT"></span></button></div>
@@ -498,7 +503,7 @@ const drawHours=()=>{
   else if(m<mins(h[1])){op.textContent='Fermé · ouvre à '+hm(h[1]);op.classList.add('off')}
   else if(m>=mins(h[2])){op.textContent='Fermé · ouvre '+next();op.classList.add('off')}
   else op.textContent='Ouvert jusqu\'à '+hm(h[2]);
-  OPEN=!op.classList.contains('off');OPENTXT=op.textContent;drawCart();
+  OPEN=!op.classList.contains('off');OPENTXT=op.textContent;$('hdot').classList.toggle('off',!OPEN);$('hinfo').setAttribute('aria-label','Infos · '+OPENTXT);$('hinfo').title=OPENTXT;drawCart();
   const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
   $('annonce').hidden=!an;$('annonce').textContent=an||'';
 };
@@ -548,7 +553,8 @@ const route=()=>{
   const h=location.hash.slice(1);const v=V.includes(h)?h:'accueil';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
-  document.querySelector('#nav .ind')?.style.setProperty('--i',V.indexOf(v));
+  const NV=['menu','reserver','fidelite'],ni=NV.indexOf(v),ind=document.querySelector('#nav .ind');if(ind){ind.classList.toggle('none',ni<0);if(ni>=0)ind.style.setProperty('--i',ni)}
+  $('hinfo').classList.toggle('on',v==='infos');
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',route);route();
