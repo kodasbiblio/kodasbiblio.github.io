@@ -314,6 +314,9 @@ nav a.ninfo:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba
 nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:calc((100% - 118px)/2)}nav a.nfid{grid-column:3}
 /* horaires sous le titre petit-déj retirés (demande de Sadok) */
 #pdjH{display:none}
+/* Offres : pas de barre de défilement, points comme les autres carrousels */
+.offers{scrollbar-width:none;overscroll-behavior-x:contain}.offers::-webkit-scrollbar{display:none}
+.dots.dk i.on{background:var(--y)}
 </style>
 </head>
 <body>
