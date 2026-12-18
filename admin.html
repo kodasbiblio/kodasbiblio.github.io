@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kodas équipe</title>
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-admin.png">
+<link rel="icon" href="icon-admin-192.png">
+<meta name="apple-mobile-web-app-title" content="Kodas Admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#163026">
-<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -18,6 +22,7 @@ h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
 .eqbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g2);color:#fff;font-size:13px}
+.eqbar .eqcode{background:var(--y);color:#16302a;border-radius:99px;padding:2px 8px;font-weight:700;white-space:nowrap}.eqbar .eqcode:empty{display:none}
 .eqbar .dot{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
 .eq .eqwho{min-height:0;font-weight:500;margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:6px 12px;font-size:13px}
 #gestion{padding-bottom:20px}
@@ -94,10 +99,14 @@ textarea{min-height:70px}
 .eq .pri{background:var(--g);color:#fff}.acc{background:var(--y);color:#1b1b1b;font-weight:600}.dan{background:transparent;color:var(--red);border:1px solid var(--red)}
 .eq .btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1 1 120px}
 .eq .total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding-top:10px}
-.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.bnav button{border:0;cursor:pointer;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mut)}
+.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.bnav button{position:relative;border:0;cursor:pointer;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mut)}
 .bnav button svg{width:24px;height:24px}
 .bnav button.on{color:var(--g);font-weight:600}
+.bnav .bdg{position:absolute;top:0;left:calc(50% + 4px);background:var(--red);color:#fff;font:700 11px/18px sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 4px;font-style:normal}
+.eq .ebtn{flex:1 1 120px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);color:inherit;text-decoration:none;font-weight:500}
+.eq .ebtn.wa{background:#25d366;color:#fff}
+.eq .mcard.done{opacity:.7}
 .eq .bars .b{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0}
 .eq .bars .track{background:var(--soft);border-radius:8px;height:30px;position:relative;overflow:hidden}
 .eq .bars .fill{background:light-dark(#bfe0cc,#2c6b4f);height:100%;border-radius:8px}
@@ -117,11 +126,17 @@ textarea{min-height:70px}
 @media(max-width:420px){.eq .kpi b{font-size:20px}}
 
 .eq main{max-width:900px;margin:auto;padding:16px}
+header,.bnav,.topnav{transition:transform .25s ease,top .25s ease}
+.hidebars header{transform:translateY(-100%)}.hidebars .bnav{transform:translateY(100%)}.hidebars .topnav{top:0}
+@media(prefers-reduced-motion:reduce){header,.bnav,.topnav{transition:none}}
+
+*{-webkit-tap-highlight-color:transparent}
+[dir=auto]{unicode-bidi:plaintext;text-align:start}
 </style>
 </head>
 <body>
 <div class="app">
-<header><img src="img/logo-blanc.png" alt="Kodas"><b>ÉQUIPE</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="out" hidden>Sortir</button></header>
+<header><img src="img/logo-blanc.png" alt="Kodas"><b>ÉQUIPE</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="inst" hidden>Installer</button><button id="out" hidden>Sortir</button></header>
 
 <div id="v-setup" class="login" hidden>
   <h2>Pas encore branché</h2>
@@ -154,7 +169,7 @@ textarea{min-height:70px}
 
 <div id="v-app" hidden>
  <div id="eq" class="eq">
-  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
+  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
   <main id="eqView"></main>
   <div class="sheet" id="eqSheet"><div class="in" id="eqSheetIn"></div></div>
  </div>
@@ -165,6 +180,7 @@ textarea{min-height:70px}
     <button data-t="horaires">Horaires</button>
     <button data-t="infos">Infos</button>
     <button data-t="reglages">Accueil & réglages</button>
+    <button data-t="equipe">Équipe</button>
   </div>
 
   <section class="pad" id="t-menu">
@@ -206,9 +222,21 @@ textarea{min-height:70px}
       <h3>Réservation, Instagram, fidélité</h3>
       <label>Types de réservation (séparés par des virgules)<input id="rT"></label>
       <label>Compte Instagram (sans @)<input id="ig"></label>
-      <label>Code fidélité (tapé par le serveur pour un tampon)<input id="fc" inputmode="numeric" maxlength="8"></label>
+      <p class="msg">Code fidélité : il change tout seul chaque jour. L'équipe le voit en haut de l'app (pastille jaune 🎟).</p>
       <label>Tables de l'équipe (une par ligne)<textarea id="tb" style="min-height:140px"></textarea></label>
       <button class="btn" data-save>Enregistrer</button>
+    </div>
+  </section>
+
+  <section class="pad" id="t-equipe" hidden>
+    <div class="card">
+      <h3>Comptes de l'équipe</h3>
+      <p class="msg">Un employé voit Tables, Messages, Caisse, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
+      <div id="staffList"></div>
+      <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
+      <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
+      <button class="btn y" id="stAdd">+ Ajouter à l'équipe</button>
+      <p class="msg">Ensuite, l'employé ouvre l'app, écrit cet email et un mot de passe, puis appuie sur « Première fois : créer mon compte » et confirme l'email reçu.</p>
     </div>
   </section>
 
@@ -227,6 +255,8 @@ textarea{min-height:70px}
 
 <script src="config.js"></script>
 <script src="equipe.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+<script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').hidden=false});document.getElementById('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;document.getElementById('inst').hidden=true});addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true);</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=i=>document.getElementById(i);
@@ -271,10 +301,10 @@ async function start(){
   if(!session){show('login');$('out').hidden=true;return}
   $('out').hidden=false;
   const {data:ok}=await sb.rpc('is_admin');
-  if(!ok){show('noadmin');return}
-  show('app');await loadAll();
-  if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    window.KodasEquipe.start({sb,toast,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+  let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
+  show('app');await loadAll();if(!staff)loadStaff();
+  if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+    window.KodasEquipe.start({sb,toast,staffOnly:staff,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion'}});}
 }
 let eqStarted=false;
@@ -308,7 +338,7 @@ async function loadAll(){
 /* ---------- Onglets ---------- */
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['menu','offres','horaires','infos','reglages'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
+  ['menu','offres','horaires','infos','reglages','equipe'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
 });
 
 /* ---------- Photos : compression puis envoi ---------- */
@@ -510,16 +540,26 @@ let heroObj={};
 function drawSet(){
   $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
   $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
-  $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';$('fc').value=S.fidelity_code||'';
+  $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';
   heroObj={photo_url:S.hero_photo||null};
   $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
 }
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
   const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
     hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
-    reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null,fidelity_code:$('fc').value.trim()||null};
+    reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
   try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
 }));
+
+/* ---------- Équipe (comptes employés) ---------- */
+let STAFF=[];
+async function loadStaff(){try{STAFF=await q(sb.from('staff').select('*').order('created_at'));drawStaff()}catch(e){console.warn(e)}}
+function drawStaff(){$('staffList').innerHTML=STAFF.map(m=>`<div class="row"><div class="t"><b>${esc(m.name||m.email)}</b><small>${esc(m.email)}</small></div><button class="btn o" style="width:auto;min-height:40px" data-stdel="${esc(m.email)}">Retirer</button></div>`).join('')||'<p class="msg">Aucun employé pour le moment.</p>'}
+$('stAdd').addEventListener('click',async()=>{const email=$('stE').value.trim().toLowerCase(),name=$('stN').value.trim()||null;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Écris un email valide');return}
+  try{await q(sb.from('staff').upsert({email,name}));$('stE').value='';$('stN').value='';await loadStaff();toast('Ajouté à l\'équipe')}catch(e){fail(e)}});
+$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b)return;if(!confirm('Retirer '+b.dataset.stdel+' de l\'équipe ?'))return;
+  try{await q(sb.from('staff').delete().eq('email',b.dataset.stdel));await loadStaff();toast('Retiré')}catch(er){fail(er)}});
 
 /* ---------- Infos ---------- */
 function drawInfos(){
@@ -552,5 +592,10 @@ function infoSheet(n){
 
 start();
 </script>
+<script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
+<script>{const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const fix=()=>{document.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(el=>{if(el.dir!=='auto')el.dir='auto'});
+document.querySelectorAll('b,strong,small,p,h3,td,span,div.n').forEach(el=>{if(el.children.length)return;if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}})};
+fix();let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix()})}).observe(document.body,{childList:true,subtree:true});}</script>
 </body>
 </html>

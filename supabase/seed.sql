@@ -22,7 +22,7 @@ on conflict (id) do nothing;
 insert into public.infos (title, body, position) values
  ('Petit-déjeuner', 'De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.', 10),
  ('Coworking', 'Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.', 20),
- ('Matchs en direct', 'Les grands matchs passent sur l''écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table en DM.', 30);
+ ('Matchs en direct', 'Les grands matchs passent sur l''écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table dans l''app.', 30);
 
 -- Catégories
 insert into public.categories (id,name,note,position) values ('petit-dej','Petit-déj','Compose ton petit-déj, de 9h30 à 14h00',10);
@@ -170,7 +170,7 @@ insert into public.items (category_id,section,name,price,description,photo_url,p
 
 -- Offres
 insert into public.offers (kicker,title,price_text,subtitle,photo_url,position) values ('Kodas & Go, offre de lancement','Un café + un cookie','9,9 DT','Cookie au choix : lotus, pistache ou chocolat noisette.','img/cookie.webp',10);
-insert into public.offers (kicker,title,price_text,subtitle,photo_url,position) values ('Pendant les matchs','Ton soda offert','avec chaque plat','Valable pendant le match. Réserve ta table en DM.','img/match.webp',20);
+insert into public.offers (kicker,title,price_text,subtitle,photo_url,position) values ('Pendant les matchs','Ton soda offert','avec chaque plat','Valable pendant le match. Réserve ta table dans l''app.','img/match.webp',20);
 insert into public.offers (kicker,title,price_text,subtitle,photo_url,position) values ('Vacances scolaires','Coworking gratuit','avec une conso','Mode révisions activé.','img/cowork.webp',30);
 
 end $seed$;
