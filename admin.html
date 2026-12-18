@@ -126,6 +126,9 @@ textarea{min-height:70px}
 @media(max-width:420px){.eq .kpi b{font-size:20px}}
 
 .eq main{max-width:900px;margin:auto;padding:16px}
+header,.bnav,.topnav{transition:transform .25s ease,top .25s ease}
+.hidebars header{transform:translateY(-100%)}.hidebars .bnav{transform:translateY(100%)}.hidebars .topnav{top:0}
+@media(prefers-reduced-motion:reduce){header,.bnav,.topnav{transition:none}}
 </style>
 </head>
 <body>
@@ -586,5 +589,6 @@ function infoSheet(n){
 
 start();
 </script>
+<script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
 </html>

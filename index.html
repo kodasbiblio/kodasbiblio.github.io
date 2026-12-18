@@ -44,6 +44,9 @@ section{display:none}section.on{display:block}
 .avis{margin:0 16px 16px;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-decoration:none;color:var(--ink)}
 .avis b{display:block}.avis small{color:var(--mut)}.avis .st{flex:none;color:#f5a623;font-size:20px;letter-spacing:0;white-space:nowrap}.avis>span:last-child{flex:1;min-width:0}
 .hide{display:none!important}
+header,nav{transition:transform .25s ease}.cartbar{transition:bottom .25s ease}
+.hidebars header{transform:translateY(-100%)}.hidebars nav{transform:translateY(100%)}.hidebars .cartbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){header,nav,.cartbar{transition:none}}
 body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .pdj{margin:16px;background:var(--g);color:#fff;border-radius:22px;padding:18px 16px;display:grid;gap:12px}
 .pdj[hidden]{display:none}
@@ -538,5 +541,6 @@ addEventListener('hashchange',route);route();
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
+<script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
 </html>
