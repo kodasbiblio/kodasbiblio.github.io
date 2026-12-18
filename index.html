@@ -295,9 +295,8 @@ button,a,label{-webkit-user-select:none;user-select:none}
 
 /* petit-déj remonté + titre sticky */
 .hero img{height:min(34vh,270px)}
-.pdjh{position:sticky;top:var(--hh,64px);z-index:3;margin:0 -16px;padding:10px 16px;background:var(--g);transition:top .25s ease}
+.pdjh{position:sticky;top:0;z-index:3;margin:0 -16px;padding:10px 16px;background:var(--g)}
 .pdjh.stuck{box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
-.hidebars .pdjh{top:0}
 
 /* Infos : bouton rond icône seule dans le menu flottant */
 nav div{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}
@@ -311,6 +310,8 @@ nav a.ninfo:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba
 @media(max-width:360px){nav a{font-size:12px;gap:4px}nav a svg{width:18px;height:18px}}
 /* héro : garder le haut de l'image (visage), couper en bas */
 .hero img{object-position:50% 0%;transform-origin:50% 0%}
+/* Fidélité = bouton rond icône seule, comme Infos */
+nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:calc((100% - 118px)/2)}nav a.nfid{grid-column:3}
 </style>
 </head>
 <body>
@@ -403,7 +404,7 @@ nav a.ninfo:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba
 <nav><div id="nav"><span class="ind" aria-hidden="true"></span>
   <a href="#menu"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>Menu</a>
   <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
-  <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Fidélité</a>
+  <a href="#fidelite" class="hinfo ninfo nfid" id="nfid" aria-label="Fidélité"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg></a>
   <a href="#infos" class="hinfo ninfo" id="hinfo" aria-label="Infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><i id="hdot"></i></a>
 </div></nav>
 
@@ -716,8 +717,8 @@ const route=()=>{
   const h=location.hash.slice(1);const v=V.includes(h)?h:'accueil';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
-  const NV=['menu','reserver','fidelite'],ni=NV.indexOf(v),ind=document.querySelector('#nav .ind');if(ind){ind.classList.toggle('none',ni<0);if(ni>=0)ind.style.setProperty('--i',ni)}
-  $('hinfo').classList.toggle('on',v==='infos');$('hback').hidden=v==='accueil';
+  const NV=['menu','reserver'],ni=NV.indexOf(v),ind=document.querySelector('#nav .ind');if(ind){ind.classList.toggle('none',ni<0);if(ni>=0)ind.style.setProperty('--i',ni)}
+  $('hinfo').classList.toggle('on',v==='infos');$('nfid').classList.toggle('on',v==='fidelite');$('hback').hidden=v==='accueil';
   if(STK[STK.length-2]===v)STK.pop();else if(STK[STK.length-1]!==v)STK.push(v);
   window.scrollTo(0,0);
 };
@@ -750,10 +751,18 @@ const on=()=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect
 const sync=()=>{const n=c.children.length;d.hidden=c.hidden||n<2;if(d.children.length!==n)d.innerHTML='<i></i>'.repeat(n);on()};
 let t=0;c.addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;on()})},{passive:true});
 new MutationObserver(sync).observe(c,{childList:true,attributes:true,attributeFilter:['hidden']});sync();}</script>
-<script>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();addEventListener('resize',set);addEventListener('load',set);
-const t=document.querySelector('.pdjh');if(t&&'IntersectionObserver' in window){const s=document.createElement('i');s.style.cssText='display:block;height:1px;margin-bottom:-1px';t.before(s);
-new IntersectionObserver(([e])=>t.classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<innerHeight/2),{rootMargin:'-90px 0px 0px 0px'}).observe(s)}}</script>
+<script>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();addEventListener('resize',set);addEventListener('load',set)}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
+<script>{/* header normal sur le héro ; le titre « Compose ton petit-déj » pousse le header vers le haut puis prend sa place (lié au scroll) */
+let y0=scrollY,t=0;const B=document.body,H=document.querySelector('header'),P=document.getElementById('pdj'),T=P&&P.querySelector('.pdjh');let S=null;
+if(T){S=document.createElement('i');S.style.cssText='display:block;height:0';T.before(S)}
+const run=()=>{const y=Math.max(0,scrollY),d=y-y0;let push=null;
+if(S&&P.offsetParent){const hh=H.offsetHeight,st=S.getBoundingClientRect().top+(parseFloat(getComputedStyle(P).rowGap)||0),pb=P.getBoundingClientRect().bottom,th=T.offsetHeight;
+ if(st>hh){B.classList.remove('hidebars');T.classList.remove('stuck');y0=y;H.style.transform='';H.style.transition='';return}
+ if(pb>th+8){push=Math.max(-hh,st-hh);T.classList.toggle('stuck',st<=0)}else T.classList.remove('stuck')}
+if(push!==null){H.style.transition='none';H.style.transform='translateY('+push+'px)'}else if(H.style.transform){H.style.transform='';H.style.transition=''}
+if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y};
+addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;run()})},{passive:true});addEventListener('resize',run);
+addEventListener('hashchange',()=>{B.classList.remove('hidebars');H.style.transform='';H.style.transition='';requestAnimationFrame(run)})}</script>
 </body>
 </html>
