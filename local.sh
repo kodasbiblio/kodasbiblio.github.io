@@ -16,6 +16,7 @@ show_urls() {
   echo "✓ http://localhost:$PORT  (admin : http://localhost:$PORT/admin.html)"
   ip="$(lan_ip)"
   [ -n "$ip" ] && echo "✓ Mobile (même wifi) : http://${ip}:$PORT"
+  echo "✓ Prod : ${SITE}  (admin : ${SITE}admin.html)"
   return 0
 }
 
