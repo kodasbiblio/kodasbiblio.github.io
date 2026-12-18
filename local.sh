@@ -61,7 +61,7 @@ case "${1:-}" in
     git push -q origin main
     echo "✓ Code envoyé"
     for f in $funcs; do  # appelées par la base et le navigateur sans JWT utilisateur : --no-verify-jwt
-      supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt >/dev/null
+      supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt
       echo "✓ Fonction Supabase « $f » déployée"
     done
     printf '%s\n' "$changed" | grep -q '^supabase/.*\.sql$' \
