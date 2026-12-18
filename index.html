@@ -273,6 +273,10 @@ button,a,label{-webkit-user-select:none;user-select:none}
 .xc b{grid-row:1;grid-column:1/-1}
 .xc>div>span{grid-row:3;grid-column:1;align-self:end;line-height:44px;margin-top:4px;font-size:17px}
 .xc .q{grid-row:3;grid-column:2}
+
+/* continuité héro → bloc petit-déj : même vert, sans coupure */
+.hero>div:not(.pdj){background:linear-gradient(transparent,rgba(22,48,38,.95) 55%,var(--g))}
+.pdj{margin:0 0 16px;border-radius:0 0 26px 26px;padding-top:8px}
 </style>
 </head>
 <body>
