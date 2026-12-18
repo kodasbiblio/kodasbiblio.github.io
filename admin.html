@@ -129,6 +129,9 @@ textarea{min-height:70px}
 header,.bnav,.topnav{transition:transform .25s ease,top .25s ease}
 .hidebars header{transform:translateY(-100%)}.hidebars .bnav{transform:translateY(100%)}.hidebars .topnav{top:0}
 @media(prefers-reduced-motion:reduce){header,.bnav,.topnav{transition:none}}
+
+*{-webkit-tap-highlight-color:transparent}
+[dir=auto]{unicode-bidi:plaintext;text-align:start}
 </style>
 </head>
 <body>
@@ -590,5 +593,9 @@ function infoSheet(n){
 start();
 </script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
+<script>{const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const fix=()=>{document.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(el=>{if(el.dir!=='auto')el.dir='auto'});
+document.querySelectorAll('b,strong,small,p,h3,td,span,div.n').forEach(el=>{if(el.children.length)return;if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}})};
+fix();let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix()})}).observe(document.body,{childList:true,subtree:true});}</script>
 </body>
 </html>

@@ -251,6 +251,11 @@ button,a,label,input,select,textarea{touch-action:manipulation}
 nav a{min-height:44px}
 .lbl a{display:inline-block;padding:12px 0;margin:-12px 0}
 .info p a{display:inline-block;padding:11px 0;margin:-11px 0}
+
+/* pas de flash au tap + texte arabe (RTL) géré automatiquement */
+*{-webkit-tap-highlight-color:transparent}
+button,a,label{-webkit-user-select:none;user-select:none}
+[dir=auto]{unicode-bidi:plaintext;text-align:start}
 </style>
 </head>
 <body>
@@ -478,18 +483,22 @@ const hh=a=>a[0]+'h'+String(a[1]).padStart(2,'0');
 const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
   $('pdjH').textContent=D.from?'De '+hh(D.from)+' à '+hh(D.to):(D.M.n||'');
   if(PD.duo>=D.dg.i.length)PD.duo=-1;
-  $('pdjD').innerHTML=D.dg.i.map(([n,p,d,img,ko],i)=>`<button type="button" class="duo" style="--n:${i}" role="radio" aria-checked="${i===PD.duo}" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:'<i></i>'}<b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`).join('');
-  const qb=(k,n,q)=>`<div class="q"><button type="button" data-k="${k}" data-d="-1" aria-label="Moins ${esc(n)}" ${q?'':'disabled'}>−</button><b>${q}</b><button type="button" data-k="${k}" data-d="1" aria-label="Plus ${esc(n)}">+</button></div>`;
+  const hD=D.dg.i.map(([n,p,d,img,ko],i)=>`<button type="button" class="duo" style="--n:${i}" role="radio" aria-checked="false" data-i="${i}" ${ko?'disabled':''}>${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:'<i></i>'}<b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}<span>${ko?'Épuisé':fp(p)+' DT'}</span></button>`).join('');
+  if($('pdjD').dataset.h!==hD){$('pdjD').innerHTML=hD;$('pdjD').dataset.h=hD}
+  $('pdjD').querySelectorAll('.duo').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===PD.duo));
+  const qb=(k,n,q)=>`<div class="q"><button type="button" data-k="${k}" data-d="-1" aria-label="Moins ${esc(n)}" disabled>−</button><b>0</b><button type="button" data-k="${k}" data-d="1" aria-label="Plus ${esc(n)}">+</button></div>`;
   const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(!it[4])X.push({k:gi+'-'+i,it})}));
   const ph1=X.filter(x=>x.it[3]),tx=X.filter(x=>!x.it[3]);
-  $('pdjX').innerHTML=(ph1.length?`<div class="xcards">${ph1.map(({k,it:[n,p,d,img]},xi)=>{const q=PD.x[k]||0,sig=/^signature\.?\s*/i.test(d||'');const dd=(d||'').replace(/^signature\.?\s*/i,'');
-      return `<div class="xc${q?' on':''}" style="--n:${xi+2}" data-k="${k}"><img src="${esc(ph(img))}" alt="" loading="lazy">${sig?'<em>★ signature</em>':''}<div><b>${esc(n)}</b><span>${fp(p)} DT</span>${dd?`<small>${esc(dd)}</small>`:''}${qb(k,n,q)}</div></div>`}).join('')}</div>`:'')
-    +tx.map(({k,it:[n,p,d]},ti)=>{const q=PD.x[k]||0;return `<div class="xr" style="--n:${ti+4}"><div><b>${esc(n)}</b><small>${fp(p)} DT${d?' · '+esc(d):''}</small></div>${qb(k,n,q)}</div>`}).join('');
+  const hX=(ph1.length?`<div class="xcards">${ph1.map(({k,it:[n,p,d,img]},xi)=>{const q=0,sig=/^signature\.?\s*/i.test(d||'');const dd=(d||'').replace(/^signature\.?\s*/i,'');
+      return `<div class="xc" style="--n:${xi+2}" data-k="${k}"><img src="${esc(ph(img))}" alt="" loading="lazy">${sig?'<em>★ signature</em>':''}<div><b>${esc(n)}</b><span>${fp(p)} DT</span>${dd?`<small>${esc(dd)}</small>`:''}${qb(k,n,q)}</div></div>`}).join('')}</div>`:'')
+    +tx.map(({k,it:[n,p,d]},ti)=>{const q=0;return `<div class="xr" style="--n:${ti+4}"><div><b>${esc(n)}</b><small>${fp(p)} DT${d?' · '+esc(d):''}</small></div>${qb(k,n,q)}</div>`}).join('');
+  if($('pdjX').dataset.h!==hX){$('pdjX').innerHTML=hX;$('pdjX').dataset.h=hX}
+  $('pdjX').querySelectorAll('.q').forEach(qd=>{const mb=qd.querySelector('[data-d="-1"]'),k=mb.dataset.k,q=PD.x[k]||0;const bb=qd.querySelector('b');if(bb.textContent!=String(q))bb.textContent=q;mb.disabled=!q;qd.closest('.xc')?.classList.toggle('on',!!q)});
   const tot=(PD.duo>=0?+D.dg.i[PD.duo][1]:0)+Object.entries(PD.x).reduce((a,[k,q])=>{const [gi,i]=k.split('-').map(Number);const it=D.xs[gi]?.i[i];return a+(it?+it[1]*q:0)},0);
   pdjTot(tot);
   const op=pdjOpen(D),wasDis=$('pdjAdd').disabled;$('pdjAdd').disabled=PD.duo<0||!op;
-  if(PDA){if(PDA.duo!=null)$('pdjD').querySelector(`.duo[data-i="${PDA.duo}"]`)?.classList.add('pop');
-    if(PDA.k){const bb=$('pdjX').querySelector(`button[data-k="${PDA.k}"]`)?.parentNode;bb?.querySelector('b')?.classList.add(PDA.d>0?'up':'dn');bb?.closest('.xc')?.classList.add('pop')}
+  if(PDA){const rs=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};if(PDA.duo!=null)rs($('pdjD').querySelector(`.duo[data-i="${PDA.duo}"]`),'pop');
+    if(PDA.k){const bb=$('pdjX').querySelector(`button[data-k="${PDA.k}"]`)?.parentNode;const nb=bb?.querySelector('b');nb?.classList.remove('up','dn');rs(nb,PDA.d>0?'up':'dn');rs(bb?.closest('.xc'),'pop')}
     if(wasDis&&!$('pdjAdd').disabled){const a=$('pdjAdd');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
     PDA=null}
   $('pdjAdd').textContent=!op?'Servi '+(D.from?'de '+hh(D.from)+' à '+hh(D.to):'aux heures du petit-déj'):PD.duo<0?'Choisis ton duo':'Ajouter au panier';
@@ -671,6 +680,10 @@ window.heroAnim=()=>{if(done)return;done=1;T.parentNode.classList.add('hsplit');
 setTimeout(()=>heroAnim(),1200);
 let t=0;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;if(!hero.offsetParent)return;const h=hero.offsetHeight,y=Math.min(Math.max(scrollY,0),h);hero.style.setProperty('--py',(y*.4).toFixed(1)+'px');hero.style.setProperty('--pd',(y/h*.55).toFixed(3))})},{passive:true});
 }}</script>
+<script>{const SEL='h1 span,h1 b,h2,h3,b,strong,small,p,em,label,.sub,.price,input:not([type=radio]):not([type=tel]):not([type=date]):not([type=time]),textarea';
+const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.dir='auto';return}if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}else if(el.dir==='auto')el.removeAttribute('dir')});
+fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
