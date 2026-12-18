@@ -15,7 +15,7 @@ const json = (b: unknown, s = 200) =>
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
-const APP = "https://sadokhadidane-png.github.io/KODAS/admin.html#messages";
+const APP = "https://kodasbiblio.github.io/admin.html#messages";
 const KIND: Record<string, string> = { reservation: "Réservation", message: "Message", commande: "Commande" };
 
 async function keys() {
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       return json({ error: "message_id ou order_id manquant" }, 400);
     }
 
-    webpush.setVapidDetails("https://sadokhadidane-png.github.io/KODAS/", k.public_key, k.private_key);
+    webpush.setVapidDetails("https://kodasbiblio.github.io/", k.public_key, k.private_key);
     const { data: subs } = await sb.from("push_subscriptions").select("endpoint,data");
     let sent = 0;
     for (const s of subs || []) {

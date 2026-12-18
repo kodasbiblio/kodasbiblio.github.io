@@ -2,7 +2,7 @@
 
 App client de Kodas Biblio (café, bibliothèque, coworking) : menu, offres, réservation et carte fidélité.
 
-En ligne : https://sadokhadidane-png.github.io/KODAS/
+En ligne : https://kodasbiblio.github.io/
 
 ## Base de données (Supabase)
 
@@ -12,3 +12,8 @@ En ligne : https://sadokhadidane-png.github.io/KODAS/
 - `admin.html` : backoffice (connexion Supabase Auth) pour modifier menu, prix, photos, offres, horaires, infos, annonce.
 
 Pour ajouter un admin : `insert into public.admins (email) values ('email@exemple.com');` dans le SQL Editor.
+
+## En local et déploiement
+
+- `./local.sh start | stop | destroy | url` : lance le site sur http://localhost:8000 (+ lien pour un téléphone sur le même wifi).
+- `./local.sh deploy` : pousse `main` → GitHub Pages republie le site ; les fonctions Supabase modifiées sont redéployées (CLI `supabase`, connecté avec `supabase login`).
