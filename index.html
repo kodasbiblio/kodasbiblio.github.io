@@ -327,6 +327,13 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 .pdjh.tot svg{width:0;margin-right:-12px;opacity:0}.pdjh.tot h2{font-size:clamp(16px,5.2vw,22px)}
 @media(max-width:380px){.pdjh{gap:8px}.pdjh.tot svg{margin-right:-8px}.pdjh.tot h2{font-size:clamp(15px,4.9vw,19px)}.pdjh svg{width:30px;height:30px}.pdjh h2{font-size:clamp(16px,4.9vw,19px)}.pdjp{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.pdjp{transition:none}.pdjp.bump{animation:none}}
+/* total : bloc jaune plein à droite du titre + séparateur (demande de Sadok) */
+.pdjs{margin-left:auto;align-self:stretch;width:1px;background:rgba(255,255,255,.35);opacity:0;transition:opacity .25s}
+.pdjh.tot .pdjs{opacity:1}
+.pdjp{margin:-10px -16px -10px 0;align-self:stretch;min-height:0;border:0;border-radius:0;background:var(--y);padding:0 18px;font-size:17px;transform:translateX(30px)}
+.pdjp.on{transform:none}
+.pdjp.bump{animation:pdpb2 .45s ease}@keyframes pdpb2{40%{background:#ffd84a;color:#0d2219}}
+@media(max-width:380px){.pdjp{padding:0 12px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -337,7 +344,7 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
   <p class="annonce" id="annonce" hidden></p>
   <div class="hero"><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1><span id="heroT">Café, livres</span><b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <div class="pdj" id="pdj" hidden>
-    <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
+    <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><i class="pdjs" aria-hidden="true"></i><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
     <h3>1. Choisis ton duo</h3>
     <div class="duos car" id="pdjD" role="radiogroup" aria-label="Duo"></div><div class="dots" aria-hidden="true"></div>
     <h3>2. Ajoute tes extras <small>(facultatif)</small></h3>
