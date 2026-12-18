@@ -185,6 +185,18 @@ nav svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-wi
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:rgba(22,48,38,.94)}}
 .sample{font-size:13px;color:var(--mut);padding:4px 16px 18px;margin:0}
 @media(prefers-reduced-motion:no-preference){.offers{scroll-behavior:smooth}}
+
+/* animations du texte au scroll */
+@media(prefers-reduced-motion:no-preference){
+.rvh{overflow:hidden}.rvh>.rvi{display:inline-block;transform:translateY(110%);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+.rvh.in>.rvi{transform:none}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.rvm{width:fit-content;background:linear-gradient(var(--y),var(--y)) no-repeat 0 100%/0% 4px;padding-bottom:2px;transition:background-size .7s cubic-bezier(.6,0,.2,1) .35s}
+.rvm.in{background-size:100% 4px}
+.sig .rvm{background-image:linear-gradient(rgba(245,197,24,.55),rgba(245,197,24,.55));background-size:0% 45%;padding:0 2px}
+.sig .rvm.in{background-size:100% 45%}
+}
 </style>
 </head>
 <body>
@@ -573,6 +585,16 @@ const route=()=>{
 addEventListener('hashchange',route);route();
 }
 </script>
+<script>{if(matchMedia('(prefers-reduced-motion:no-preference)').matches&&'IntersectionObserver' in window){
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+const H='section h2',F='.item,.sig,.info,.offer,.cat>h3,p.sub,#pdj h3,.hero p,.loyal p',M='.offer .price,.sig b';
+const scan=root=>{
+  root.querySelectorAll(H).forEach(h=>{if(h.dataset.rv)return;h.dataset.rv=1;if(h.closest('.pdjh,.loyal'))return;const sp=document.createElement('span');sp.className='rvi';while(h.firstChild)sp.appendChild(h.firstChild);h.appendChild(sp);h.classList.add('rvh');io.observe(h)});
+  const fs=[...root.querySelectorAll(F)].filter(el=>!el.dataset.rv);fs.forEach(el=>{el.dataset.rv=1;const sib=[...el.parentNode.children].indexOf(el);el.style.setProperty('--d',Math.min(sib,4)*.06+'s');el.classList.add('rv');io.observe(el)});
+  root.querySelectorAll(M).forEach(el=>{if(el.dataset.rv)return;el.dataset.rv=1;if(!el.textContent.trim())return;el.classList.add('rvm');io.observe(el)});
+};
+scan(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;scan(document)})}).observe(document.body,{childList:true,subtree:true});
+}}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
