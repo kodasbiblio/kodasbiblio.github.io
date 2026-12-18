@@ -101,6 +101,24 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 .hero h1{font-size:clamp(34px,9vw,48px);font-weight:800}
 .hero h1 b{display:block;color:var(--y)}
 .hero p{margin:8px 0 0;opacity:.9}
+.hero .art{display:block;position:relative;overflow:hidden}
+.hero .sk{display:none;position:absolute;inset:0;background:#f6efe2}
+.hero .sk img{position:absolute;inset:0;filter:grayscale(1) contrast(1.15)}
+.hero .sk img+img{filter:grayscale(1) invert(1) blur(1.6px);mix-blend-mode:color-dodge}
+.hero .pen{display:none;position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.hero.draw .sk,.hero.draw .pen{display:block}
+.hero.draw .sk{-webkit-mask:linear-gradient(115deg,#000 45%,transparent 55%) 100% 0/260% 100% no-repeat;mask:linear-gradient(115deg,#000 45%,transparent 55%) 100% 0/260% 100% no-repeat;animation:heroSketch 1.9s cubic-bezier(.45,.1,.4,1) .15s both}
+.hero.draw #heroImg{-webkit-mask:linear-gradient(115deg,#000 40%,transparent 60%) 100% 0/260% 100% no-repeat;mask:linear-gradient(115deg,#000 40%,transparent 60%) 100% 0/260% 100% no-repeat;animation:heroSketch 1.3s ease-in-out 1.85s both}
+.hero.draw .pen{animation:heroPen 1.9s cubic-bezier(.45,.1,.4,1) .15s both}
+.hero.draw>div{animation:heroText .7s ease-out 2.3s both}
+}
+@keyframes heroSketch{to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes heroPen{0%{opacity:0;transform:translate(-30px,0) rotate(-8deg)}8%{opacity:1}
+20%{transform:translate(calc(var(--w)*.18),calc(var(--h)*.55)) rotate(4deg)}35%{transform:translate(calc(var(--w)*.30),calc(var(--h)*.12)) rotate(-6deg)}
+50%{transform:translate(calc(var(--w)*.48),calc(var(--h)*.62)) rotate(5deg)}65%{transform:translate(calc(var(--w)*.62),calc(var(--h)*.18)) rotate(-5deg)}
+82%{transform:translate(calc(var(--w)*.82),calc(var(--h)*.55)) rotate(4deg)}92%{opacity:1}100%{opacity:0;transform:translate(calc(var(--w)*.98),calc(var(--h)*.2)) rotate(0)}}
+@keyframes heroText{from{opacity:0;transform:translateY(14px)}}
 .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}
 .quick a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;text-decoration:none;font-weight:600;font-size:14px;min-height:44px}
 .quick svg{width:28px;height:28px;margin:0 auto 6px;display:block;stroke:var(--g);fill:none;stroke-width:1.8}
@@ -355,6 +373,12 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 .pdjh.tot svg{width:40px;margin-right:0;opacity:0}.pdjh.tot h2{font-size:clamp(19px,5.8vw,24px)}
 @media(max-width:380px){.pdjp{min-width:90px;padding:0 12px;font-size:16px}.pdjh.tot svg{width:30px;margin-right:0}.pdjh.tot h2{font-size:clamp(16px,4.9vw,19px)}}
 @media(prefers-reduced-motion:reduce){.pdjp,.pdjh>div,.pdjh svg{transition:none}.pdjp.bump{animation:none}}
+/* héro « se dessine » : le zoom lent et la parallaxe passent sur le cadre, pour que croquis et photo bougent ensemble */
+@media(prefers-reduced-motion:no-preference){
+.hero .art{animation:kb 20s ease-in-out infinite alternate;translate:0 var(--py,0px);transform-origin:50% 0%;will-change:transform}
+.hero .art img{animation:none;translate:none;transform:none;will-change:auto}
+.hero.draw #heroImg{animation:heroSketch 1.3s ease-in-out 1.85s both}
+}
 </style>
 </head>
 <body>
@@ -363,7 +387,7 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 
 <section id="v-accueil" class="on">
   <p class="annonce" id="annonce" hidden></p>
-  <div class="hero"><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1><span id="heroT">Café, livres</span><b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
+  <div class="hero" id="hero"><span class="art"><span class="sk" aria-hidden="true"><img class="skI" src="img/hero.webp" alt=""><img class="skI" src="img/hero.webp" alt=""></span><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><svg class="pen" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 30l3-9L24 4l6 6-17 17z" fill="#f5c518" stroke="#163026" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 30l3-9 6 6z" fill="#f6efe2" stroke="#163026" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 30l1.4-4 2.6 2.6z" fill="#163026"/><path d="M21 7l6 6" stroke="#163026" stroke-width="1.6"/></svg></span><div><h1><span id="heroT">Café, livres</span><b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <div class="pdj" id="pdj" hidden>
     <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><i class="pdjs" aria-hidden="true"></i><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
     <h3>1. Choisis ton duo</h3>
@@ -732,8 +756,8 @@ const apply=D=>{
   if(D.hours&&D.hours.length)HRS=D.hours.map(h=>h.closed?[h.dow]:[h.dow,(h.opens||'').slice(0,5),(h.closes||'').slice(0,5)]);
   SET=(D.settings&&D.settings[0])||{};
   if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
+  if(SET.hero_photo){const u=ph(SET.hero_photo);if($('heroImg').getAttribute('src')!==u){$('heroImg').src=u;document.querySelectorAll('.skI').forEach(i=>i.src=u)}}
   window.heroAnim&&heroAnim();
-  if(SET.hero_photo)$('heroImg').src=ph(SET.hero_photo);
   if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram'}
   if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
@@ -769,7 +793,16 @@ const route=()=>{
   if(STK[STK.length-2]===v)STK.pop();else if(STK[STK.length-1]!==v)STK.push(v);
   window.scrollTo(0,0);
 };
-addEventListener('hashchange',route);route();
+// Image héro : effet « se dessine » à chaque arrivée sur l'accueil
+let heroView='';
+const drawHero=()=>{
+  const h=$('hero'),im=$('heroImg');
+  const go=()=>{h.style.setProperty('--w',h.offsetWidth+'px');h.style.setProperty('--h',im.offsetHeight+'px');h.classList.remove('draw');void h.offsetWidth;h.classList.add('draw')};
+  im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true});
+};
+$('hero').addEventListener('animationend',e=>{if(e.target.id==='heroImg'&&e.animationName==='heroSketch')$('hero').classList.remove('draw')});
+addEventListener('hashchange',()=>{route();const v=document.querySelector('section.on').id;if(v==='v-accueil'&&heroView!==v)drawHero();heroView=v});
+route();heroView=document.querySelector('section.on').id;if(heroView==='v-accueil')drawHero();
 }
 </script>
 <script>{if(matchMedia('(prefers-reduced-motion:no-preference)').matches&&'IntersectionObserver' in window){
