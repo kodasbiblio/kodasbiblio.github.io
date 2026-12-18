@@ -213,6 +213,7 @@ nav svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-wi
 @keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.14) translate(-2%,-1.5%)}}
 .hero::after{content:"";position:absolute;inset:0;background:#0b1a14;opacity:var(--pd,0);pointer-events:none}
 .hero>div{z-index:1}
+.hero h1:not(.hsplit){opacity:0}
 .hero .hw{display:inline-block;opacity:0;transform:translateY(45%);animation:hw .65s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--k)*.13s + .15s)}
 @keyframes hw{to{opacity:1;transform:none}}
 .hero h1 b.hw2{width:fit-content;background:linear-gradient(var(--y),var(--y)) no-repeat 0 100%/0% 4px;padding-bottom:4px;animation:hl .8s cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--hd,1s)}
@@ -224,6 +225,7 @@ nav svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-wi
 .duo[aria-checked=true]::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--y) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23163026' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media(prefers-reduced-motion:no-preference){
 .pdjh svg{animation:pdsun 24s linear infinite}@keyframes pdsun{to{transform:rotate(360deg)}}
+#pdj.pjs:not(.entd) .duo,#pdj.pjs:not(.entd) .xc,#pdj.pjs:not(.entd) .xr{opacity:0}
 #pdj.ent .duo,#pdj.ent .xc,#pdj.ent .xr{animation:pdin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0)*70ms + .1s)}
 @keyframes pdin{from{opacity:0;transform:translateY(18px)}}
 .duo.pop{animation:pdpop .45s cubic-bezier(.3,1.5,.5,1)}
@@ -502,7 +504,10 @@ $('pdjAdd').addEventListener('click',()=>{const D=pdjData();if(!D||PD.duo<0)retu
 });
 $('pdjM').addEventListener('click',e=>{if(e.target.id==='pdjGo'){e.preventDefault();$('omsg').textContent='';drawCart();$('cart').classList.add('on')}});
 drawPdj();
-if('IntersectionObserver' in window&&!RM.matches){const pio=new IntersectionObserver(es=>{if(es[0].isIntersecting){const el=$('pdj');el.classList.add('ent');pio.disconnect();setTimeout(()=>el.classList.remove('ent'),1800)}},{threshold:.2});pio.observe($('pdj'))}
+if('IntersectionObserver' in window&&!RM.matches){const el=$('pdj');el.classList.add('pjs');let seen=0,go=0;
+  const start=()=>{if(go||!seen||!(window.KREADY||start.to))return;go=1;el.classList.add('ent','entd');setTimeout(()=>el.classList.remove('ent'),1800)};
+  setTimeout(()=>{start.to=1;start()},1500);addEventListener('kodas:ready',start);
+  const pio=new IntersectionObserver(es=>{if(es[0].isIntersecting){seen=1;pio.disconnect();start()}},{threshold:.2});pio.observe(el)}
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
 const MSG='Juste un message';
@@ -630,6 +635,7 @@ const load=async()=>{
     const D={categories,items,offers,hours,settings,infos};apply(D);
     try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}
   }catch(e){console.warn('Kodas: données en ligne indisponibles',e)}
+  if(!window.KREADY){window.KREADY=1;dispatchEvent(new Event('kodas:ready'))}
 };
 load();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
@@ -661,8 +667,8 @@ scan(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame((
 <script>{if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
 const T=document.getElementById('heroT'),Hh=document.getElementById('heroH'),hero=document.querySelector('.hero');let done=0;
 const split=(el,k0)=>{const w=el.textContent.trim().split(/\s+/).filter(Boolean);el.innerHTML='';w.forEach((x,j)=>{const s=document.createElement('span');s.className='hw';s.style.setProperty('--k',k0+j);s.textContent=x;el.appendChild(s);if(j<w.length-1)el.appendChild(document.createTextNode(' '))});return k0+w.length};
-window.heroAnim=()=>{if(done)return;done=1;const n=split(T,0);const m=split(Hh,n);Hh.classList.add('hw2');Hh.style.setProperty('--hd',(m*.13+.4)+'s')};
-setTimeout(()=>heroAnim(),1500);
+window.heroAnim=()=>{if(done)return;done=1;T.parentNode.classList.add('hsplit');const n=split(T,0);const m=split(Hh,n);Hh.classList.add('hw2');Hh.style.setProperty('--hd',(m*.13+.4)+'s')};
+setTimeout(()=>heroAnim(),1200);
 let t=0;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;if(!hero.offsetParent)return;const h=hero.offsetHeight,y=Math.min(Math.max(scrollY,0),h);hero.style.setProperty('--py',(y*.4).toFixed(1)+'px');hero.style.setProperty('--pd',(y/h*.55).toFixed(3))})},{passive:true});
 }}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
