@@ -268,6 +268,11 @@ button,a,label{-webkit-user-select:none;user-select:none}
 .dots{display:flex;justify-content:center;gap:6px;margin:2px 0 4px;min-height:8px}
 .dots i{width:7px;height:7px;border-radius:99px;background:#ffffff40;transition:width .25s,background .25s}
 .dots i.on{width:20px;background:var(--y)}
+
+/* cartes extras : prix en bas à gauche, sur la ligne du − 0 + */
+.xc b{grid-row:1;grid-column:1/-1}
+.xc>div>span{grid-row:3;grid-column:1;align-self:end;line-height:44px;margin-top:4px;font-size:17px}
+.xc .q{grid-row:3;grid-column:2}
 </style>
 </head>
 <body>
