@@ -46,6 +46,12 @@ section{display:none}section.on{display:block}
 .item.ko{opacity:.55}.item.ko span{font-size:13px}
 .add{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .add:active{background:var(--y);color:var(--g)}
+.add,.q button{position:relative;padding:0}.add,.q button,.xc .q button,.xr .q button{font-size:0}
+.add::before,.add::after,.q button::before,.q button::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.add::before,.add::after{width:16px;height:2.5px}
+.add::after,.q button[data-d="1"]::after{transform:translate(-50%,-50%) rotate(90deg)}
+.q button[data-d="-1"]::after{display:none}
+.add.ok::before{display:none}.add.ok::after{width:13px;height:7px;background:none;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:0;transform:translate(-50%,-80%) rotate(-45deg)}
 .cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 32px));z-index:9;display:none}
 .cartbar.on{display:flex}
 .cartbar button{flex:1;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:16px;background:var(--y);color:var(--g);font:700 16px Poppins,sans-serif;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
@@ -393,7 +399,7 @@ const drawCart=()=>{
   $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
   drawCartBar();
 };
-$('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const n=b.dataset.n,p=+b.dataset.p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q++;else CART.push({n,p,q:1});saveCart();drawCart();b.textContent='✓';setTimeout(()=>b.textContent='+',700)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const n=b.dataset.n,p=+b.dataset.p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q++;else CART.push({n,p,q:1});saveCart();drawCart();b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)});
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
 $('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
