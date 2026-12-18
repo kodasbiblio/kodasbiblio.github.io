@@ -292,6 +292,12 @@ button,a,label{-webkit-user-select:none;user-select:none}
 
 /* dégradé héro adouci (courbe progressive, plus long) */
 .hero>div:not(.pdj){padding:170px 0 0;background:linear-gradient(to bottom,rgba(22,48,38,0) 0%,rgba(22,48,38,0.013) 8%,rgba(22,48,38,0.049) 15%,rgba(22,48,38,0.104) 22%,rgba(22,48,38,0.175) 29%,rgba(22,48,38,0.259) 35%,rgba(22,48,38,0.352) 41%,rgba(22,48,38,0.45) 47%,rgba(22,48,38,0.55) 53%,rgba(22,48,38,0.648) 59%,rgba(22,48,38,0.741) 65%,rgba(22,48,38,0.825) 71%,rgba(22,48,38,0.896) 78%,rgba(22,48,38,0.951) 85%,rgba(22,48,38,0.987) 92%,rgba(22,48,38,1) 100%)}
+
+/* petit-déj remonté + titre sticky */
+.hero img{height:min(34vh,270px)}
+.pdjh{position:sticky;top:var(--hh,64px);z-index:3;margin:0 -16px;padding:10px 16px;background:var(--g);transition:top .25s ease}
+.pdjh.stuck{box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.hidebars .pdjh{top:0}
 </style>
 </head>
 <body>
@@ -730,6 +736,9 @@ const on=()=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect
 const sync=()=>{const n=c.children.length;d.hidden=c.hidden||n<2;if(d.children.length!==n)d.innerHTML='<i></i>'.repeat(n);on()};
 let t=0;c.addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;on()})},{passive:true});
 new MutationObserver(sync).observe(c,{childList:true,attributes:true,attributeFilter:['hidden']});sync();}</script>
+<script>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();addEventListener('resize',set);addEventListener('load',set);
+const t=document.querySelector('.pdjh');if(t&&'IntersectionObserver' in window){const s=document.createElement('i');s.style.cssText='display:block;height:1px;margin-bottom:-1px';t.before(s);
+new IntersectionObserver(([e])=>t.classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<innerHeight/2),{rootMargin:'-90px 0px 0px 0px'}).observe(s)}}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
 </body>
