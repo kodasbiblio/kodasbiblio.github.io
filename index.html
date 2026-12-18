@@ -109,6 +109,58 @@ nav a{display:grid;justify-items:center;gap:2px;padding:9px 2px 10px;color:#cfe0
 nav a.on{color:var(--y)}
 nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 .sample{font-size:13px;color:var(--mut);padding:4px 16px 18px;margin:0}
+/* Compose ton petit-déj */
+.pdcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;margin:0 16px 16px;background:var(--g);color:#fff;border-radius:18px;overflow:hidden;text-decoration:none}
+.pdcard img{width:110px;height:120px;object-fit:cover}
+.pdcard div{padding:14px 14px 14px 0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.pdcard small{color:var(--y);font-weight:600;font-size:13px}
+.pdcard h3{font-size:20px;font-weight:800}
+.pdcard p{margin:0;font-size:14px;opacity:.9}
+.duos{display:grid;gap:10px;padding:4px 16px 8px}
+.duo{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.duo.on{border-color:light-dark(var(--g),var(--y));box-shadow:0 0 0 1px light-dark(var(--g),var(--y))}
+.duo.ko{opacity:.55}
+.duo>button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:12px;cursor:pointer;min-height:64px}
+.duo>button:focus-visible{outline:3px solid var(--y);outline-offset:-3px}
+.duo>button img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.duo .t{flex:1}
+.duo strong{font-weight:600;display:block}
+.duo p{margin:0;color:var(--mut);font-size:14px}
+.duo .pr{font:700 16px Montserrat,sans-serif;white-space:nowrap}
+.duo .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.duo.on .ck{background:light-dark(var(--g),var(--y));border-color:light-dark(var(--g),var(--y))}
+.duo.on .ck::after{content:'';width:6px;height:11px;border:solid light-dark(#fff,var(--g));border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.duo.star>button{flex-wrap:wrap;padding:0 0 12px}
+.duo.star>button img{width:100%;height:160px;border-radius:0;flex-basis:100%}
+.duo.star .t{padding-left:14px}
+.duo.star .pr{font-size:20px}
+.duo.star .ck{margin-right:14px}
+.duo.star strong{font:800 20px Montserrat,sans-serif}
+.badge{display:inline-block;background:var(--y);color:var(--g);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:4px}
+.vars{padding:0 14px 12px}
+.vars>p{margin:0 0 6px;font-size:14px;font-weight:600}
+.vars .chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.vars .chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+.tip{display:flex;align-items:center;gap:10px;margin:8px 14px 2px;padding:10px 12px;border-radius:12px;background:light-dark(#fff6d6,#3a3210);font-size:14px}
+.tip span{flex:1}
+.tip button{border:0;background:var(--g);color:#fff;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;white-space:nowrap}
+.item .qty{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px/1 Montserrat,sans-serif;cursor:pointer;display:grid;place-items:center}
+.qty button.add{background:var(--y);border-color:var(--y);color:var(--g)}
+.qty b{min-width:18px;text-align:center;font-family:Montserrat}
+.item .pp{font:700 15px Montserrat,sans-serif;color:var(--mut);display:block}
+.item.sel{background:light-dark(#fffaf0,#1c3a31)}
+.pdbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:none;justify-content:center;z-index:9;padding:0 10px 8px;pointer-events:none}
+.pdbar.on{display:flex}
+.pdbar>div{pointer-events:auto;width:100%;max-width:540px;background:var(--y);color:var(--g);border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pdbar .t{flex:1;font-size:14px;line-height:1.3}
+.pdbar .t b{display:block;font:800 20px Montserrat,sans-serif}
+.pdbar button{border:0;background:var(--g);color:#fff;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:600;cursor:pointer;white-space:nowrap}
+body.pdon .app{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+.recap{white-space:normal}
+.recap ul{list-style:none;margin:0;padding:0}
+.recap li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.recap .tot{display:flex;justify-content:space-between;font:800 24px Montserrat,sans-serif;padding-top:10px}
 @media(prefers-reduced-motion:no-preference){.offers{scroll-behavior:smooth}}
 </style>
 </head>
@@ -124,6 +176,7 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
     <a href="#reserver"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
     <a href="#fidelite"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v4M12 2v4"/></svg>Ma carte</a>
   </div>
+  <a class="pdcard" id="pdcard" href="#menu" hidden></a>
   <div class="lbl"><h2>Les offres</h2></div>
   <div class="offers" id="offers"></div>
   <div class="lbl" id="lbl-sigs"><h2>Nos signatures</h2><a href="#menu">Tout le menu</a></div>
@@ -194,6 +247,16 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
   <a href="#infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</a>
 </div></nav>
 
+<div class="pdbar" id="pdbar" aria-live="polite"><div><div class="t" id="pdsum"></div><button type="button" id="pdgo">Mon récap</button></div></div>
+
+<div class="dlg" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pdlgt"><div>
+  <h3 id="pdlgt">Mon petit-déj</h3>
+  <div class="recap" id="pdrecap"></div>
+  <p class="msg">Montre cet écran au serveur pour commander.</p>
+  <button class="btn g" id="pdok">C'est bon</button>
+  <button class="btn o" id="pdclr">Tout recommencer</button>
+</div></div>
+
 <div class="dlg" id="dlg"><div>
   <h3>Code du serveur</h3>
   <label>Code du jour<input id="code" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></label>
@@ -212,7 +275,7 @@ let OFFERS=[
   {img:'cowork.webp',k:'Vacances scolaires',t:'Coworking gratuit',p:'avec une conso',s:'Mode révisions activé.'}
 ];
 let MENU=[
-  {c:'Petit-déj',n:'Compose ton petit-déj, de 9h30 à 14h00',g:[
+  {id:'petit-dej',c:'Petit-déj',n:'Compose ton petit-déj, de 9h30 à 14h00',g:[
     {h:'1. Choisis ton duo',i:[['Duo classique','4.5','Café + viennoiserie','duo-classique.webp'],['Duo tunisien','5.5','Café + mlewi. Sucré : chocolat ou beurre & chamia. Salé : fromage harissa','mlewi.webp'],['Duo fresh','6','Jus + viennoiserie'],['Duo healthy','6.5','Bowl granola + café'],['Duo gourmand','10','Café + omelette toast club, jambon ou thon, petite salade','omelette.webp'],['Duo parisien','10','Café + crêpe salée ou chocolat']]},
     {h:'2. Ajoute tes extras',i:[['عظمتين في الزبدة','6','Signature. Fromage triangle, harissa, huile d\'olive, olives','nebli.webp'],['Ojja','6','Signature','ojja.webp'],['Plat Nébli','6.5','2 œufs à la coque, harissa, fromage, olives, huile d\'olive. Mlewi ou 2 toasts offerts','nebli-plat.webp'],['Plat Hlou','6.5','2 œufs à la coque, zibda, dattes, maajoun, chamia. Mlewi ou 2 toasts offerts','hlou.webp'],['Omelette','4'],['Mini salade tunisienne','3'],['Bsiisa','3.5'],['Grain d\'Or','3.5'],['Thon ou jambon','2']]},
     {h:'Suppléments',i:[['Mlewi, œuf, fromage ou huile d\'olive','1']]}]},
@@ -247,9 +310,101 @@ $('lbl-sigs').hidden=!SIGS.length;$('offers').hidden=!OFFERS.length;
 drawHome();
 
 let cat=0;
+/* ---- Compose ton petit-déj ---- */
+const PD_FROM='09:30',PD_TO='14:00';
+const PD_VARS={tunisien:['Chocolat','Beurre & chamia','Fromage harissa']};
+const PD_TIPS={tunisien:'ojja'};
+let PD={duo:null,v:null,q:{}};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const isStar=n=>/tunisien/.test(norm(n));
+const varsOf=n=>{for(const k in PD_VARS)if(norm(n).includes(k))return PD_VARS[k];return null};
+const tipOf=n=>{for(const k in PD_TIPS)if(norm(n).includes(k))return PD_TIPS[k];return null};
+const money=x=>fp(Math.round(x*100)/100);
+const pdParts=M=>{
+  const duos=[],adds=[];
+  M.g.forEach(g=>(/duo/i.test(g.h)?duos:adds).push(g));
+  const D=duos.flatMap(g=>g.i).slice().sort((a,b)=>isStar(b[0])-isStar(a[0]));
+  return {D,adds,head:(duos[0]&&duos[0].h)||'1. Choisis ton duo'};
+};
+const pdLines=M=>{
+  const {D,adds}=pdParts(M),L=[];
+  const d=D.find(x=>x[0]===PD.duo&&!x[4]);
+  if(d)L.push([d[0]+(PD.v?' ('+PD.v.toLowerCase()+')':''),+d[1],1]);
+  adds.flatMap(g=>g.i).forEach(x=>{const n=PD.q[x[0]];if(n&&!x[4])L.push([x[0],+x[1],n])});
+  return L;
+};
+const drawPD=M=>{
+  const {D,adds,head}=pdParts(M);
+  if(PD.duo===null){const s=D.find(x=>isStar(x[0])&&!x[4]);PD.duo=s?s[0]:'';}
+  const allAdds=adds.flatMap(g=>g.i);
+  const duoHTML=D.map(([n,p,d,img,ko])=>{
+    const on=PD.duo===n&&!ko,star=isStar(n),V=varsOf(n),T=tipOf(n);
+    const tipItem=T&&allAdds.find(x=>norm(x[0]).includes(T)&&!x[4]);
+    const desc=V?String(d||'').split('.')[0]:d;
+    return `<div class="duo${on?' on':''}${star?' star':''}${ko?' ko':''}">
+      <button type="button" data-duo="${esc(n)}" aria-pressed="${on}" ${ko?'disabled':''}>
+        ${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.remove()">`:''}
+        <span class="t">${star?'<span class="badge">Le préféré de Kodas</span>':''}<strong>${esc(n)}</strong>${desc?`<p>${esc(desc)}</p>`:''}</span>
+        <span class="pr">${ko?'Épuisé':fp(p)+' DT'}</span><span class="ck" aria-hidden="true"></span>
+      </button>
+      ${on&&V?`<div class="vars"><p>Sucré ou salé ?</p><div class="chips">${V.map(v=>`<button type="button" data-var="${esc(v)}" aria-pressed="${PD.v===v}" class="${PD.v===v?'on':''}">${esc(v)}</button>`).join('')}</div></div>`:''}
+      ${on&&tipItem&&!PD.q[tipItem[0]]?`<div class="tip"><span>Parfait avec une ${esc(tipItem[0])} (+${fp(tipItem[1])} DT)</span><button type="button" data-plus="${esc(tipItem[0])}">Ajouter</button></div>`:''}
+    </div>`;}).join('');
+  const addHTML=adds.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>{
+    const q=PD.q[n]||0;
+    return `<div class="item${ko?' ko':''}${q?' sel':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}<span class="pp">${ko?'Épuisé':'+'+fp(p)+' DT'}</span></div>${ko?'':`<div class="qty">${q?`<button type="button" data-minus="${esc(n)}" aria-label="Retirer ${esc(n)}">−</button><b>${q}</b>`:''}<button type="button" class="add" data-plus="${esc(n)}" aria-label="Ajouter ${esc(n)}">+</button></div>`}</div>`}).join('')+`</div>`).join('');
+  $('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+`<div class="cat"><h3>${esc(head)}</h3></div><div class="duos">${duoHTML}</div>`+addHTML;
+  pdBar(M);
+};
+const pdBar=M=>{
+  const show=!!M&&location.hash.slice(1)==='menu';
+  $('pdbar').classList.toggle('on',show);document.body.classList.toggle('pdon',show);
+  if(!show)return;
+  const L=pdLines(M);
+  if(!L.length){$('pdsum').innerHTML='Choisis ton duo pour commencer';$('pdgo').hidden=true;return}
+  $('pdgo').hidden=false;
+  const tot=L.reduce((s,[,p,n])=>s+p*n,0);
+  $('pdsum').innerHTML=`${esc(L.map(([n,,q])=>(q>1?q+' × ':'')+n).join(' + '))}<b>${money(tot)} DT</b>`;
+};
+$('list').addEventListener('click',e=>{
+  const M=MENU[cat];if(!isPD(M))return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.duo!=null){const n=b.dataset.duo;if(PD.duo!==n){PD.duo=n;PD.v=null}else{PD.duo='';PD.v=null}}
+  else if(b.dataset.var!=null)PD.v=PD.v===b.dataset.var?null:b.dataset.var;
+  else if(b.dataset.plus!=null)PD.q[b.dataset.plus]=(PD.q[b.dataset.plus]||0)+1;
+  else if(b.dataset.minus!=null){const n=b.dataset.minus;PD.q[n]=Math.max(0,(PD.q[n]||0)-1);if(!PD.q[n])delete PD.q[n]}
+  else return;
+  const y=window.scrollY;drawPD(M);window.scrollTo(0,y);
+  const k=b.dataset.duo!=null?'[data-duo]':b.dataset.var!=null?'[data-var]':b.dataset.plus!=null?'[data-plus]':'[data-minus]';
+  const v=b.dataset.duo??b.dataset.var??b.dataset.plus??b.dataset.minus;
+  const nb=[...$('list').querySelectorAll(k)].find(x=>x.dataset[Object.keys(b.dataset)[0]]===v);(nb||$('list')).focus?.({preventScroll:true});
+});
+$('pdgo').addEventListener('click',()=>{
+  const L=pdLines(MENU[cat]);if(!L.length)return;
+  const tot=L.reduce((s,[,p,n])=>s+p*n,0);
+  $('pdrecap').innerHTML=`<ul>${L.map(([n,p,q])=>`<li><span>${q>1?q+' × ':''}${esc(n)}</span><span>${money(p*q)} DT</span></li>`).join('')}</ul><div class="tot"><span>Total</span><span>${money(tot)} DT</span></div>`;
+  $('pdlg').classList.add('on');$('pdok').focus();
+});
+$('pdok').addEventListener('click',()=>$('pdlg').classList.remove('on'));
+$('pdclr').addEventListener('click',()=>{PD={duo:null,v:null,q:{}};$('pdlg').classList.remove('on');drawMenu()});
+const drawPDCard=()=>{
+  const c=$('pdcard'),i=MENU.findIndex(isPD),M=MENU[i];
+  const n=new Date(),m=n.getHours()*60+n.getMinutes(),mm=t=>{const [a,b]=t.split(':').map(Number);return a*60+b};
+  const open=!$('open').classList.contains('off');
+  const s=M&&pdParts(M).D.find(x=>isStar(x[0])&&!x[4]);
+  if(!M||!s||!open||m<mm(PD_FROM)||m>=mm(PD_TO)){c.hidden=true;return}
+  c.hidden=false;c.dataset.i=i;
+  c.innerHTML=`${s[3]?`<img src="${esc(ph(s[3]))}" alt="" onerror="this.remove()">`:''}<div><small>Jusqu'à ${hm2(PD_TO)}</small><h3>Compose ton petit-déj</h3><p>${esc(s[0])} dès ${fp(s[1])} DT</p></div>`;
+};
+const hm2=t=>{const [a,b]=t.split(':');return a.replace(/^0/,'')+'h'+b};
+$('pdcard').addEventListener('click',()=>{cat=+$('pdcard').dataset.i||0;drawMenu()});
+
+const isPD=M=>!!M&&(M.id==='petit-dej'||/petit/i.test(M.c||''));
 const drawMenu=()=>{
   $('cats').innerHTML=MENU.map((m,i)=>`<button type="button" data-i="${i}" class="${i===cat?'on':''}">${esc(m.c)}</button>`).join('');
-  if(cat>=MENU.length)cat=0;const M=MENU[cat];if(!M){$('cats').innerHTML='';$('list').innerHTML='';return}$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span></div>`).join('')+`</div>`).join('');
+  if(cat>=MENU.length)cat=0;const M=MENU[cat];if(!M){$('cats').innerHTML='';$('list').innerHTML='';return}$('list').innerHTML=(M.n?`<p class="sub">${esc(M.n)}</p>`:'')+M.g.map(g=>`<div class="cat">${g.h?`<h3>${esc(g.h)}</h3>`:''}`+g.i.map(([n,p,d,img,ko])=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span></div>`).join('')+`</div>`).join('');
+  if(isPD(M))drawPD(M);else pdBar(false);
+  $('cats').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
 };
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.i;drawMenu()}});
 drawMenu();
@@ -323,7 +478,7 @@ const drawHours=()=>{
   const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
   $('annonce').hidden=!an;$('annonce').textContent=an||'';
 };
-drawHours();
+drawHours();drawPDCard();
 
 /* ---- Données en direct depuis Supabase (si configuré) ---- */
 const apply=D=>{
@@ -333,7 +488,7 @@ const apply=D=>{
     const g=[];D.items.filter(i=>i.category_id===c.id&&i.visible).forEach(i=>{
       let last=g[g.length-1];if(!last||last.h!==(i.section||'')){last={h:i.section||'',i:[]};g.push(last)}
       last.i.push([i.name,String(+i.price),i.description||'',i.photo_url||'',!i.available]);
-    });return {c:c.name,n:c.note||'',g};
+    });return {id:c.id,c:c.name,n:c.note||'',g};
   }).filter(c=>c.g.length);
   SIGS=D.items.filter(i=>i.visible&&i.signature_position!=null).sort((a,b)=>a.signature_position-b.signature_position).map(i=>[i.signature_title||i.name,String(+i.price),i.signature_text||i.description||'',i.photo_url||'',i.signature_from]);
   OFFERS=(D.offers||[]).filter(o=>o.active&&(!o.starts_on||o.starts_on<=t)&&(!o.ends_on||o.ends_on>=t)).map(o=>({img:o.photo_url||'',k:o.kicker,t:o.title,p:o.price_text,s:o.subtitle}));
@@ -345,7 +500,7 @@ const apply=D=>{
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram';$('dm').href='https://ig.me/m/'+IG}
   if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
   if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('');
-  drawHome();drawMenu();drawHours();
+  drawHome();drawMenu();drawHours();drawPDCard();
 };
 const CFG=window.KODAS_SUPABASE||{};
 const CK='kodas-data';
@@ -370,6 +525,7 @@ const route=()=>{
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   window.scrollTo(0,0);
+  if(isPD(MENU[cat]))pdBar(MENU[cat]);else pdBar(false);
 };
 addEventListener('hashchange',route);route();
 }
