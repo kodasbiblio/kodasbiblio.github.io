@@ -205,6 +205,19 @@ nav svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-wi
 .sig .rvm{background-image:linear-gradient(rgba(245,197,24,.55),rgba(245,197,24,.55));background-size:0% 45%;padding:0 2px}
 .sig .rvm.in{background-size:100% 45%}
 }
+
+/* héro animé : Ken Burns + titre mot à mot + parallax */
+@media(prefers-reduced-motion:no-preference){
+.hero{overflow:hidden}
+.hero img{animation:kb 20s ease-in-out infinite alternate;translate:0 var(--py,0px);will-change:transform}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.14) translate(-2%,-1.5%)}}
+.hero::after{content:"";position:absolute;inset:0;background:#0b1a14;opacity:var(--pd,0);pointer-events:none}
+.hero>div{z-index:1}
+.hero .hw{display:inline-block;opacity:0;transform:translateY(45%);animation:hw .65s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--k)*.13s + .15s)}
+@keyframes hw{to{opacity:1;transform:none}}
+.hero h1 b.hw2{width:fit-content;background:linear-gradient(var(--y),var(--y)) no-repeat 0 100%/0% 4px;padding-bottom:4px;animation:hl .8s cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--hd,1s)}
+@keyframes hl{to{background-size:100% 4px}}
+}
 </style>
 </head>
 <body>
@@ -555,6 +568,7 @@ const apply=D=>{
   if(D.hours&&D.hours.length)HRS=D.hours.map(h=>h.closed?[h.dow]:[h.dow,(h.opens||'').slice(0,5),(h.closes||'').slice(0,5)]);
   SET=(D.settings&&D.settings[0])||{};
   if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
+  window.heroAnim&&heroAnim();
   if(SET.hero_photo)$('heroImg').src=ph(SET.hero_photo);
   if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram'}
@@ -602,6 +616,13 @@ const scan=root=>{
   root.querySelectorAll(M).forEach(el=>{if(el.dataset.rv)return;el.dataset.rv=1;if(!el.textContent.trim())return;el.classList.add('rvm');io.observe(el)});
 };
 scan(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;scan(document)})}).observe(document.body,{childList:true,subtree:true});
+}}</script>
+<script>{if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
+const T=document.getElementById('heroT'),Hh=document.getElementById('heroH'),hero=document.querySelector('.hero');let done=0;
+const split=(el,k0)=>{const w=el.textContent.trim().split(/\s+/).filter(Boolean);el.innerHTML='';w.forEach((x,j)=>{const s=document.createElement('span');s.className='hw';s.style.setProperty('--k',k0+j);s.textContent=x;el.appendChild(s);if(j<w.length-1)el.appendChild(document.createTextNode(' '))});return k0+w.length};
+window.heroAnim=()=>{if(done)return;done=1;const n=split(T,0);const m=split(Hh,n);Hh.classList.add('hw2');Hh.style.setProperty('--hd',(m*.13+.4)+'s')};
+setTimeout(()=>heroAnim(),1500);
+let t=0;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;if(!hero.offsetParent)return;const h=hero.offsetHeight,y=Math.min(Math.max(scrollY,0),h);hero.style.setProperty('--py',(y*.4).toFixed(1)+'px');hero.style.setProperty('--pd',(y/h*.55).toFixed(3))})},{passive:true});
 }}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{let y0=scrollY,t=0;const B=document.body;addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{const y=Math.max(0,scrollY),d=y-y0;if(y<80)B.classList.remove('hidebars');else if(Math.abs(d)>8)B.classList.toggle('hidebars',d>0);if(Math.abs(d)>8||y<80)y0=y;t=0})},{passive:true});addEventListener('hashchange',()=>B.classList.remove('hidebars'))}</script>
