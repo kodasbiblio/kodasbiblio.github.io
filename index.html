@@ -28,6 +28,10 @@ button,input,select,textarea{font:inherit}
 header{background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
 header img{height:34px;display:block}
 .hlogo{display:block;-webkit-tap-highlight-color:transparent}
+.hl{display:flex;align-items:center;gap:6px}
+.hback{display:grid;place-items:center;width:36px;height:36px;margin-left:-8px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hback[hidden]{display:none}.hback:active{background:rgba(255,255,255,.15)}
+.hback svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hinfo{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent}
 .hinfo.on{background:var(--y);color:var(--g);border-color:var(--y)}
 .hinfo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9}
@@ -178,7 +182,7 @@ nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9}
 </head>
 <body>
 <div class="app">
-<header><a href="#accueil" class="hlogo" aria-label="Accueil"><img src="img/logo-blanc.png" alt="Kodas Biblio"></a><a href="#infos" class="hinfo" id="hinfo" aria-label="Infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><i id="hdot"></i></a><span id="open" hidden></span></header>
+<header><div class="hl"><button type="button" class="hback" id="hback" aria-label="Retour" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><a href="#accueil" class="hlogo" aria-label="Accueil"><img src="img/logo-blanc.png" alt="Kodas Biblio"></a></div><a href="#infos" class="hinfo" id="hinfo" aria-label="Infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><i id="hdot"></i></a><span id="open" hidden></span></header>
 
 <section id="v-accueil" class="on">
   <p class="annonce" id="annonce" hidden></p>
@@ -548,13 +552,15 @@ const load=async()=>{
 load();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 
-const V=['accueil','menu','reserver','fidelite','infos'];
+const V=['accueil','menu','reserver','fidelite','infos'],STK=[];
+$('hback').onclick=()=>{if(STK.length>1)history.back();else location.replace('#accueil')};
 const route=()=>{
   const h=location.hash.slice(1);const v=V.includes(h)?h:'accueil';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   const NV=['menu','reserver','fidelite'],ni=NV.indexOf(v),ind=document.querySelector('#nav .ind');if(ind){ind.classList.toggle('none',ni<0);if(ni>=0)ind.style.setProperty('--i',ni)}
-  $('hinfo').classList.toggle('on',v==='infos');
+  $('hinfo').classList.toggle('on',v==='infos');$('hback').hidden=v==='accueil';
+  if(STK[STK.length-2]===v)STK.pop();else if(STK[STK.length-1]!==v)STK.push(v);
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',route);route();
