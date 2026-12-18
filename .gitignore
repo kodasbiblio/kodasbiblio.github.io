@@ -1,3 +1,4 @@
 .local/
 supabase/.temp/
 .DS_Store
+private/

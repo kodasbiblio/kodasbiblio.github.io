@@ -1,0 +1,55 @@
+/* Kodas : thème commun (app client + admin).
+   Pour changer les couleurs du site, ne modifier QUE --jaune et --vert :
+   toutes les autres teintes (fonds, textes, bordures, mode sombre) en sont calculées. */
+:root{
+  --jaune:#f5c518;  /* le Λ du logo */
+  --vert:#163026;   /* le fond du logo */
+
+  color-scheme:light dark;
+  --titre:"Bricolage Grotesque",system-ui,sans-serif;
+  --texte:system-ui,-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+
+  /* dérivés : ne pas toucher */
+  --vert-nuit:color-mix(in oklab,var(--vert) 72%,black);
+  --vert-clair:color-mix(in oklab,var(--vert) 78%,white);
+  --sur-vert:#fff;
+  --sur-vert-doux:color-mix(in oklab,white 74%,var(--vert));
+  --voile:color-mix(in oklab,white 9%,transparent);       /* remplissage léger sur fond vert */
+  --voile-fort:color-mix(in oklab,white 18%,transparent);
+  --trait-vert:color-mix(in oklab,white 20%,transparent); /* bordure sur fond vert */
+  --fond:light-dark(color-mix(in oklab,var(--vert) 5%,#fbfaf5),color-mix(in oklab,var(--vert) 55%,black));
+  --carte:light-dark(#fff,color-mix(in oklab,var(--vert) 82%,black));
+  --encre:light-dark(var(--vert),color-mix(in oklab,var(--vert) 6%,white));
+  --doux:light-dark(color-mix(in oklab,var(--vert) 66%,white),color-mix(in oklab,var(--vert) 30%,white));
+  --trait:light-dark(color-mix(in oklab,var(--vert) 13%,white),color-mix(in oklab,var(--vert) 72%,white));
+  --lien:light-dark(var(--vert-clair),var(--jaune));
+  --jaune-pale:light-dark(color-mix(in oklab,var(--jaune) 18%,white),color-mix(in oklab,var(--jaune) 22%,var(--vert-nuit)));
+  /* header (règle 60-30-10) : fond jaune-vert pâle 60 %, vert 30 %, jaune 10 % */
+  --entete:light-dark(color-mix(in oklab,color-mix(in oklch,var(--jaune) 78%,var(--vert)) 24%,white),var(--vert));
+  --sur-entete:light-dark(var(--vert),#fff);
+  --sur-entete-doux:color-mix(in oklab,var(--sur-entete) 72%,var(--entete));
+  --voile-entete:color-mix(in oklab,var(--sur-entete) 7%,transparent);
+  --trait-entete:color-mix(in oklab,var(--sur-entete) 16%,transparent);
+  --ombre:0 10px 30px -12px color-mix(in oklab,var(--vert-nuit) 60%,transparent);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 var(--texte);overflow-x:clip}
+h1,h2,h3{font-family:var(--titre);line-height:1.05;margin:0;letter-spacing:-.01em}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* règle des 44 px : toute cible tactile fait au moins 44 × 44 */
+button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}
+button,a,label{-webkit-user-select:none;user-select:none}
+
+/* focus clavier visible sur fond clair comme sur fond vert ou jaune */
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 6px var(--vert)}
+
+/* texte arabe (RTL) */
+[dir=auto]{unicode-bidi:plaintext;text-align:start}

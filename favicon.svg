@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -20 136 136">
+<!-- K du logo, fond transparent. Couleurs : vert et jaune de theme.css (à changer ici aussi) -->
+<style>path{fill:#163026}@media (prefers-color-scheme:dark){path{fill:#f5c518}}</style>
+<path d="M0 0h24v96H0zM24 40 55 0h30L24 74zM28 58l18-14 45 52H61z"/>
+</svg>
