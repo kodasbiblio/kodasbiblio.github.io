@@ -342,6 +342,19 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 .pdjp.bump{animation:pdpb3 .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pdpb3{40%{transform:scale(1.12)}}
 @media(max-width:380px){.pdjp{font-size:16px;padding:0 12px 0 8px}}
 @media(prefers-reduced-motion:reduce){.pdjh,.pdjh h2,.pdjs{transition:none}}
+/* transition titre → total sans débordement (avis skill design) :
+   total épinglé à droite hors du flux, seules transform/opacity bougent, pas de rebond qui dépasse */
+.pdjh{overflow:hidden;justify-content:flex-start}
+.pdjs{display:none}
+.pdjp{position:absolute;right:0;top:0;bottom:0;margin:0;min-width:104px;padding:0 16px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--g);font-size:19px;font-variant-numeric:tabular-nums;border-left:1px solid rgba(22,48,38,.3);transform:translateX(14px);transform-origin:right center;opacity:0;transition:opacity .3s ease-out,transform .35s cubic-bezier(.2,.8,.2,1)}
+.pdjp.on{transform:none;transition-delay:.15s}
+.pdjp.bump{animation:pdpb4 .4s ease-out}@keyframes pdpb4{40%{transform:scale(1.06)}}
+.pdjh>div{transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pdjh.tot>div{transform:translateX(var(--tx,0px)) scale(var(--ts,1))}
+.pdjh svg{transition:opacity .2s ease-out}
+.pdjh.tot svg{width:40px;margin-right:0;opacity:0}.pdjh.tot h2{font-size:clamp(19px,5.8vw,24px)}
+@media(max-width:380px){.pdjp{min-width:90px;padding:0 12px;font-size:16px}.pdjh.tot svg{width:30px;margin-right:0}.pdjh.tot h2{font-size:clamp(16px,4.9vw,19px)}}
+@media(prefers-reduced-motion:reduce){.pdjp,.pdjh>div,.pdjh svg{transition:none}.pdjp.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -562,8 +575,11 @@ const syncDots=()=>document.querySelectorAll('#pdj .car').forEach(c=>{const d=c.
 const dotOn=(c,d)=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect().width+12;let i=Math.round(c.scrollLeft/w);if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)i=c.children.length-1;[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};
 let PD={duo:-1,x:{}},PDA=null,PDT=null,PDraf=0;
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const pdjFit=()=>{const h=document.querySelector('.pdjh');if(!h)return;const d=h.querySelector(':scope>div'),t=h.querySelector('h2'),p=$('pdjP'),cs=getComputedStyle(h),pl=parseFloat(cs.paddingLeft)||16;
+  const o=d.style.transform,oT=d.style.transition;d.style.transition='none';d.style.transform='none';const tx=h.getBoundingClientRect().left+pl-d.getBoundingClientRect().left;d.style.transform=o;void d.offsetWidth;d.style.transition=oT;const av=h.clientWidth-pl-p.offsetWidth-14,w=t.scrollWidth||1;h.style.setProperty('--tx',tx+'px');h.style.setProperty('--ts',Math.min(1,av/w).toFixed(3))};
+addEventListener('resize',()=>pdjFit());
 const pdjW=x=>{$('pdjT').textContent=x;const p=$('pdjP');if(p)p.textContent=x};
-const pdjTot=v=>{const el=$('pdjT'),pp=$('pdjP');if(pp){const on=v>0;pp.classList.toggle('on',on);pp.parentNode.classList.toggle('tot',on);pp.tabIndex=on?0:-1}if(PDT===null||RM.matches||PDT===v){PDT=v;pdjW(money(v)+' DT');return}
+const pdjTot=v=>{const el=$('pdjT'),pp=$('pdjP');if(pp){const on=v>0;pp.classList.toggle('on',on);pdjFit();pp.parentNode.classList.toggle('tot',on);pp.tabIndex=on?0:-1}if(PDT===null||RM.matches||PDT===v){PDT=v;pdjW(money(v)+' DT');return}
   const a=PDT,t0=performance.now();PDT=v;cancelAnimationFrame(PDraf);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(pp){pp.classList.remove('bump');void pp.offsetWidth;pp.classList.add('bump')}
   const st=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);pdjW(money(Math.round((a+(v-a)*e)*10)/10)+' DT');if(k<1)PDraf=requestAnimationFrame(st)};PDraf=requestAnimationFrame(st)};
 const pdjData=()=>{const M=MENU.find(m=>/petit/i.test(m.c));if(!M)return null;
@@ -594,7 +610,7 @@ const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
     if(PDA.k){const bb=$('pdjX').querySelector(`button[data-k="${PDA.k}"]`)?.parentNode;const nb=bb?.querySelector('b');nb?.classList.remove('up','dn');rs(nb,PDA.d>0?'up':'dn');rs(bb?.closest('.xc'),'pop')}
     if(wasDis&&!$('pdjAdd').disabled){const a=$('pdjAdd');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
     PDA=null}
-  $('pdjAdd').textContent=!op?'Pas disponible maintenant':PD.duo<0?'Choisis ton duo':'Ajouter au panier';
+  $('pdjAdd').style.display=op?'':'none';$('pdjAdd').textContent=!op?'':PD.duo<0?'Choisis ton duo':'Ajouter au panier';
 };
 $('pdjD').addEventListener('click',e=>{const b=e.target.closest('.duo');if(!b||b.disabled)return;PDA={duo:+b.dataset.i};PD.duo=+b.dataset.i;$('pdjM').textContent='';drawPdj()});
 $('pdjX').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;PDA={k,d:+b.dataset.d};PD.x[k]=Math.max(0,(PD.x[k]||0)+ +b.dataset.d);if(!PD.x[k])delete PD.x[k];drawPdj()});
