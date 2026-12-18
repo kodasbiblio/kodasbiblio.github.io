@@ -317,6 +317,16 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
 /* Offres : pas de barre de défilement, points comme les autres carrousels */
 .offers{scrollbar-width:none;overscroll-behavior-x:contain}.offers::-webkit-scrollbar{display:none}
 .dots.dk i.on{background:var(--y)}
+/* total du petit-déj dans le titre sticky */
+.pdjh>div{min-width:0}
+.pdjp{margin-left:auto;flex:none;min-height:44px;padding:0 14px;border:4px solid transparent;background:var(--y) padding-box;color:var(--g);font:700 15px Poppins,sans-serif;border-radius:999px;cursor:pointer;white-space:nowrap;opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pdjp.on{opacity:1;transform:none;pointer-events:auto}
+.pdjp.bump{animation:pdpb .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pdpb{40%{transform:scale(1.15)}}
+/* quand le total est là : le soleil se replie et le titre se réduit un peu pour tenir sur 1 ligne */
+.pdjh svg{transition:width .3s,margin .3s,opacity .2s}.pdjh h2{transition:font-size .3s}
+.pdjh.tot svg{width:0;margin-right:-12px;opacity:0}.pdjh.tot h2{font-size:clamp(16px,5.2vw,22px)}
+@media(max-width:380px){.pdjh{gap:8px}.pdjh.tot svg{margin-right:-8px}.pdjh.tot h2{font-size:clamp(15px,4.9vw,19px)}.pdjh svg{width:30px;height:30px}.pdjh h2{font-size:clamp(16px,4.9vw,19px)}.pdjp{padding:0 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.pdjp{transition:none}.pdjp.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -327,7 +337,7 @@ nav div{grid-template-columns:repeat(2,minmax(0,1fr)) 44px 44px}nav .ind{width:c
   <p class="annonce" id="annonce" hidden></p>
   <div class="hero"><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas, mur peint et petit-déjeuner"><div><h1><span id="heroT">Café, livres</span><b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <div class="pdj" id="pdj" hidden>
-    <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div></div>
+    <div class="pdjh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><div><h2>Compose ton petit‑déj</h2><p id="pdjH"></p></div><button type="button" class="pdjp" id="pdjP" aria-label="Total du petit-déj, aller au bouton Ajouter au panier" tabindex="-1">0 DT</button></div>
     <h3>1. Choisis ton duo</h3>
     <div class="duos car" id="pdjD" role="radiogroup" aria-label="Duo"></div><div class="dots" aria-hidden="true"></div>
     <h3>2. Ajoute tes extras <small>(facultatif)</small></h3>
@@ -537,9 +547,10 @@ const syncDots=()=>document.querySelectorAll('#pdj .car').forEach(c=>{const d=c.
 const dotOn=(c,d)=>{const f=c.children[0];if(!f)return;const w=f.getBoundingClientRect().width+12;let i=Math.round(c.scrollLeft/w);if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)i=c.children.length-1;[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};
 let PD={duo:-1,x:{}},PDA=null,PDT=null,PDraf=0;
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-const pdjTot=v=>{const el=$('pdjT');if(PDT===null||RM.matches||PDT===v){PDT=v;el.textContent=money(v)+' DT';return}
-  const a=PDT,t0=performance.now();PDT=v;cancelAnimationFrame(PDraf);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
-  const st=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);el.textContent=money(Math.round((a+(v-a)*e)*10)/10)+' DT';if(k<1)PDraf=requestAnimationFrame(st)};PDraf=requestAnimationFrame(st)};
+const pdjW=x=>{$('pdjT').textContent=x;const p=$('pdjP');if(p)p.textContent=x};
+const pdjTot=v=>{const el=$('pdjT'),pp=$('pdjP');if(pp){const on=v>0;pp.classList.toggle('on',on);pp.parentNode.classList.toggle('tot',on);pp.tabIndex=on?0:-1}if(PDT===null||RM.matches||PDT===v){PDT=v;pdjW(money(v)+' DT');return}
+  const a=PDT,t0=performance.now();PDT=v;cancelAnimationFrame(PDraf);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(pp){pp.classList.remove('bump');void pp.offsetWidth;pp.classList.add('bump')}
+  const st=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);pdjW(money(Math.round((a+(v-a)*e)*10)/10)+' DT');if(k<1)PDraf=requestAnimationFrame(st)};PDraf=requestAnimationFrame(st)};
 const pdjData=()=>{const M=MENU.find(m=>/petit/i.test(m.c));if(!M)return null;
   const dg=M.g.find(g=>/duo/i.test(g.h))||M.g[0],xs=M.g.filter(g=>g!==dg);
   const t=(M.n||'').match(/(\d{1,2})h(\d{2})?[^\d]+(\d{1,2})h(\d{2})?/);
@@ -568,7 +579,7 @@ const drawPdj=()=>{const D=pdjData();$('pdj').hidden=!D;if(!D)return;
     if(PDA.k){const bb=$('pdjX').querySelector(`button[data-k="${PDA.k}"]`)?.parentNode;const nb=bb?.querySelector('b');nb?.classList.remove('up','dn');rs(nb,PDA.d>0?'up':'dn');rs(bb?.closest('.xc'),'pop')}
     if(wasDis&&!$('pdjAdd').disabled){const a=$('pdjAdd');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
     PDA=null}
-  $('pdjAdd').textContent=!op?'Servi '+(D.from?'de '+hh(D.from)+' à '+hh(D.to):'aux heures du petit-déj'):PD.duo<0?'Choisis ton duo':'Ajouter au panier';
+  $('pdjAdd').textContent=!op?'Pas disponible maintenant':PD.duo<0?'Choisis ton duo':'Ajouter au panier';
 };
 $('pdjD').addEventListener('click',e=>{const b=e.target.closest('.duo');if(!b||b.disabled)return;PDA={duo:+b.dataset.i};PD.duo=+b.dataset.i;$('pdjM').textContent='';drawPdj()});
 $('pdjX').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;PDA={k,d:+b.dataset.d};PD.x[k]=Math.max(0,(PD.x[k]||0)+ +b.dataset.d);if(!PD.x[k])delete PD.x[k];drawPdj()});
@@ -757,6 +768,7 @@ const sync=()=>{const n=c.children.length;d.hidden=c.hidden||n<2;if(d.children.l
 let t=0;c.addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;on()})},{passive:true});
 new MutationObserver(sync).observe(c,{childList:true,attributes:true,attributeFilter:['hidden']});sync();}</script>
 <script>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();addEventListener('resize',set);addEventListener('load',set)}</script>
+<script>{const p=document.getElementById('pdjP');if(p)p.addEventListener('click',()=>{const b=document.getElementById('pdjAdd');if(b){b.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>b.focus({preventScroll:true}),500)}})}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 <script>{/* header normal sur le héro ; le titre « Compose ton petit-déj » pousse le header vers le haut puis prend sa place (lié au scroll) */
 let y0=scrollY,t=0;const B=document.body,H=document.querySelector('header'),P=document.getElementById('pdj'),T=P&&P.querySelector('.pdjh');let S=null;
