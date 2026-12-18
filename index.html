@@ -240,6 +240,15 @@ nav svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-wi
 .cartbar button.bump{animation:pdcb .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pdcb{30%{transform:translateY(-10px) scale(1.03)}}
 }
+
+/* cibles tactiles 44px + pas de zoom au double-tap (Safari) */
+html{touch-action:manipulation}
+button,a,label,input,select,textarea{touch-action:manipulation}
+.q button{width:44px;height:44px}.add{width:44px;height:44px}
+.hback,.hinfo{width:44px;height:44px}.hlogo{padding:5px 0}
+nav a{min-height:44px}
+.lbl a{display:inline-block;padding:12px 0;margin:-12px 0}
+.info p a{display:inline-block;padding:11px 0;margin:-11px 0}
 </style>
 </head>
 <body>
