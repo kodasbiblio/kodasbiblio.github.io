@@ -1322,6 +1322,8 @@ const saveSuivis=L=>{try{L.length?localStorage.setItem(SUIVI_K,JSON.stringify(L)
 const addSuivi=v=>saveSuivis([v,...suivis()]);
 const updSuivi=(t,p)=>saveSuivis(suivis().map(x=>x.t===t?{...x,...p}:x));
 const dropSuivi=t=>updSuivi(t,{hid:true}); // « Masquer » : quitte le haut de la fiche, reste dans « Mes commandes du jour »
+/* au rechargement, une commande déjà prête ou refusée ne revient pas en haut de la fiche */
+try{const L=suivis();if(L.some(x=>FINI.includes(x.st)&&!x.hid))localStorage.setItem(SUIVI_K,JSON.stringify(L.map(x=>FINI.includes(x.st)?{...x,hid:true}:x)))}catch(e){}
 const recus=()=>suivis().filter(x=>!x.hid&&Date.now()-x.at<6*36e5);
 const hAt=at=>{const d=new Date(at);return d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}; // 17h02, comme les horaires du site
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
