@@ -104,7 +104,8 @@ textarea{min-height:70px}
 .btn.busy{color:transparent;position:relative;pointer-events:none}.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 :is(input.bad,.login input:user-invalid){border-color:var(--red)!important;outline-color:var(--red)}
-#lmsg:not(:empty){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
+#lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}
+.login label:has(input.bad,input:user-invalid){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
 /* formulaires. Téléphone/tablette : feuille qui monte du bas, avec encoche, glisser vers le bas pour fermer ; ordinateur : panneau à droite, la liste reste visible */
@@ -297,13 +298,13 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 <div id="v-login" class="login" hidden>
   <h2>Connexion</h2>
+  <p id="lmsg" role="alert"></p>
   <form id="lf">
     <label>Email ou identifiant<input id="em" autocomplete="username" autocapitalize="none" required></label>
     <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="btn" id="lbtn">Se connecter</button>
   </form>
   <button class="btn o" id="forgot">Mot de passe oublié</button>
-  <p class="msg" id="lmsg"></p>
 </div>
 
 <div id="v-newpw" class="login" hidden>
