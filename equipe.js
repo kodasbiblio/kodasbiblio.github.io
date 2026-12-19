@@ -214,7 +214,7 @@ const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.t
 function sheet(){
   markSel();const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2><button class="x" id="closeS">✕ Fermer</button></div>
+  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}<button class="x" id="closeS">✕ Fermer</button></div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
@@ -275,6 +275,7 @@ function bind(){
     if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;CTX.setTables([...tables(),'Table '+k]).then(render,writeErr);return}
     if(d.tdel){delTable(d.tdel);return}
     if(d.tundo){clearTimeout(S.tDel[d.tundo]?.id);delete S.tDel[d.tundo];render();return}
+    if(b.id==='tRen'){const h=$('tName');h.focus();const sel=getSelection();sel.selectAllChildren(h);sel.collapseToEnd();return}
     if(b.id==='whoS'){askName(()=>sheet());return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
@@ -303,10 +304,17 @@ function bind(){
   });
   /* glisser la poignée : la tuile change de place sous le doigt, l'ordre est enregistré au lâcher */
   root.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-tmove]');if(!h)return;e.preventDefault();
-    const el=h.closest('.tbl'),box=el.parentNode,before=tables().join('\n');el.classList.add('drag');h.setPointerCapture(e.pointerId);
-    const mv=ev=>{const o=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.tbl[data-name]');if(!o||o===el||o.parentNode!==box)return;
-      el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING?o.after(el):o.before(el)};
-    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);el.classList.remove('drag');
+    const el=h.closest('.tbl'),box=el.parentNode,before=tables().join('\n'),r0=el.getBoundingClientRect(),ox=e.clientX-r0.left,oy=e.clientY-r0.top;
+    const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;el.classList.add('drag');h.setPointerCapture(e.pointerId);
+    const follow=ev=>{el.style.translate='';const r=el.getBoundingClientRect();el.style.translate=`${ev.clientX-ox-r.left}px ${ev.clientY-oy-r.top}px`};
+    const mv=ev=>{const o=document.elementsFromPoint(ev.clientX,ev.clientY).map(x=>x.closest('.tbl[data-name]')).find(x=>x&&x!==el);
+      if(o&&o!==el&&o.parentNode===box){
+        const sib=[...box.children].filter(x=>x!==el),was=new Map(sib.map(x=>[x,x.getBoundingClientRect()]));
+        el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING?o.after(el):o.before(el);
+        if(!calm)sib.forEach(x=>{const a=was.get(x),b=x.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)x.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+      follow(ev)};
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+      const t=el.style.translate;el.style.translate='';el.classList.remove('drag');if(t&&!calm)el.animate([{translate:t},{translate:'0 0'}],{duration:180,easing:'ease-out'});
       const L=[...box.querySelectorAll('.tbl[data-name]')].map(x=>x.dataset.name);if(L.join('\n')!==before)CTX.setTables(L).catch(er=>{writeErr(er);render()})};
     h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
