@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
 @media(max-width:767px){
   /* téléphone : logo à gauche (plus petit), onglets collés à droite ; le nav reste sur toute la hauteur du header (barre jaune au bord) */
-  .logo{width:112px;height:24px}
+  .logo{width:clamp(112px,35vw,140px);height:auto;aspect-ratio:154/32} /* 112 px sur 320, 126 sur 360, 140 dès 400 */
   #nav{left:auto;right:max(6px,env(safe-area-inset-right,0px));gap:4px}
   #nav a{padding:0 10px}
   /* téléphone : menu moins haut (≈ 68 px au lieu de 104), la hauteur réelle est mesurée en JS (--hh) */
