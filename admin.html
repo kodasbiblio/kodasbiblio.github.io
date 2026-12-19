@@ -40,8 +40,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .acct>[hidden]{display:none}
 .acsw{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;font:500 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .acsw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.acsw input{appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
-.acsw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .2s}
+.acsw input{appearance:none;-webkit-appearance:none;box-sizing:border-box;padding:0;border:0;min-height:0;flex:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.acsw input::after{content:'';position:absolute;top:50%;translate:0 -50%;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .2s}
 .acsw input:checked{background:var(--g)}.acsw input:checked::after{left:19px}.acsw input:focus-visible{outline:2px solid var(--gt);outline-offset:2px}
 .acct svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}
 .acth{display:flex;gap:4px;margin:4px 6px;padding:3px;border-radius:12px;background:var(--cr)}
