@@ -49,7 +49,8 @@ const msgs=()=>shown().filter(m=>m.kind!=='commande'); // onglet Messages : seul
 const unread=()=>msgs().filter(m=>m.status==='new').length;
 const toAccept=()=>shown().filter(m=>m.kind==='commande'&&m.order_status==='sent').length; // pastille sur Tables : commandes de l'app à accepter
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
-function nav(){const TT=TABS,on=k=>S.tab===k;$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
+function nav(){const sw=$('pushSw');if(sw){const p=pushState();sw.checked=p==='on';sw.parentNode.hidden=p==='none'}
+const TT=TABS,on=k=>S.tab===k;$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
 
 // ---------- calculs ----------
 const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
@@ -105,7 +106,6 @@ const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'
   :st==='preparing'?`<p class="note">En préparation</p><button class="aready" data-mready="${m.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Commande prête</button>`
   :`<p class="note">${st==='ready'?'✓ Prête, le client est prévenu':'Refusée, le client est prévenu'}</p>`};
 V.messages=()=>{
-  const ps=pushState();
   const M=msgs(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
   const card=m=>{const items=`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
     return `<div class="card mcard ${m.status}">
@@ -116,7 +116,6 @@ V.messages=()=>{
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
   return `<div class="vhd"><h2>Messages</h2></div>
-  <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow" style="flex:1">${ps==='on'?'🔔 Notifications activées sur cet appareil.':ps==='denied'?'Notifications bloquées : autorise-les dans les réglages du navigateur (cadenas à côté de l\'adresse).':ps==='none'?'Ce navigateur ne gère pas les notifications. Sur iPhone : ajoute d\'abord l\'app à l\'écran d\'accueil.':'Reçois une notification pour chaque message et chaque commande.'}</span>${ps==='off'?'<button class="acc" id="pushOn">Activer les notifications</button>':ps==='on'?'<button id="pushOn">Réactiver</button>':''}</div>
   <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${M.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${M.length})</button></div>
   ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations et messages envoyés depuis « Réserver » arrivent ici.</p>'}`;
 };
@@ -150,7 +149,12 @@ function refuseDlg(m){if(!m)return;let dl=$('refDlg');
 async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
 let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function disablePush(){
+  ls.set('push',false);render();
+  try{const sub=await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}toast('Notifications désactivées')}catch(e){console.warn(e)}
+}
 async function enablePush(){
+  if(pushState()==='denied'){render();toast('Notifications bloquées : autorise-les dans les réglages du navigateur');return}
   if(pushState()==='none'){toast('Notifications impossibles sur ce navigateur');return}
   try{
     const perm=await Notification.requestPermission();if(perm!=='granted'){render();toast('Notifications refusées');return}
@@ -229,6 +233,7 @@ function bind(){
     if(b.hasAttribute('data-fold')){const f=document.documentElement.classList.toggle('fold');ls.set('fold',f);nav();return}
     setTab(b.dataset.tab)});
   $('eqWho').addEventListener('click',()=>askName());
+  $('pushSw')?.addEventListener('change',e=>e.target.checked?enablePush():disablePush());
   const root=$('eq');
   root.addEventListener('click',async e=>{
     const ml=e.target.closest('[data-mread]');if(ml){const m=S.msgs.find(x=>x.id==ml.dataset.mread);if(m&&m.status==='new')setMsg(m.id,{status:'read'});return}
@@ -253,7 +258,6 @@ function bind(){
     if(d.mref){refuseDlg(S.msgs.find(x=>x.id==d.mref));return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
-    if(b.id==='pushOn'){enablePush();return}
   });
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
