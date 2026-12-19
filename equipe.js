@@ -287,7 +287,7 @@ function sheet(){
     <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>{const q=inCart(i.id);return `<button class="item${i.available===false?' off':''}" data-add="${esc(i.id)}"><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span>${q?`<em class="iq" aria-label="${q} dans la commande">${q}</em>`:''}</button>`}).join('')}</div>
   </section>
   <details class="thist" id="tHist" ${S.histOpen?'open':''}><summary>Historique</summary><div id="tHistIn">${S.histC[c.table]?histHtml(S.histC[c.table]):'<p class="note">Chargement…</p>'}</div></details>
-  ${appFor(c.table)?.order_status==='sent'?'':`<div class="btns" id="payBar">${barHtml(c)}</div>`}`; // commande à accepter : seulement Accepter / Refuser, pas Enregistrer / Encaisser
+  ${appFor(c.table)?'':`<div class="btns" id="payBar">${barHtml(c)}</div>`}`; // commande de l'app en cours : seulement Accepter / Refuser puis Prête ; Encaisser revient une fois prête
   if(!T)sh.classList.add('on','full');
 }
 INL.addEventListener('change',()=>{if(S.open)sheet()});
