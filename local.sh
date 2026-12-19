@@ -100,7 +100,7 @@ case "${1:-}" in
     STEPS=$((3 + $(printf '%s' "$funcs" | grep -c . || true))); n=0
     step "Envoi du code sur GitHub" git push -q origin main
     for f in $funcs; do  # appelées par la base et le navigateur sans JWT utilisateur : --no-verify-jwt
-      step "Fonction Supabase « $f »" supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt
+      step "Fonction Supabase « $f »" supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt --yes
     done
     step "Publication Vercel" npx -y vercel@latest deploy --prod --yes --token "$(cat "$tok")"
     step "Publication GitHub Pages" pages_watch
