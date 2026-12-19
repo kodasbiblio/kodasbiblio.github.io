@@ -170,7 +170,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .eq main{padding:24px}
   .eq .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
   .pad>.btn{display:inline-block;width:auto;padding:12px 22px;margin-right:8px}
-  #t-home{max-width:640px}
   .today:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
   .login{margin-top:80px}
 }
@@ -190,6 +189,11 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .hidebars .bnav{transform:none}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
   .eq main{max-width:1400px;padding:24px 32px}#gestion{max-width:1400px}
+  /* cartes en colonnes (Messages, Caisse, Aujourd'hui, Stock) ; titres, chiffres et filtres sur toute la largeur */
+  #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
+  #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
+  #t-reglages:not([hidden]),#t-equipe:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
+  #t-reglages>.back,#t-equipe>.back{grid-column:1/-1;justify-self:start}
   .eq .tables{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.eq .tbl{min-height:120px}
   .sheet{left:auto;width:min(480px,42vw);background:none;border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
   .sheet.on{display:block;animation:none}

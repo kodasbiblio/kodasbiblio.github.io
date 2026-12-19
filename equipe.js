@@ -226,7 +226,7 @@ function stockSheet(id){
 function render(){
   nav();if(S.tab==='gestion')return;
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
-  $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
+  $('eqView').dataset.tab=S.tab;$('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
 }
 function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
