@@ -453,6 +453,9 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .sopen{margin:0;font-size:13px;color:var(--doux)}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
+/* 2 vues : produits → Suivant → table, prénom, numéro, remarque */
+html:not(.etape2) :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#oSend),html.etape2 :is(#cLines,#oNext){display:none!important}
+.fback{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--doux);font-weight:600;cursor:pointer}
 html.suivant :is(.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
 .hx{width:32px;height:32px;margin:-8px -8px -8px 0;padding:6px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.hx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .hx{color:color-mix(in oklab,var(--vert) 62%,var(--creme));transition:color .2s}.hx:hover{color:var(--vert)} /* comme « Ranger la fiche » : juste l'encre qui fonce */
@@ -1248,6 +1251,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <span class="poignee" aria-hidden="true"></span>
   <div class="fhd"><h3>Ta commande</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
   <div class="fcorps">
+  <button type="button" class="fback" id="oBack">← Modifier la commande</button>
   <select id="oMode" hidden><option value="sur place">Sur place</option></select>
   <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
@@ -1259,6 +1263,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
     <div class="tot"><span>Total</span><span id="cTot"></span></div>
     <p class="msg" id="omsg" aria-live="polite"></p>
     <p class="fferme" id="oClosed" hidden></p>
+    <button type="button" class="btn g" id="oNext">Suivant</button>
     <button type="button" class="btn g" id="oSend">Envoyer au comptoir</button>
   </div>
 </div></div>
@@ -1360,7 +1365,7 @@ const drawCart=()=>{
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
   $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':(/^ouvre/.test(t)?'On r'+t:'On rouvre bientôt')+'.';
   $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
-  $('oSend').disabled=!OPEN;
+  $('oSend').disabled=!OPEN;$('oNext').disabled=!cartN();if(!cartN())document.documentElement.classList.remove('etape2');
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
@@ -1376,6 +1381,8 @@ $('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classLi
    if(dy>100){f.style.transform='translateY(100%)';setTimeout(()=>{$('cart').classList.remove('on');f.style.transform='';f.style.transition=''},250)}
    else f.style.transform='';y0=null})}
 $('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
+const etape=on=>{document.documentElement.classList.toggle('etape2',on);$('cart').querySelector('.fcorps').scrollTop=0;if(on&&!$('oNom').value)$('oNom').focus()};
+$('oNext').addEventListener('click',()=>etape(true));$('oBack').addEventListener('click',()=>etape(false));
 $('oSend').addEventListener('click',async()=>{
   const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
   if(!CART.length||!OPEN)return;
