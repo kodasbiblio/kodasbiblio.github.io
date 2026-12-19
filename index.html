@@ -174,8 +174,11 @@ html[data-v=accueil] #v-accueil{display:contents}
    et le script ne calcule rien tant que le vide n'est pas à l'écran. */
 #vide{--acc:#f5c518;background:var(--vert);color:#fff;text-align:center;padding:0 56px;overflow:clip}
 html:not([data-v=accueil]) #vide{display:none}
-/* entrée du vide : fondu depuis la couleur du pied (crème en clair) vers le vert, au lieu d'une coupure nette ; en sombre les deux sont verts */
-#vide::before{content:"";position:absolute;left:0;right:0;top:0;height:45vh;z-index:2;pointer-events:none;background:linear-gradient(var(--entete),color-mix(in oklab,var(--entete) 40%,transparent) 35%,transparent)}
+/* entrée du vide en thème clair : le pied crème se termine en page déchirée (bibliothèque), la nuit apparaît dessous, net.
+   ::after = la même déchirure décalée de 3 px, en ombre. En sombre, le pied est vert comme le vide : invisible. */
+#vide::before,#vide::after{content:"";position:absolute;left:0;right:0;top:-1px;height:18px;pointer-events:none;clip-path:polygon(0 0,100% 0,100.0% 69%,98.1% 39%,95.67% 38%,93.19% 62%,91.36% 70%,89.98% 42%,87.59% 60%,84.87% 78%,82.91% 96%,81.32% 46%,79.01% 70%,77.23% 94%,75.33% 97%,72.75% 50%,70.33% 93%,69.2% 63%,66.21% 70%,64.17% 66%,63.05% 95%,60.22% 98%,58.43% 64%,56.78% 65%,54.44% 96%,51.82% 59%,50.53% 57%,47.91% 48%,46.12% 85%,43.25% 85%,42.13% 95%,39.83% 57%,37.08% 46%,35.61% 35%,33.05% 69%,31.29% 55%,29.11% 85%,26.96% 90%,24.47% 73%,22.51% 56%,20.36% 44%,19.29% 36%,16.8% 100%,15.13% 58%,12.04% 89%,10.4% 40%,8.63% 51%,6.27% 93%,3.74% 61%,2.66% 76%,0.0% 45%)}
+#vide::before{z-index:3;background:var(--entete)}
+#vide::after{z-index:2;translate:0 3px;background:light-dark(rgba(0,0,0,.28),transparent)}
 @media(max-width:767px){#vide{padding:0 44px}#vide .fond{margin:0 -44px -100vh}}
 #vide .fond{position:sticky;top:0;height:100vh;margin:0 -56px -100vh;pointer-events:none;overflow:hidden;contain:strict;background:var(--vert)} /* prologue : vert du site ; le chapitre 1 (plus sombre) monte en rideau */
 /* changement de zone : un rideau de la nouvelle couleur monte du bas (ou descend du haut si on remonte), bord du haut adouci */
