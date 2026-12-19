@@ -17,17 +17,11 @@ create table if not exists public.commandes (
 create index if not exists commandes_created_idx on public.commandes(created_at desc);
 create unique index if not exists commandes_track_idx on public.commandes(track) where track is not null;
 
--- reprise des commandes déjà reçues, puis on les retire de messages
-insert into public.commandes (id, created_at, name, phone, body, data, status, notified, track, order_status, reply)
-  overriding system value
-  select id, created_at, name, phone, body, data, status, notified, track, coalesce(order_status,'sent'), reply
-  from public.messages where kind = 'commande'
-  on conflict (id) do nothing;
+-- projet en dev : les anciennes commandes de test sont simplement supprimées
 delete from public.messages where kind = 'commande';
 -- messages n'accepte plus de commande (un vieux téléphone en cache aurait sinon une commande que personne ne voit)
 alter table public.messages drop constraint if exists messages_kind_check;
 alter table public.messages add constraint messages_kind_check check (kind in ('reservation','message'));
-select setval(pg_get_serial_sequence('public.commandes','id'), greatest((select max(id) from public.commandes), 1));
 
 alter table public.commandes enable row level security;
 drop policy if exists "client commande" on public.commandes;
