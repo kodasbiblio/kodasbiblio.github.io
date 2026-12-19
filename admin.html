@@ -64,6 +64,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px
 textarea{min-height:70px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:500;margin:12px 0}
 .sw input{width:22px;height:22px;flex:none;accent-color:var(--g)}
+#gestion label.sw,#sheet label.sw,.today label.sw{display:flex;font-size:inherit;font-weight:500;margin:12px 0;cursor:pointer} /* toute la ligne coche la case */
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;background:var(--g);color:#fff;font-weight:600;margin-top:12px;text-align:center}
 .btn.y{background:var(--y);color:var(--g)}.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
 .btn.r{background:none;color:var(--red);border:1px solid #b3261e44}
@@ -308,7 +309,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 <div id="today" class="today" hidden>
   <div class="card">
     <h3>Le café aujourd'hui</h3>
-    <div class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></div>
+    <label class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></label>
     <label for="cm">Message de fermeture</label><input id="cm" placeholder="Fermé exceptionnellement aujourd'hui">
     <label for="ann">Annonce en haut de l'app (vide = rien)</label><textarea id="ann" placeholder="ex. Ce soir : Barça – Real sur grand écran à 21h"></textarea>
     <button class="btn" data-save>Enregistrer</button>
@@ -501,13 +502,13 @@ function itemSheet(it){
   <label>Sous-titre dans la catégorie (facultatif)<input id="fS" list="secs" value="${esc(o.section)}"><datalist id="secs">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
   ${picField(o.photo_url)}
   <label>Baisse le stock à l'encaissement (facultatif)<select id="fSt"><option value="">Aucun</option>${Object.entries(window.KodasEquipe?.stock?.()||{}).map(([k,v])=>`<option value="${esc(k)}" ${k===o.stock_id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
-  <div class="sw"><input type="checkbox" id="fA" ${o.available?'checked':''}><span>Disponible (sinon « Épuisé »)</span></div>
-  <div class="sw"><input type="checkbox" id="fV" ${o.visible?'checked':''}><span>Visible dans l'app</span></div>
-  <div class="sw"><input type="checkbox" id="fSig" ${o.signature_position!=null?'checked':''}><span>★ Dans « Nos signatures » (accueil)</span></div>
+  <label class="sw"><input type="checkbox" id="fA" ${o.available?'checked':''}><span>Disponible (sinon « Épuisé »)</span></label>
+  <label class="sw"><input type="checkbox" id="fV" ${o.visible?'checked':''}><span>Visible dans l'app</span></label>
+  <label class="sw"><input type="checkbox" id="fSig" ${o.signature_position!=null?'checked':''}><span>★ Dans « Nos signatures » (accueil)</span></label>
   <div id="sigF" ${o.signature_position!=null?'':'hidden'}>
     <label>Titre sur l'accueil (facultatif)<input id="fST" value="${esc(o.signature_title)}" placeholder="${esc(o.name)}"></label>
     <label>Phrase sur l'accueil<input id="fSX" value="${esc(o.signature_text)}"></label>
-    <div class="sw"><input type="checkbox" id="fSF" ${o.signature_from?'checked':''}><span>Écrire « dès » devant le prix</span></div>
+    <label class="sw"><input type="checkbox" id="fSF" ${o.signature_from?'checked':''}><span>Écrire « dès » devant le prix</span></label>
   </div>
   ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
   <p class="msg err" id="fMsg"></p>
@@ -547,8 +548,8 @@ function catSheet(c){
   openSheet(`<h2>${c?'Modifier la catégorie':'Nouvelle catégorie'}</h2>
   <label>Nom<input id="cN" value="${esc(o.name)}"></label>
   <label>Petite phrase (facultatif)<input id="cNo" value="${esc(o.note)}"></label>
-  <div class="sw"><input type="checkbox" id="cV" ${o.visible?'checked':''}><span>Visible dans l'app client</span></div>
-  <div class="sw"><input type="checkbox" id="cSO" ${o.staff_only?'checked':''}><span>Seulement pour l'équipe (caisse), pas dans l'app client</span></div>
+  <label class="sw"><input type="checkbox" id="cV" ${o.visible?'checked':''}><span>Visible dans l'app client</span></label>
+  <label class="sw"><input type="checkbox" id="cSO" ${o.staff_only?'checked':''}><span>Seulement pour l'équipe (caisse), pas dans l'app client</span></label>
   <p class="msg err" id="cMsg"></p>
   <button class="btn" id="cSave">Enregistrer</button><button class="btn o" id="cCancel">Annuler</button>
   ${c?'<button class="btn r" id="cDel">Supprimer la catégorie et ses articles</button>':''}`);
@@ -589,7 +590,7 @@ function offerSheet(of){
   ${picField(o.photo_url)}
   <label>Visible à partir du (facultatif)<input id="oA" type="date" value="${esc(o.starts_on)}"></label>
   <label>Visible jusqu'au (facultatif)<input id="oB" type="date" value="${esc(o.ends_on)}"></label>
-  <div class="sw"><input type="checkbox" id="oV" ${o.active?'checked':''}><span>Offre active</span></div>
+  <label class="sw"><input type="checkbox" id="oV" ${o.active?'checked':''}><span>Offre active</span></label>
   ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">◀ Avant</button><button class="mini" id="dn">Après ▶</button></div>`:''}
   <p class="msg err" id="oMsg"></p>
   <button class="btn" id="oSave">Enregistrer</button><button class="btn o" id="oCancel">Annuler</button>
@@ -659,7 +660,7 @@ function infoSheet(n){
   openSheet(`<h2>${o.id?'Modifier le bloc':'Nouveau bloc'}</h2>
   <label>Titre<input id="iT" value="${esc(o.title)}"></label>
   <label>Texte<textarea id="iB" style="min-height:120px">${esc(o.body)}</textarea></label>
-  <div class="sw"><input type="checkbox" id="iV" ${o.visible?'checked':''}><span>Visible dans l'app</span></div>
+  <label class="sw"><input type="checkbox" id="iV" ${o.visible?'checked':''}><span>Visible dans l'app</span></label>
   ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
   <p class="msg err" id="iMsg"></p>
   <button class="btn" id="iSave">Enregistrer</button><button class="btn o" id="iCancel">Annuler</button>
