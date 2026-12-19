@@ -276,7 +276,7 @@ function sheet(){
     <div class="chips">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${catIco(k)}${esc(k)}</button>`).join('')}</div>
     <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>{const q=inCart(i.id);return `<button class="item${i.available===false?' off':''}" data-add="${esc(i.id)}"><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span>${q?`<em class="iq" aria-label="${q} dans la commande">${q}</em>`:''}</button>`}).join('')}</div>
   </section>
-  <details class="thist" id="tHist" ${S.histOpen?'open':''}><summary>Historique de ${esc(c.table)}</summary><div id="tHistIn">${S.histC[c.table]?histHtml(S.histC[c.table]):'<p class="note">Chargement…</p>'}</div></details>
+  <details class="thist" id="tHist" ${S.histOpen?'open':''}><summary>Historique</summary><div id="tHistIn">${S.histC[c.table]?histHtml(S.histC[c.table]):'<p class="note">Chargement…</p>'}</div></details>
   ${appFor(c.table)?.order_status==='sent'?'':`<div class="btns" id="payBar">${barHtml(c)}</div>`}`; // commande à accepter : seulement Accepter / Refuser, pas Enregistrer / Encaisser
   if(!T)sh.classList.add('on','full');
 }
