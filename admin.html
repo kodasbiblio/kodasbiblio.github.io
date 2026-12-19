@@ -74,11 +74,14 @@ textarea{min-height:70px}
 .tg.no{background:#fbe9e7;color:var(--red)}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
-/* formulaires : une page, plus de popup. Téléphone/tablette : plein écran qui arrive de droite ; ordinateur : panneau à droite, la liste reste visible */
-.sheet{position:fixed;inset:0;z-index:20;display:none;background:var(--cr)}
-.sheet.on{display:block;animation:pgIn .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes pgIn{from{translate:24px 0;opacity:0}}
-.sheet>div{height:100%;overflow:auto;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+/* formulaires. Téléphone/tablette : feuille qui monte du bas, avec encoche, glisser vers le bas pour fermer ; ordinateur : panneau à droite, la liste reste visible */
+.sheet{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:flex-end;background:#0007}
+.sheet.on{display:flex;animation:fdIn .2s ease}
+.sheet>div{width:100%;max-width:640px;max-height:92vh;margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--cr);border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
+.sheet>div::before{content:"";display:block;position:sticky;top:0;z-index:4;width:40px;height:5px;margin:8px auto 12px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
+.eq .sheet>div{background:var(--bg)}
+@keyframes fdIn{from{background:#0000}}@keyframes upIn{from{translate:0 100%}}@keyframes pgIn{from{translate:24px 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet.on,.sheet>div{animation:none}}
 .sheet [id$=Save],.eq .sheet .btns{position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px -6px #0006}
 .eq .sheet .btns{bottom:0;padding:10px 0;background:var(--bg);box-shadow:none}
 .pic{display:flex;gap:12px;align-items:center}.pic img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#fff}
@@ -142,7 +145,6 @@ textarea{min-height:70px}
 .eq .task input{width:24px;height:24px;min-height:0;accent-color:var(--g)}
 .eq .task.done span{text-decoration:line-through;color:var(--mut)}
 .eq .note{font-size:13px;color:var(--mut)}
-.eq .sheet{background:var(--bg)}
 .eq .sheet .x{flex:none;background:none;border:1.5px solid var(--ink);font-weight:600} /* « ✕ Fermer » bien visible en haut à droite */
 .eq .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:420px){.eq .kpi b{font-size:20px}}
@@ -182,7 +184,10 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
-  .sheet{left:auto;width:min(480px,42vw);border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
+  .sheet{left:auto;width:min(480px,42vw);background:none;border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
+  .sheet.on{display:block;animation:none}
+  .sheet>div{height:100%;max-height:none;max-width:none;border-radius:0;padding-top:16px;animation:pgIn .25s cubic-bezier(.2,.8,.2,1)}
+  .sheet>div::before{display:none}
   body:has(.sheet.on) .app{padding-right:min(480px,42vw)}
 }
 
@@ -463,6 +468,14 @@ function bindPic(obj,x='pic'){
 const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.add('on');$('sheet').firstElementChild.scrollTop=0};
 const closeSheet=()=>$('sheet').classList.remove('on');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+/* feuilles (téléphone/tablette) : toucher le voile ou glisser vers le bas depuis le haut ferme */
+const SHEETS={sheet:()=>closeSheet(),eqSheet:()=>window.KodasEquipe.close()},wide=matchMedia('(min-width:1024px)');
+Object.keys(SHEETS).forEach(id=>{const sh=$(id),p=sh.firstElementChild;let y0=null,dy=0;
+  sh.addEventListener('click',e=>{if(e.target===sh)SHEETS[id]()});
+  p.addEventListener('touchstart',e=>{y0=!wide.matches&&p.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+  p.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';p.style.transform=`translateY(${dy}px)`},{passive:true});
+  p.addEventListener('touchend',()=>{if(y0==null)return;y0=null;p.style.transition='transform .2s';p.style.transform='';if(dy>90)SHEETS[id]()});
+});
 
 /* ---------- Menu ---------- */
 function drawMenu(){

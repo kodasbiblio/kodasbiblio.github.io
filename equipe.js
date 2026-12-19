@@ -272,9 +272,9 @@ function bind(){
     if(d.stv){const s=S.stock[d.stv];if(t.value==='')return;const q=Math.max(0,num(t.value));t.blur();store.saveStock(d.stv,{...s,qty:q}).catch(writeErr);return}
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
-  const closeEq=()=>{S.open=null;S.cart=null;$('eqSheet').classList.remove('on')};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
 }
+function closeEq(){S.open=null;S.cart=null;$('eqSheet').classList.remove('on')}
 function askName(after){
   const names=ls.get('names',[]);
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Qui utilise ce téléphone ?</h2><button class="x" id="nmNo">✕ Fermer</button></div><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
@@ -295,6 +295,6 @@ async function copyZ(){
 return {
   start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
-  refresh:render,go:t=>setTab(t)
+  refresh:render,close:closeEq,go:t=>setTab(t)
 };
 })();
