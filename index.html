@@ -1384,7 +1384,7 @@ const drawCart=()=>{
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rec){FT='cours';his()[+b.dataset.rec]?.items.forEach(c=>put(c.n,c.p,c.q));drawCart();return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
-$('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
+$('cartOpen').addEventListener('click',()=>{$('cart').firstElementChild.style.minHeight='';$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
 $('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classList.remove('on')});
@@ -1396,7 +1396,7 @@ $('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classLi
    if(dy>100){f.style.transform='translateY(100%)';setTimeout(()=>{$('cart').classList.remove('on');f.style.transform='';f.style.transition=''},250)}
    else f.style.transform='';y0=null})}
 $('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
-document.querySelector('#cart .ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;FT=b.dataset.ft;document.documentElement.classList.remove('etape2');drawCart();$('cart').querySelector('.fcorps').scrollTop=0});
+document.querySelector('#cart .ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;{const p=$('cart').firstElementChild;p.style.minHeight=p.offsetHeight+'px'}/* la fiche garde sa hauteur en changeant d'onglet */FT=b.dataset.ft;document.documentElement.classList.remove('etape2');drawCart();$('cart').querySelector('.fcorps').scrollTop=0});
 const etape=on=>{document.documentElement.classList.toggle('etape2',on);$('cart').querySelector('.fcorps').scrollTop=0;if(on&&!$('oNom').value)$('oNom').focus()};
 $('oNext').addEventListener('click',()=>etape(true));$('oBack').addEventListener('click',()=>etape(false));
 $('oSend').addEventListener('click',async()=>{
