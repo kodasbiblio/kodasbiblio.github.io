@@ -961,7 +961,7 @@ const pres=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle(
 /* entrée des phrases selon le chapitre ('' = monte d'en bas) : un rythme par ambiance plutôt que du hasard partout */
 const ENT=[['','p'],['d','g'],['t','g'],['d','','d'],['b','d','p','g','t',''],['p',''],['p'],['t'],['t']];
 const bloc=(el,cl)=>{const b=document.createElement('div');b.className='bloc'+(cl?' '+cl:'');b.append(el);pres.observe(b);return b};
-const ajoute=()=>{const nv=[],top=V.offsetTop;
+const ajoute=()=>{const nv=[],top=PL.offsetTop+PL.offsetHeight;
   for(let k=0;k<5;k++,n++){const b=bloc(document.createElement('p'));V.appendChild(b);nv.push(b)}
   /* chapitre de chaque bloc = profondeur à laquelle on le lira ; panneau d'entrée quand le chapitre change */
   for(const [k,b] of nv.entries()){const m=(b.offsetTop-top+innerHeight*.65)/M,z=zoneDe(m),i=n-nv.length+k,el=b.firstChild;
@@ -972,15 +972,19 @@ const ajoute=()=>{const nv=[],top=V.offsetTop;
     if((i%3!==2||conte)&&!(fini&&!fini.length)){el.textContent=suivante(T[z])}
     else el.textContent=suivante(G);
     habille(el,z);const e=z===4?pick(ENT[4]):ENT[z][i%ENT[z].length];if(e)b.dataset.e=e;vu.observe(b)}};
+/* prologue : la fausse fin. Le narrateur jure qu'il n'y a plus rien, puis craque. Le vide (profondeur, compteur, chapitres)
+   ne commence qu'après lui : tant qu'on le lit, on est encore « sur le site » (menu affiché, pas de compteur). */
+const PRO=["Voilà. C'est fini.","Il n'y a plus rien à voir. Circulez.","Sérieusement. Le site s'arrête là. Même le café n'est jamais descendu aussi bas.","Tu attends quoi ? Une scène cachée ?","…","Bon. D'accord. Il y a peut-être une scène cachée.","Mais je te préviens : elle ne finit jamais."];
+let PL=F;for(const t of PRO){const el=document.createElement('p');el.textContent=fr(t);habille(el,0);const b=bloc(el);PL.after(b);PL=b;vu.observe(b)}
 const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
 /* perf : les blocs à plus de 30 écrans au-dessus sont remplacés par un espace de même hauteur (sinon la page et les observateurs
    grossissent sans fin : ~4 blocs par mètre). Pas de suppression simple : Safari n'ancre pas le scroll, la page sauterait.
    En remontant, on traverse cet espace : un seul message y reste collé. */
 const VX=document.createElement('div');VX.className='vieux';VX.innerHTML=fr("<p>Ici, il y avait des phrases.<small>Le vide a fait le ménage. Il n'a gardé que les mètres.</small></p>");
 let vxh=0;
-const recycle=()=>{const lim=scrollY-innerHeight*30,deb=VX.isConnected?VX.nextElementSibling:F.nextElementSibling;let b=deb;
+const recycle=()=>{const lim=scrollY-innerHeight*30,deb=VX.isConnected?VX.nextElementSibling:PL.nextElementSibling;let b=deb;
   while(b&&b.classList.contains('bloc')&&b.offsetTop+b.offsetHeight<lim)b=b.nextElementSibling;
-  if(!b||b===deb)return;const h=b.offsetTop-deb.offsetTop;if(!VX.isConnected)F.after(VX);
+  if(!b||b===deb)return;const h=b.offsetTop-deb.offsetTop;if(!VX.isConnected)PL.after(VX);
   for(let x=deb;x!==b;){const nx=x.nextElementSibling;pres.unobserve(x);vu.unobserve(x);x.remove();x=nx}
   VX.style.height=(vxh+=h)+'px'};
 new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin);recycle()}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
@@ -1045,7 +1049,7 @@ document.addEventListener('visibilitychange',()=>{clearTimeout(dort);if(document
   if(!avant)return;if(!stade&&Date.now()-parti>15000)crie("Ah, te revoilà !",v(["On n'a rien touché pendant ton absence. Promis.","Le vide a gardé ta place. Personne n'est venu, de toute façon."],fois++),2800);
   if(stade<5)dort=setTimeout(etape,D[stade])});
 const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Math.max(16,now-lt);ly=scrollY;lt=now;
-  const d=scrollY+innerHeight-V.offsetTop,dedans=d>innerHeight*.6&&!!V.offsetParent;
+  const d=scrollY+innerHeight-(PL.offsetTop+PL.offsetHeight),dedans=d>innerHeight*.6&&!!V.offsetParent;
   if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);RG.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on');clearTimeout(dort);stade=0;V.classList.remove('chut');RV.classList.remove('on');releve()}else if(zz(zi)===AB)NU.classList.add('on')}
   /* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
   if(dedans){if(dy>0){haut=0;document.body.classList.add('vide')}else if(dy<0&&(haut-=dy)>140)document.body.classList.remove('vide')}
