@@ -416,7 +416,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ph=p=>!p?'':/^(https?:|img\/)/.test(p)?p:'img/'+p;
 const fp=p=>String(+p).replace('.',',');
 /* profil de l'admin connecté : nom affiché, email dessous, initiale */
-window.KodasSetLogin=P=>{const n=[P.first_name,P.last_name].filter(Boolean).join(' ');$('acEm').textContent=P.email||'';if(n){window.KodasEquipe?.setMe(n);$('acAv').textContent=n[0].toUpperCase()}};
+window.KodasSetLogin=P=>{const n=[P.first_name,P.last_name].filter(Boolean).join(' ');$('acEm').textContent=/@kodas\.app$/.test(P.email||'')?'':P.email||'';if(n){window.KodasEquipe?.setMe(n);$('acAv').textContent=n[0].toUpperCase()}};
 /* identifiant (sans @) -> email via la base ; null si inconnu */
 const loginEmail=async v=>v.includes('@')?v:(await sb.rpc('login_email',{u:v})).data||null;
 const show=v=>['setup','login','newpw','noadmin','app'].forEach(x=>$('v-'+x).hidden=x!==v);
