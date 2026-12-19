@@ -641,11 +641,11 @@ html.suivant :is(.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none
 .fong:hover{padding-left:18px}
 .fong span{font:600 13px ui-monospace,"SF Mono",Menlo,monospace}
 .fong span:empty{display:none}
-.papier input::placeholder{color:var(--doux);opacity:1}
+.papier :is(input,textarea)::placeholder{color:var(--doux);opacity:1}
 /* champs de saisie : pas de cadre de focus au clic, juste le trait qui fonce (le clavier garde le cadre sur les boutons) */
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:none;border-color:var(--jaune)}
 .cfield input:focus-visible{border-color:transparent}
-.papier input:focus-visible{border-bottom-color:var(--encre)}
+.papier :is(input,textarea):focus-visible{border-bottom-color:var(--encre)}
 .papier{display:flex;flex-direction:column;overflow:hidden}
 .papier .fcorps{flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:inherit;overflow:auto;overscroll-behavior:contain}
 .papier .fpied{flex:none;display:grid;gap:10px;padding-top:10px;box-shadow:0 -10px 12px -10px rgba(0,0,0,.25)}
@@ -653,7 +653,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .papier .fferme{margin:0;color:var(--doux);font-size:14px;font-weight:600}
 .papier .fclose{min-height:40px;padding:0 4px;border:0;background:none;color:var(--encre);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .papier h3{font-size:26px;font-weight:800}
-.papier input{background:transparent;border:0;border-bottom:1px solid var(--trait);border-radius:0;padding:6px 0;min-height:40px;color:var(--encre)}
+.papier :is(input,textarea){background:transparent;border:0;border-bottom:1px solid var(--trait);border-radius:0;padding:6px 0;min-height:40px;color:var(--encre);font:inherit}.papier textarea{resize:none;line-height:1.4}
 .papier label{font-size:13px;color:var(--doux)}
 /* table : tamponnée, un peu de travers */
 .papier .ftable{display:grid;gap:2px}
@@ -1267,7 +1267,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
   <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro" aria-label="Numéro">
-  <input id="oNote" maxlength="300" placeholder="Une remarque ? Sans sucre, bien chaud…" aria-label="Une remarque (facultatif)">
+  <textarea id="oNote" rows="2" maxlength="300" placeholder="Une remarque ? Sans sucre, bien chaud…" aria-label="Une remarque (facultatif)"></textarea>
   </div>
   <div class="fpied">
     <div class="tot"><span>Total</span><span id="cTot"></span></div>
