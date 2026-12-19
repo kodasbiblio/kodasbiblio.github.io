@@ -77,7 +77,7 @@ V.tables=()=>{
   const op=openOrders(),st=stats(S.orders);
   return `<h2>Tables</h2>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables">${tables().map(t=>{const o=op.find(o=>o.table===t);return o?`<button class="tbl busy" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
+  <div class="tables">${[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);return o?`<button class="tbl busy" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
 };
 V.caisse=()=>{
   const list=S.caisseDay===TODAY?S.orders:(S.caisseOrders||[]);const st=stats(list);const d=S.caisseDay===TODAY?dayData():null;
