@@ -1336,7 +1336,7 @@ const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v
   <p class="stamp${neuf?' neuf':''}">${TAMP[v.st]||''}</p>
   ${v.st==='refused'&&v.msg?`<blockquote class="smsg"><p>${esc(v.msg)}</p><cite>Le comptoir</cite></blockquote>`:''}
   <p class="stxt">${suiviTxt(v)}</p>
-  ${v.st==='refused'?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
+  ${fin?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
   ${v.items?.length?`<div class="srecap"><p class="shd">Commande de ${hAt(v.at)}${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
   ${fin?`<button type="button" class="sok" data-sok="${v.t}">Masquer</button>`:''}</div>`};
 const suiviTick=async()=>{if(document.hidden)return;
