@@ -452,7 +452,8 @@ html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#cart .fpied){display:none!impo
 .sl{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--encre)}.sl b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:600;white-space:nowrap}
 .sl.stot{margin-top:4px;padding-top:6px;border-top:1px solid var(--trait);font-weight:700}
 .smsg{margin:0;padding:10px 14px;border-left:3px solid var(--marge);background:color-mix(in oklab,var(--encre) 5%,transparent);border-radius:0 8px 8px 0}.smsg p{margin:0;font-size:17px;font-weight:600;color:var(--encre)}.smsg cite{display:block;margin-top:4px;font:600 12px var(--texte);font-style:normal;color:var(--doux)}
-.sok{justify-self:start;min-height:40px;padding:0 4px;border:0;background:none;color:var(--encre);font:600 15px var(--texte);text-decoration:underline;text-underline-offset:3px;cursor:pointer} /* comme « Fermer » de la fiche */
+.sok{justify-self:start;min-height:40px;padding:6px 18px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font:600 15px var(--texte);cursor:pointer} /* comme « Recommander » */
+.ftabs .pr::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--vert);vertical-align:middle} /* commande prête, vue depuis l'Historique */
 .sopen{margin:0;font-size:13px;color:var(--doux)}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
@@ -1370,7 +1371,7 @@ const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{local
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  document.documentElement.classList.toggle('fhis',FT==='his');document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===FT));
+  document.documentElement.classList.toggle('fhis',FT==='his');document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===FT));document.querySelector('.ftabs [data-ft=cours]').classList.toggle('pr',FT==='his'&&recus().some(x=>x.st==='ready'));
   const SV=recus(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=FT==='his'?hisHtml():(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
     :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'));
