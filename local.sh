@@ -7,7 +7,15 @@ PORT="${PORT:-8000}"
 DIR=.local            # pid + log du serveur (ignoré par git)
 PID="$DIR/server.pid"
 SITE=https://kodasbiblio.github.io/
+VERCEL_SITE=https://kodas-theta.vercel.app/
+VERCEL_TOKEN_FILE=~/.vercel-kodas  # jeton du compte Vercel du proprio, hors du dépôt
 SUPABASE_REF=aijtfzcvsulmllxejdza
+
+# barre de progression : step <étape> <message>, total dans $STEPS
+step() {
+  b=""; for ((k=1; k<=STEPS; k++)); do [ "$k" -le "$1" ] && b="$b█" || b="$b░"; done
+  printf '[%s] %d/%d %s\n' "$b" "$1" "$STEPS" "$2"
+}
 
 running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
 lan_ip() { ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true; }
@@ -17,6 +25,7 @@ show_urls() {
   ip="$(lan_ip)"
   [ -n "$ip" ] && echo "✓ Mobile (même wifi) : http://${ip}:$PORT"
   echo "✓ Prod : ${SITE}  (admin : ${SITE}admin.html)"
+  echo "✓ Vercel : ${VERCEL_SITE}  (admin : ${VERCEL_SITE}admin.html)"
   return 0
 }
 
@@ -47,7 +56,7 @@ case "${1:-}" in
     rm -rf "$DIR"
     echo "✓ Détruit (serveur, pid, logs)"
     ;;
-  deploy)  # pousse main : GitHub Pages republie le site ; fonctions Supabase modifiées redéployées
+  deploy)  # pousse main : GitHub Pages et Vercel republient le site ; fonctions Supabase modifiées redéployées
     [ "$(git branch --show-current)" = "main" ] || { echo "✗ Déploiement seulement depuis main : git checkout main" >&2; exit 1; }
     [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "✗ Modifications non commitées : commite d'abord" >&2; exit 1; }
     git fetch -q origin main
@@ -55,27 +64,35 @@ case "${1:-}" in
     changed="$(git diff --name-only origin/main HEAD)"
     [ -n "$changed" ] || { echo "✓ Rien à déployer"; exit 0; }
     funcs="$(printf '%s\n' "$changed" | sed -n 's#^supabase/functions/\([^/]*\)/.*#\1#p' | sort -u)"
-    if [ -n "$funcs" ]; then  # vérifié avant de pousser : pas de site à moitié déployé
+    tok="${VERCEL_TOKEN_FILE/#\~/$HOME}"  # vérifié avant de pousser : pas de site à moitié déployé
+    [ -s "$tok" ] || { echo "✗ Jeton Vercel absent : $VERCEL_TOKEN_FILE" >&2; exit 1; }
+    if [ -n "$funcs" ]; then
       command -v supabase >/dev/null || { echo "✗ CLI Supabase absente : brew install supabase/tap/supabase" >&2; exit 1; }
       supabase projects list >/dev/null 2>&1 || { echo "✗ Pas connecté à Supabase : supabase login" >&2; exit 1; }
     fi
+    STEPS=$((3 + $(printf '%s' "$funcs" | grep -c . || true))); n=0
+    step $((++n)) "Envoi du code sur GitHub..."
     git push -q origin main
-    echo "✓ Code envoyé"
     for f in $funcs; do  # appelées par la base et le navigateur sans JWT utilisateur : --no-verify-jwt
-      supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt
-      echo "✓ Fonction Supabase « $f » déployée"
+      step $((++n)) "Fonction Supabase « $f »..."
+      supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt >/dev/null
     done
     printf '%s\n' "$changed" | grep -q '^supabase/.*\.sql$' \
       && echo "⚠ Fichiers SQL modifiés : à exécuter dans le SQL Editor de Supabase"
+    step $((++n)) "Publication Vercel..."
+    mkdir -p "$DIR"
+    npx -y vercel@latest deploy --prod --yes --token "$(cat "$tok")" >"$DIR/vercel.log" 2>&1 \
+      || { echo "✗ Publication Vercel échouée : voir $DIR/vercel.log" >&2; exit 1; }
+    step $((++n)) "Publication GitHub Pages..."
     sha="$(git rev-parse HEAD)"; run=""
     for _ in $(seq 1 30); do
       run="$(gh run list --commit "$sha" --workflow pages.yml --json databaseId --jq '.[0].databaseId' 2>/dev/null)"
       [ -n "$run" ] && break; sleep 2
     done
     [ -n "$run" ] || { echo "✗ Publication GitHub Pages introuvable : voir l'onglet Actions" >&2; exit 1; }
-    echo "→ Publication du site..."
     gh run watch "$run" --exit-status >/dev/null || { echo "✗ Publication échouée : gh run view $run --log-failed" >&2; exit 1; }
     echo "✓ En ligne : $SITE"
+    echo "✓ En ligne : $VERCEL_SITE"
     ;;
   *)
     echo "Usage: $0 start | url | stop | destroy | deploy"
