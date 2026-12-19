@@ -109,9 +109,9 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
    donc Safari le peignait sous ce calque et la photo « flashait » en bas au début du scroll. Calque dès le départ = toujours devant. */
 .social{will-change:transform}
 /* bouton « Commencer » sous les icônes du hero : descend au bloc suivant */
-.go{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:0;background:none;color:var(--sur-vert);opacity:.7;font:600 12px/1 var(--titre);letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.5);transition:opacity .2s,color .2s}
-.go svg{width:18px;height:18px}
-@media(hover:hover){.go:hover{opacity:1;color:var(--jaune)}}
+.go{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:0;background:none;color:var(--sur-vert);font:700 13px/1 var(--titre);letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.5);transition:opacity .2s,color .2s}
+.go svg{width:22px;height:22px;color:var(--jaune)}
+@media(hover:hover){.go:hover{color:var(--jaune)}}
 @media(prefers-reduced-motion:no-preference){.go svg{animation:gob 2.4s ease-in-out infinite}@keyframes gob{50%{translate:0 3px}}}
 .social{scroll-margin-top:var(--hh,60px)}
 .social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--vert);color:var(--sur-vert)}
