@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* en-tête : pastille avec l'initiale, prénom (touchable pour le changer) et email */
 .ach{display:flex;align-items:center;gap:12px;padding:12px 12px 14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--g);color:var(--y);font:800 18px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
-.acid{display:flex;flex-direction:column;min-width:0}
+.acid{display:flex;flex-direction:column;min-width:0;flex:1}.acid .eqwho{width:100%}.acid .eqwho::after{margin-left:auto}
 .acid .eqwho{padding:0;border:0;background:none;color:var(--ink);font:600 16px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px}
 .acid .eqwho::after{content:"Modifier";font-size:12px;font-weight:500;color:var(--gt);text-decoration:underline}
 #acEm{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
