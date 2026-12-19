@@ -1433,8 +1433,8 @@ const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
 /* dernière commande, pour la reprendre en un tap */
 /* sur place / à emporter + table : retenus sur le téléphone, reportés dans le panier */
 const MODE_K='kodas-mode',TABLE_K='kodas-table';
-/* prénom et numéro gardés pour la prochaine commande */
-[['oNom','kodas-nom'],['oTel','kodas-tel']].forEach(([id,k])=>{try{$(id).value=localStorage.getItem(k)||''}catch(e){}$(id).addEventListener('input',()=>{try{localStorage.setItem(k,$(id).value.trim())}catch(e){}})});
+/* prénom et numéro gardés pour la prochaine fois, partagés entre la commande et la réservation */
+[['oNom','kodas-nom'],['oTel','kodas-tel'],['nom','kodas-nom'],['tel','kodas-tel']].forEach(([id,k])=>{try{$(id).value=localStorage.getItem(k)||''}catch(e){}$(id).addEventListener('input',()=>{try{localStorage.setItem(k,$(id).value.trim())}catch(e){}})});
 try{const m=localStorage.getItem(MODE_K),t=localStorage.getItem(TABLE_K);if(m)$('oMode').value=m;if(t)$('oTable').value=t}catch(e){}
 const drawMode=()=>{const m=$('oMode').value;document.querySelectorAll('.mode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 document.querySelector('#cart .mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('oMode').value=b.dataset.m;try{localStorage.setItem(MODE_K,b.dataset.m)}catch(e){}drawMode();drawCart()});
