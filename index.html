@@ -402,6 +402,9 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   .cback svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .ctop.srch :is(.ctl,.csh){display:none}
   #v-carte:has(.ctop.srch) .ctabs{display:none}
+  /* résultats collés sous la barre : la zone du titre est vide en mode recherche */
+  .ctop.srch{padding:0}
+  #v-carte:has(.ctop.srch) .cwrap{padding-top:8px;gap:0}
 }
 .ctabs button.vif::before{content:"";position:absolute;right:-12px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--jaune)}
 .ctabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--jaune)}
