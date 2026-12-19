@@ -24,12 +24,6 @@ h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
 .eqbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g2);color:#fff;font-size:13px}
-/* téléphone : l'en-tête (logo, TEAM, Voir l'app, Installer, Sortir) et la barre du jour dépassaient l'écran → défilement horizontal */
-@media(max-width:600px){
-  header{gap:8px}.logo{width:96px;height:20px}header b{font-size:13px}header button{padding:6px 10px}
-  .eqbar{flex-wrap:wrap;gap:6px 10px}.eq .eqwho{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-}
-html,body{overflow-x:clip} /* filet de sécurité */
 .eqbar .eqcode{background:var(--y);color:#16302a;border-radius:99px;padding:2px 8px;font-weight:700;white-space:nowrap}.eqbar .eqcode:empty{display:none}
 .eqbar .dot{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
 .eq .eqwho{min-height:0;font-weight:500;margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:6px 12px;font-size:13px}
