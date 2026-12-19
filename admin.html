@@ -286,7 +286,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="btn">Se connecter</button>
   </form>
-  <button class="btn o" id="signup">Première fois : créer mon compte</button>
   <button class="btn o" id="forgot">Mot de passe oublié</button>
   <p class="msg" id="lmsg"></p>
 </div>
@@ -377,7 +376,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
       <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
       <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
       <button class="btn y" id="stAdd">+ Ajouter à l'équipe</button>
-      <p class="msg">Ensuite, l'employé ouvre l'app, écrit cet email et un mot de passe, puis appuie sur « Première fois : créer mon compte » et confirme l'email reçu.</p>
+      <p class="msg">Ensuite, crée son compte dans Supabase (Authentication → Users → Add user) avec cet email et un mot de passe à lui donner.</p>
     </div>
   </section>
 
@@ -438,12 +437,6 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textCon
   const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
   if(error){$('lmsg').textContent='Email ou mot de passe incorrect.';return}
   $('lmsg').textContent='';start();
-});
-$('signup').addEventListener('click',async()=>{const em=$('em').value.trim(),pw=$('pw').value;
-  if(!em||pw.length<8){$('lmsg').textContent='Écris ton email et un mot de passe (8 caractères minimum), puis appuie ici.';return}
-  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
-  if(error){$('lmsg').textContent='Erreur : '+error.message;return}
-  if(data.session)start();else $('lmsg').textContent='Compte créé. Ouvre l\'email de confirmation reçu, puis reviens te connecter.';
 });
 $('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
