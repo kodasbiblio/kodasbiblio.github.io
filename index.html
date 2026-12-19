@@ -139,6 +139,8 @@ html:not([data-v=accueil]) #vide{display:none}
    Les blocs hors écran ne sont pas rendus (content-visibility). */
 #vide .bloc{position:relative;z-index:1;min-height:120vh;content-visibility:auto;contain-intrinsic-size:auto 120vh;view-timeline:--bloc}
 #vide .bloc.grand{min-height:150vh;contain-intrinsic-size:auto 150vh}
+/* 1er bloc (« Chapitre 1 ») : son texte démarre à la hauteur où il se colle (30vh), au lieu de suivre le pied de page */
+#vide .fond+.bloc{padding-top:30vh}
 /* bloc loin de l'écran : timeline et animations coupées (perf quand on est descendu très bas) */
 #vide .bloc.loin{view-timeline:none}
 #vide .bloc.loin *,#vide .bloc.loin *::after{animation:none!important}
