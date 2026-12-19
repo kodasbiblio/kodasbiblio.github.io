@@ -496,19 +496,34 @@ textarea{min-height:80px;resize:vertical}
 #v-reserver .pad{padding:22px 16px 8px}
 #v-reserver h2{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
 .rintro{margin:12px 0 28px;color:var(--doux)}
-#v-reserver form{gap:22px}
+.rgrid,.rchamps{display:grid;gap:22px}
+.rgrid{gap:28px}
+.r2,.r3{display:grid;gap:22px 12px}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rj{grid-column:1/-1}
 .rk{margin:0 0 10px;font-size:18px;font-weight:800}
 #v-reserver .chips label{background:none;transition:border-color .2s}
 #v-reserver .chips label:hover{border-color:var(--jaune)}
 #v-reserver .chips input:checked+label{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
 .rf{position:relative;display:block;border:1.5px solid var(--trait);border-radius:12px;transition:border-color .2s}
 .rf:focus-within{border-color:var(--jaune)}
-.rf>span{position:absolute;left:12px;top:0;z-index:1;transform:translateY(-55%);padding:0 6px;background:var(--fond);color:var(--doux);font-size:13px;line-height:1.2}
+.rf>span{position:absolute;left:12px;top:0;z-index:1;transform:translateY(-55%);padding:0 6px;background:var(--fond);color:var(--doux);font-size:13px;line-height:1.2;white-space:nowrap}
 .rf:focus-within>span{color:var(--jaune)}
 .rf input,.rf select,.rf textarea{min-height:53px;padding:12px 16px;border:0;border-radius:12px;background:transparent;font-size:18px}
 .rf textarea{min-height:96px}
-#v-reserver .prev{display:block;padding:18px 18px 18px 30px;border:0;border-radius:4px;font:14px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-@media(min-width:1024px){#v-reserver .pad{padding-top:56px}}
+/* aperçu : la même fiche papier que « Ta commande », avec les boutons d'envoi dedans */
+.rfiche{border-radius:4px}
+#v-reserver .prev{padding:0;border:0;background:none;font:14px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.rfiche .btn.wa{min-height:44px;background:none;color:var(--encre);text-decoration:underline;text-underline-offset:3px}
+.rfiche .msg:empty{display:none}
+/* téléphone large et tablette : champs côte à côte */
+@media(min-width:600px){.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.rj{grid-column:auto}}
+/* ordinateur et tablette horizontale : formulaire à gauche, fiche collante à droite, comme La carte */
+@media(min-width:900px){
+  .app>section#v-reserver{max-width:1040px}
+  #v-reserver .pad{padding:56px 32px}
+  .rgrid{grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+  .rfiche{position:sticky;top:calc(var(--stick) + 24px)}
+}
 
 /* ===== Panier ===== */
 .cartbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;display:none;width:min(528px,calc(100% - 32px));transform:translateX(-50%);transition:opacity .2s}
@@ -659,21 +674,28 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="pad">
     <h2>Réserver ou nous écrire</h2>
     <p class="rintro">Ton message arrive directement chez Kodas. On te répond sur ton numéro (WhatsApp ou appel).</p>
-    <form id="f">
-      <div><h3 class="rk">C'est pour</h3>
-        <div class="chips" id="types"></div></div>
-      <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" placeholder="ex. Yasmine" maxlength="80" required></label>
-      <label class="rf"><span>Ton numéro (WhatsApp)</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="ex. 55 123 456" maxlength="30" required></label>
-      <div class="row" id="resa">
-        <label class="rf"><span>Jour</span><input id="jour" type="date" required></label>
-        <label class="rf"><span>Heure</span><input id="heure" type="time" value="20:00" required></label>
+    <form id="f" class="rgrid">
+      <div class="rchamps">
+        <div><h3 class="rk">C'est pour</h3>
+          <div class="chips" id="types"></div></div>
+        <div class="r2">
+          <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" enterkeyhint="next" placeholder="ex. Yasmine" maxlength="80" required></label>
+          <label class="rf"><span>Ton numéro (WhatsApp)</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
+        </div>
+        <div class="r3" id="resa">
+          <label class="rf rj"><span>Jour</span><input id="jour" type="date" required></label>
+          <label class="rf"><span>Heure</span><input id="heure" type="time" value="20:00" required></label>
+          <label class="rf" id="persL"><span>Personnes</span><select id="pers"></select></label>
+        </div>
+        <label class="rf"><span id="motL">Un mot pour nous (facultatif)</span><textarea id="mot" maxlength="1500" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
       </div>
-      <label class="rf" id="persL"><span>Nombre de personnes</span><select id="pers"></select></label>
-      <label class="rf"><span id="motL">Un mot pour nous (facultatif)</span><textarea id="mot" maxlength="1500" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
-      <div class="prev papier" id="prev"></div>
-      <button type="button" class="btn g" id="send">Envoyer à Kodas</button>
-      <a class="btn wa" id="wa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
-      <p class="msg" id="rmsg" aria-live="polite"></p>
+      <aside class="papier rfiche" aria-label="Aperçu de ton message">
+        <p class="fhead">Aperçu de ton message</p>
+        <div class="prev" id="prev"></div>
+        <button type="button" class="btn g" id="send">Envoyer à Kodas</button>
+        <a class="btn wa" id="wa" href="https://wa.me/21654116928" target="_blank" rel="noopener">ou l'envoyer sur WhatsApp</a>
+        <p class="msg" id="rmsg" aria-live="polite"></p>
+      </aside>
     </form>
   </div>
 </section>
@@ -1155,8 +1177,8 @@ const prev=()=>{
 $('f').addEventListener('input',prev);$('f').addEventListener('change',prev);prev();
 $('send').addEventListener('click',async()=>{
   const msg=isMsg(),nom=$('nom').value.trim(),tel=$('tel').value.trim(),mot=$('mot').value.trim();
-  if(!nom||!tel){$('rmsg').textContent='Écris ton prénom et ton numéro pour qu\'on puisse te répondre.';return}
-  if(msg&&!mot){$('rmsg').textContent='Écris ton message.';return}
+  if(!nom||!tel){$('rmsg').textContent='Écris ton prénom et ton numéro pour qu\'on puisse te répondre.';$(nom?'tel':'nom').focus();return}
+  if(msg&&!mot){$('rmsg').textContent='Écris ton message.';$('mot').focus();return}
   const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
   const data=msg?{}:{type:t,jour:$('jour').value,heure:$('heure').value,personnes:$('pers').value,note:mot};
   $('send').disabled=true;$('rmsg').textContent='Envoi…';
