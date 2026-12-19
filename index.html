@@ -1577,7 +1577,8 @@ const route=()=>{
 };
 /* icône 📍 du header : descend jusqu'à la carte Google du pied de page */
 const vaOu=()=>requestAnimationFrame(()=>document.getElementById('ou').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
-document.addEventListener('click',e=>{if(e.target.closest('a[href="#ou"]')&&location.hash==='#ou'){e.preventDefault();vaOu()}});
+/* on gère le clic nous-mêmes : sinon le navigateur saute d'un coup jusqu'à #ou au lieu de glisser comme le logo */
+document.addEventListener('click',e=>{if(!e.target.closest('a[href="#ou"]'))return;e.preventDefault();if(location.hash!=='#ou')history.pushState(null,'','#ou');route()});
 addEventListener('hashchange',route);route();
 /* déjà sur l'accueil : le logo ne change pas l'adresse, donc on remonte en haut nous-mêmes */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#accueil"]');if(!a||document.documentElement.dataset.v!=='accueil')return;
