@@ -1,9 +1,11 @@
 /* Kodas : thème commun (app client + admin).
-   Pour changer les couleurs du site, ne modifier QUE --jaune et --vert :
+   Pour changer les couleurs du site, ne modifier QUE --jaune, --vert et --creme :
    toutes les autres teintes (fonds, textes, bordures, mode sombre) en sont calculées. */
 :root{
   --jaune:#f5c518;  /* le Λ du logo */
   --vert:#163026;   /* le fond du logo */
+  --creme:#f2e8d5;  /* le papier de la fiche commande (et les étiquettes) */
+  --marge:color-mix(in oklab,var(--jaune) 75%,var(--vert)); /* trait de marge de la fiche (avant : rouge) */
 
   color-scheme:light dark;
   --titre:system-ui,-apple-system,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif; /* essai : polices du système partout (avant : Bricolage Grotesque) */

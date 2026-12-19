@@ -71,7 +71,7 @@ html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:au
 html:not([data-v=accueil]) .pied{display:none} /* pied de page : seulement sur l'accueil */
 .pied{margin-top:0;padding:28px 16px;background:var(--entete);border-top:1px solid var(--trait-entete)}
 .pfiche{max-width:880px;margin:0 auto;padding:14px;border:1px solid var(--trait-entete);border-radius:18px;display:grid;gap:12px}
-.pcote{justify-self:start;margin:-26px 0 0 6px;padding:3px 10px;border-radius:3px;background:#f4efe0;color:#1f3a2c;box-shadow:0 1px 3px rgba(0,0,0,.35);transform:rotate(-1.5deg);font:600 12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em}
+.pcote{justify-self:start;margin:-26px 0 0 6px;padding:3px 10px;border-radius:3px;background:var(--creme);color:var(--vert);box-shadow:0 1px 3px rgba(0,0,0,.35);transform:rotate(-1.5deg);font:600 12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em}
 .pcarte{aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:1px solid color-mix(in oklab,var(--jaune) 55%,transparent);background:var(--trait-entete)}
 .pcarte{position:relative}
 .pcarte iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s}
@@ -407,7 +407,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .gal>*{position:relative;display:block;margin:0;aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:var(--vert);scroll-snap-align:start}
 .gal>.g-big{grid-column:span 2;aspect-ratio:auto} /* téléphone : en largeur, même hauteur que la rangée */
 .gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cote{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 8px;border-radius:3px;background:#f4efe0;color:#1f3a2c;box-shadow:0 1px 3px rgba(0,0,0,.35);
+.cote{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 8px;border-radius:3px;background:var(--creme);color:var(--vert);box-shadow:0 1px 3px rgba(0,0,0,.35);
   font:600 12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.gal img{transition:scale .5s cubic-bezier(.2,.8,.2,1)}.gal a:hover img{scale:1.05}}
 @media(min-width:600px){
@@ -578,17 +578,17 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .note{margin:0 16px 14px;padding:10px 14px;border-radius:12px;background:var(--jaune-pale);font-size:14px}
 
 /* ===== « Ta commande » : une fiche de prêt de bibliothèque (papier, lignes fines, marge rouge, table tamponnée), sur tous les écrans ===== */
-.papier{--fond:#e6dbbd;--encre:#1f3a2c;--doux:#5c5536;--trait:#cdbf98;--carte:transparent;color:var(--encre);
+.papier{--fond:var(--creme);--encre:var(--vert);--doux:color-mix(in oklab,var(--vert) 70%,var(--creme));--trait:color-mix(in oklab,var(--vert) 18%,var(--creme));--carte:transparent;color:var(--encre);
   display:grid;gap:12px;padding:20px 20px 20px 30px;overflow:auto;
-  background:linear-gradient(90deg,transparent 18px,#c96a5a 18px 19px,transparent 19px),var(--fond);
-  box-shadow:0 1px 0 #cdbf98,0 2px 6px rgba(0,0,0,.35)}
+  background:linear-gradient(90deg,transparent 18px,var(--marge) 18px 19px,transparent 19px),var(--fond);
+  box-shadow:0 1px 0 var(--trait),0 2px 6px rgba(0,0,0,.35)}
 .papier .fhd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .papier .fhead{margin:0;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
 .frange{display:none;width:40px;height:40px;padding:8px;border-radius:8px;border:0;background:none;color:var(--doux);font-weight:600;transition:color .2s}
 .frange:hover{color:var(--encre)}
 .frange svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fong{display:none;align-items:center;gap:10px;padding:18px 10px 18px 12px;border:0;border-radius:8px 0 0 8px;writing-mode:vertical-rl;transform:rotate(180deg);
-  background:linear-gradient(90deg,transparent 4px,#c96a5a 4px 5px,transparent 5px),#e6dbbd;color:#1f3a2c;font:700 15px var(--texte);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:padding .2s}
+  background:linear-gradient(90deg,transparent 4px,var(--marge) 4px 5px,transparent 5px),var(--creme);color:var(--vert);font:700 15px var(--texte);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:padding .2s}
 .fong:hover{padding-left:18px}
 .fong span{font:600 13px ui-monospace,"SF Mono",Menlo,monospace}
 .fong span:empty{display:none}
@@ -606,7 +606,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .papier h3{font-size:26px;font-weight:800}
 .papier .mode{padding:0}
 .papier .mode button{min-height:40px;padding:6px 14px;border-color:var(--trait);background:transparent;color:var(--encre)}
-.papier .mode button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#e6dbbd}
+.papier .mode button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--creme)}
 .papier input{background:transparent;border:0;border-bottom:1px solid var(--trait);border-radius:0;padding:6px 0;min-height:40px;color:var(--encre)}
 .papier label{font-size:13px;color:var(--doux)}
 /* table : tamponnée, un peu de travers */
@@ -614,7 +614,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .papier .ftable.hide{display:none}
 .papier .ftable em{font-style:normal;font-size:13px;font-weight:600;color:#a4472f}
 .papier .ftable em:empty{display:none}
-.papier .cl{border-color:#cdbf98}
+.papier .cl{border-color:var(--trait)}
 /* chiffres tapés à la machine : prix, quantités, total, table */
 .papier .cl small,.papier .q b,.papier #cTot,.cartbar #cbT,.cartbar .cbt{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .papier .q button{border-color:var(--trait);background:transparent;color:var(--encre)}
@@ -625,7 +625,7 @@ html:has(#cart.on){overflow:hidden}
 .poignee{display:none}
 @media(max-width:767px){
   #cart>.papier{padding-top:12px}
-  #cart .poignee{display:block;justify-self:center;width:40px;height:5px;margin:0 0 4px;border-radius:3px;background:#b9ab85}
+  #cart .poignee{display:block;justify-self:center;width:40px;height:5px;margin:0 0 4px;border-radius:3px;background:color-mix(in oklab,var(--vert) 30%,var(--creme))}
 }
 #cart>.papier{width:100%;max-width:560px;max-height:90svh;border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(min-width:768px) and (max-width:1023px){
@@ -680,7 +680,7 @@ textarea{min-height:80px;resize:vertical}
 /* .g = primaire comme .btn ; .o et .wa = secondaire (contour) */
 .btn.o,.btn.wa{background:transparent;border-color:var(--trait);color:var(--encre)}
 /* dans la fiche papier : primaire à l'encre (comme « Sur place » choisi), pas en jaune */
-.papier .btn:not(.o):not(.wa){background:var(--encre);color:#e6dbbd}
+.papier .btn:not(.o):not(.wa){background:var(--encre);color:var(--creme)}
 /* survol commun : la couleur s'éclaircit, contour jaune pour les boutons vides, petit enfoncement au clic */
 .btn,.pied .pact a,.rep button,.mode button,.vars button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
 .btn:focus-visible,.rep button:focus-visible,.mode button:focus-visible,.vars button:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
