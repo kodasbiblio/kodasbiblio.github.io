@@ -1429,7 +1429,7 @@ $('oSend').addEventListener('click',async()=>{
   if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Touche ta table';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTables').querySelector('button')?.focus();return}
   delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
-  const track=crypto.randomUUID();
+  const track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); // randomUUID n'existe qu'en https (pas sur http://192.168…)
   const ok=await sendMsg({kind:'commande',track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
   $('oSend').disabled=false;
   if(ok){keepLast();CART=[];saveCart();$('omsg').textContent='';setSuivi({t:track,at:Date.now(),st:'sent',sp})}
