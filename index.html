@@ -45,7 +45,7 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 .etat.off::before{background:#e5534b}
 .etat:empty{display:none}
 
-/* onglets : dans le header partout. Téléphone : comme sur ordinateur, centrés, sans le logo */
+/* onglets : dans le header partout (téléphone : à droite du logo, voir plus bas) */
 #nav{position:absolute;inset:0;display:flex;justify-content:center;gap:8px}
 #nav a{position:relative;display:flex;align-items:center;padding:0 12px;color:var(--sur-entete-doux);text-decoration:none;font-size:17px;font-weight:500}
 #nav svg{display:none}
@@ -53,7 +53,11 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 /* onglet actif : barre jaune collée au bord du header (en haut quand il est posé sur la photo, en bas sinon) */
 #nav a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--jaune)}
 html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
-@media(max-width:767px){.hlogo{visibility:hidden}
+@media(max-width:767px){
+  /* téléphone : logo à gauche (plus petit), onglets collés à droite ; le nav reste sur toute la hauteur du header (barre jaune au bord) */
+  .logo{width:112px;height:24px}
+  #nav{left:auto;right:max(6px,env(safe-area-inset-right,0px));gap:4px}
+  #nav a{padding:0 10px}
   /* téléphone : menu moins haut (≈ 68 px au lieu de 104), la hauteur réelle est mesurée en JS (--hh) */
   header{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}}
 /* pied de page : les liens sortis du header */
