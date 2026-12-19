@@ -1150,7 +1150,7 @@ drawCarte();document.documentElement.classList.add('pret');
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
 const MSG='Juste un message';
-const drawTypes=()=>{$('types').innerHTML=[...TYPES,MSG].map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${esc(t)}" ${i?'':'checked'}><label for="t${i}">${esc(t)}</label>`).join('')};
+const drawTypes=()=>{$('types').innerHTML=TYPES.map((t,i)=>`<input type="radio" name="type" id="t${i}" value="${esc(t)}" ${i?'':'checked'}><label for="t${i}">${esc(t)}</label>`).join('')};
 drawTypes();
 $('pers').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}${i===11?'+':''}</option>`).join('');
 const pad=n=>String(n).padStart(2,'0');
