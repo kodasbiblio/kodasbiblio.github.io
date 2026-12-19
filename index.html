@@ -515,10 +515,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .pdj2{animation:pin .3s cubic-bezier(.2,.8,.2,1)}.pdjr{animation:pout .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes pin{from{opacity:0;translate:28px 0}}@keyframes pout{from{opacity:0;translate:-28px 0}}
 @media(prefers-reduced-motion:reduce){.pdj2,.pdjr{animation:none}}
-.pret{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
-.pret:hover{color:var(--jaune)}.pret span{transition:translate .2s}.pret:hover span{translate:-3px 0}
+.pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
+.pback:hover{color:var(--jaune)}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
 .btn.pfin{width:auto;margin:20px 16px 0}
-@media(min-width:1100px){.pret,.btn.pfin{margin-inline:0}}
+@media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}}
 .pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
 @media(min-width:1100px){.pok{margin-inline:0}}
 .cdet h4{margin:0;padding:16px 16px 2px;font-size:15px;color:var(--doux)}
@@ -1386,7 +1386,7 @@ const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
   else{const X=pdjItems(D),dir=PS===2&&X.length?'pdj2':'pdj1';
     /* 2 écrans : 1. les duos ; après un duo, 2. les extras (avec Retour) */
     h=dir==='pdj2'
-      ?`<div class="pdjv pdj2"><button type="button" class="pret" data-retour><span aria-hidden="true">←</span> Les duos</button>`
+      ?`<div class="pdjv pdj2"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
         +`<h3>${esc((D.xs[0]&&D.xs[0].h)||'Ajoute tes extras').replace(/^\d+\.\s*/,'')}</h3>${CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
         +X.map(x=>row(x.n,x.p,x.d,x.img,0,`data-x="${esc(x.k)}"`)).join('')
         +`<button type="button" class="btn pfin" data-retour>C'est tout</button></div>`
