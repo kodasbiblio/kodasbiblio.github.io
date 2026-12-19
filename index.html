@@ -538,7 +538,9 @@ html[data-glisse] #cMoment{view-transition-name:pdj}
 ::view-transition-old(pdj),::view-transition-new(pdj){animation:.4s cubic-bezier(.2,.8,.2,1) both}
 html[data-glisse=avant]::view-transition-old(pdj){animation-name:gsortG}html[data-glisse=avant]::view-transition-new(pdj){animation-name:gentreD}
 html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[data-glisse=retour]::view-transition-new(pdj){animation-name:gentreG}
-@keyframes gsortG{to{translate:-100% 0}}@keyframes gentreD{from{translate:100% 0}}@keyframes gsortD{to{translate:100% 0}}@keyframes gentreG{from{translate:-100% 0}}
+/* 48px d'air entre les deux écrans : sinon les « + » des duos touchent les photos des extras pendant le glissement */
+@keyframes gsortG{to{translate:calc(-100% - 48px) 0;opacity:.4}}@keyframes gentreD{from{translate:calc(100% + 48px) 0;opacity:.4}}
+@keyframes gsortD{to{translate:calc(100% + 48px) 0;opacity:.4}}@keyframes gentreG{from{translate:calc(-100% - 48px) 0;opacity:.4}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
 .pback:hover{color:var(--lien)}
 /* extras : « ← Les duos » au bout de la ligne du titre, pour que « Ajoute tes extras » tombe pile à la place de « Petit-déj » (pas de saut en glissant) */
