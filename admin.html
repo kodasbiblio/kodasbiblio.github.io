@@ -305,7 +305,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <button class="btn" id="lbtn">Se connecter</button>
   </form>
   <button class="btn o" id="forgot">Mot de passe oublié</button>
-  <div id="lsent" hidden><p>📩 Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.</p><button class="btn o" id="lback">← Retour à la connexion</button></div>
+  <div id="lsent" hidden><p>📩 Si ce compte existe, un email vient de t'être envoyé. Ouvre le lien pour choisir un nouveau mot de passe.</p><button class="btn o" id="lback">← Retour à la connexion</button></div>
 </div>
 
 <div id="v-newpw" class="login" hidden>
@@ -430,9 +430,8 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textCon
 $('forgot').addEventListener('click',async()=>{const v=$('em').value.trim().toLowerCase();$('lmsg').classList.remove('ok');
   if(!v){$('lmsg').textContent='Écris ton identifiant ou ton email d\'abord.';lbad(false);$('em').classList.add('bad');$('em').focus();return}
   const em=v.includes('@')?v:v+'@kodas.app';
-  if(em.endsWith('@kodas.app')){$('lmsg').textContent='Ce compte n\'a pas d\'email : demande à un admin de changer ton mot de passe.';return}
   const b=$('forgot');b.disabled=true;b.classList.add('busy');
-  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
+  const {error}=em.endsWith('@kodas.app')?{}:await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}); // pas de vraie boîte : rien à envoyer, même écran
   b.disabled=false;b.classList.remove('busy');
   if(error){$('lmsg').textContent='Erreur : '+error.message;return}
   $('lmsg').textContent='';$('lf').hidden=$('forgot').hidden=true;$('lsent').hidden=false;
