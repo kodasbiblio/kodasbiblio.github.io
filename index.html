@@ -1262,7 +1262,6 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div class="fpied">
     <div class="tot"><span>Total</span><span id="cTot"></span></div>
     <p class="msg" id="omsg" aria-live="polite"></p>
-    <p class="fferme" id="oClosed" hidden></p>
     <button type="button" class="btn g" id="oNext">Suivant</button>
     <button type="button" class="btn g" id="oSend">Envoyer au comptoir</button>
   </div>
@@ -1363,7 +1362,7 @@ const drawCart=()=>{
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
-  $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':(/^ouvre/.test(t)?'On r'+t:'On rouvre bientôt')+'.';
+  
   $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
   $('oSend').disabled=!OPEN;$('oNext').disabled=!cartN();if(!cartN())document.documentElement.classList.remove('etape2');
   drawCartBar();
