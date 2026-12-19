@@ -510,6 +510,8 @@ textarea{min-height:80px;resize:vertical}
 .rf:focus-within>span{color:var(--jaune)}
 .rf input,.rf select,.rf textarea{min-height:53px;padding:12px 16px;border:0;border-radius:12px;background:transparent;font-size:18px}
 .rf textarea{min-height:96px}
+/* chevron du select dessiné par nous : le natif ignore le padding et colle au bord */
+.rf select{appearance:none;-webkit-appearance:none;padding-right:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center/18px no-repeat}
 /* aperçu : la même fiche papier que « Ta commande », avec les boutons d'envoi dedans */
 .rfiche{border-radius:4px}
 #v-reserver .prev{padding:0;border:0;background:none;font:14px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
