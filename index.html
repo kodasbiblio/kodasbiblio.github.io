@@ -373,6 +373,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 
 /* accueil : galerie (le lieu + quelques plats). Les étiquettes sont des cotes de bibliothèque collées sur les photos.
    Téléphone : une rangée qu'on fait glisser ; tablette : 3 colonnes ; ordinateur : mosaïque de 4 colonnes */
+.btn.galbtn{width:auto;max-width:calc(100% - 32px);margin:20px 16px 0;padding-inline:28px;display:inline-flex}
 .galerie{max-width:960px;margin-inline:auto;padding:40px 0 0}
 .galerie h2{margin:0 16px 16px;font-size:clamp(28px,5vw,44px);font-weight:800}
 .gal{display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:0 16px 6px;scrollbar-width:none}
@@ -382,10 +383,9 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cote{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 8px;border-radius:3px;background:#f4efe0;color:#1f3a2c;box-shadow:0 1px 3px rgba(0,0,0,.35);
   font:600 12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.gal a .cote::after{content:" →"}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.gal img{transition:scale .5s cubic-bezier(.2,.8,.2,1)}.gal a:hover img{scale:1.05}}
 @media(min-width:600px){
-  .galerie{padding:56px 24px 0}.galerie h2{margin-inline:0}
+  .btn.galbtn{margin-inline:0}.galerie{padding:56px 24px 0}.galerie h2{margin-inline:0}
   .gal{grid-auto-flow:row dense;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;padding:0;gap:12px}
   .gal>*{aspect-ratio:1}
   .gal>.g-big{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
@@ -393,10 +393,6 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   .cote{font-size:13px;left:10px;bottom:10px}
 }
 @media(min-width:1024px){.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.entrees{display:grid;gap:12px;max-width:960px;margin-inline:auto;padding:28px 16px 0}
-.entrees a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;border-radius:16px;background:var(--carte);border:1px solid var(--trait);color:var(--encre);text-decoration:none;font-weight:600}
-.entrees a small{display:block;margin-top:2px;font-weight:400;color:var(--doux)}
-.entrees a::after{content:"→";color:var(--doux)}
 
 /* ===== La carte : carte de café, lignes « nom … prix + » ===== */
 .ch{padding:22px 16px 6px}
@@ -829,14 +825,15 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     <h2 id="galT">Chez Kodas, en vrai</h2>
     <div class="gal">
       <figure class="g-big"><img src="img/cowork.webp" alt="Table ronde en bois et banquette en carreaux tunisiens" width="720" height="960" loading="lazy" decoding="async"><figcaption class="cote">Coin coworking</figcaption></figure>
-      <a class="g-haut" href="#carte"><img src="img/direct.webp" alt="" width="360" height="480" loading="lazy" decoding="async"><span class="cote">Direct latté</span></a>
-      <a href="#carte"><img src="img/omelette.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Omelette toasts club</span></a>
-      <a href="#carte"><img src="img/hotchoc.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Hot chocolate</span></a>
-      <a href="#carte"><img src="img/ojja.webp" alt="" width="443" height="480" loading="lazy" decoding="async"><span class="cote">Ojja</span></a>
-      <a href="#carte"><img src="img/nebli-plat.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Plat Nébli</span></a>
-      <a href="#carte"><img src="img/cookie.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Café + cookie</span></a>
-      <a href="#carte"><img src="img/pinky.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Pinky</span></a>
+      <figure class="g-haut"><img src="img/direct.webp" alt="" width="360" height="480" loading="lazy" decoding="async"><span class="cote">Direct latté</span></figure>
+      <figure><img src="img/omelette.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Omelette toasts club</span></figure>
+      <figure><img src="img/hotchoc.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Hot chocolate</span></figure>
+      <figure><img src="img/ojja.webp" alt="" width="443" height="480" loading="lazy" decoding="async"><span class="cote">Ojja</span></figure>
+      <figure><img src="img/nebli-plat.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Plat Nébli</span></figure>
+      <figure><img src="img/cookie.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Café + cookie</span></figure>
+      <figure><img src="img/pinky.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Pinky</span></figure>
     </div>
+    <a class="btn galbtn" href="#carte">Voir la carte →</a>
   </section>
   </div>
   </div>
@@ -849,7 +846,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
       <a href="https://www.facebook.com/cafebibliotheque" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#fff"/><path fill="#0866FF" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
     </div>
   </section>
-  <div class="entrees"><a href="#carte"><span>La carte<small>Petit-déj, signatures, offres, toute la carte</small></span></a></div>
 </section>
 
 <section id="v-carte">
