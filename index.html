@@ -53,7 +53,9 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 /* onglet actif : barre jaune collée au bord du header (en haut quand il est posé sur la photo, en bas sinon) */
 #nav a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--jaune)}
 html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
-@media(max-width:767px){.hlogo{visibility:hidden}}
+@media(max-width:767px){.hlogo{visibility:hidden}
+  /* téléphone : menu moins haut (≈ 68 px au lieu de 104), la hauteur réelle est mesurée en JS (--hh) */
+  header{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}}
 /* pied de page : les liens sortis du header */
 .pied{margin-top:40px;padding:28px 16px;background:var(--entete);border-top:1px solid var(--trait-entete)}
 .pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px}
