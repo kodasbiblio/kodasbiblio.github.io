@@ -1331,7 +1331,7 @@ const CART_K='kodas-panier';let CART=[];
 try{CART=JSON.parse(localStorage.getItem(CART_K))||[]}catch(e){}
 const money=x=>fp(Math.round(x*100)/100);
 /* la commande dans l'ordre d'affichage : chaque duo suivi de ses extras ([ligne, index dans CART, est un extra]) ; extra sans son duo = ligne normale */
-const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.n===c.of&&!d.of))return;O.push([c,i,false]);if(!c.of)CART.forEach((e,j)=>{if(e.of===c.n)O.push([e,j,true])})});return O};
+const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c.of))return;O.push([c,i,false]);if(c.k)CART.forEach((e,j)=>{if(e.of===c.k)O.push([e,j,true])})});return O};
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
@@ -1400,7 +1400,8 @@ const dVars=n=>DVARS.find(v=>v.re.test(nrm(n)))||null;
 const pdjItems=D=>{const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(it[4])return;const [n,p,d,img]=it;
   if(/suppl/i.test(g.h||'')&&/,| ou /.test(n))n.split(/,\s*|\s+ou\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,j)=>X.push({k:gi+'-'+i+'-'+j,n:s.charAt(0).toUpperCase()+s.slice(1),p,d:'Supplément',cart:'Supplément '+s.toLowerCase()}));
   else X.push({k:gi+'-'+i,n,p,d,img,cart:lab(D.M,g,n)})}));return X};
-const put=(n,p,q=1,of)=>{p=+p;const c=CART.find(x=>x.n===n&&x.p===p&&x.of===of);if(c)c.q+=q;else CART.push(of?{n,p,q,of}:{n,p,q});saveCart();drawCart();
+/* of : extra rattaché au duo de clé of ; k : duo avec sa propre ligne (jamais fusionné, pour garder chacun ses extras) */
+const put=(n,p,q=1,of,k)=>{p=+p;const c=!k&&CART.find(x=>x.n===n&&x.p===p&&x.of===of&&!x.k);if(c)c.q+=q;else CART.push(k?{n,p,q,k}:of?{n,p,q,of}:{n,p,q});saveCart();drawCart();
   document.querySelectorAll('.cartbar button,#fOng').forEach(cb=>{cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')})};
 const row=(n,p,d,img,ko,data)=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span>${ko||!(+p>0)?'':`<button type="button" class="add" ${data} aria-label="Ajouter ${esc(n)}">+</button>`}</div>`;
 const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
@@ -1421,7 +1422,7 @@ $('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oT
   const place=()=>{const f=mq.matches&&['#carte','#menu'].includes(location.hash);const to=f?$('fiche'):$('cart');if(box.parentNode!==to){to.appendChild(box);if(f)$('cart').classList.remove('on')}};
   mq.addEventListener('change',place);addEventListener('hashchange',place);place()}
 /* le moment : petit-déj pendant ses horaires, sinon la pause (cafés + douceurs) */
-let CV=-1,CX=false,CXn='',CXk='',PS=1;/* CXk : nom du dernier duo dans la commande, les extras s'y rattachent (of) *//* PS : écran de l'onglet Petit-déj (1 duos, 2 extras) *//* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
+let CV=-1,CX=false,CXn='',CXk='',PS=1;/* CXk : clé du dernier duo dans la commande, ses extras s'y rattachent (of) *//* PS : écran de l'onglet Petit-déj (1 duos, 2 extras) *//* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
 /* les duos (et, après un ajout, « + un extra ? ») : dans « En ce moment » et dans la catégorie Petit-déj */
 /* variantes « Sucré · chocolat » : regroupées sous « Sucré » / « Salé », la pilule ne garde que « chocolat » */
 const varsGrp=(o,at)=>{const G=[];o.forEach(v=>{const [k,r]=v.includes(' · ')?v.split(' · '):['',v];let g=G.find(g=>g.k===k);if(!g)G.push(g={k,v:[]});g.v.push([v,r])});
@@ -1451,7 +1452,7 @@ const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x){const x=pdjItems(D).find(x=>x.k===b.dataset.x);if(x){put(x.cart,x.p,1,CXk);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}return}
   const i=+b.dataset.duo,it=D.dg.i[i];if(!it)return;const V=dVars(it[0]);
   if(V&&!b.dataset.v){CV=CV===i?-1:i;CX=false;drawMoment();drawVue();return}
-  CXk=lab(D.M,D.dg,it[0])+(b.dataset.v?' ('+b.dataset.v.toLowerCase()+')':'');put(CXk,it[1]);CV=-1;CX=true;CXn=it[0];drawMoment();drawVue();
+  CXk='d'+Date.now();put(lab(D.M,D.dg,it[0])+(b.dataset.v?' ('+b.dataset.v.toLowerCase()+')':''),it[1],1,undefined,CXk);CV=-1;CX=true;CXn=it[0];drawMoment();drawVue();
   /* onglet Petit-déj : on passe à l'écran des extras */
   if(CS.t==='moment')glisse('avant',()=>{PS=2;drawMoment();voirHaut()})};
 $('cMoment').addEventListener('click',onDuo);
