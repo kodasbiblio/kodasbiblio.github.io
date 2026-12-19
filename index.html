@@ -552,7 +552,7 @@ html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[da
    Téléphone : posé juste au-dessus de la barre « Ta commande » (52px + 16px du bas) ; ordinateur (barre masquée sur la carte) : en bas */
 .pfin{position:sticky;z-index:2;bottom:calc(16px + 52px + 10px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}
 @media(min-width:1024px){.pfin{bottom:16px}}
-@media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}}
+@media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}.btn.pfin{width:100%}}
 .pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
 @media(min-width:1100px){.pok{margin-inline:0}}
 .cdet h4{margin:0;padding:16px 16px 2px;font-size:15px;color:var(--doux)}
