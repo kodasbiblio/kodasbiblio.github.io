@@ -106,9 +106,9 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
 /* le vide : défilement infini sous le pied de page de l'accueil. On y descend à travers 6 zones (couleur, typo, effets).
    Perf : le décor ne bouge qu'en transform/opacity (pas de flou ni de mélange), les phrases hors écran ne sont pas rendues (content-visibility),
    et le script ne calcule rien tant que le vide n'est pas à l'écran. */
-#vide{--acc:#f5c518;background:#0b1c15;color:#fff;text-align:center;padding:0 24px;overflow:clip}
+#vide{--acc:#f5c518;background:#0b1c15;color:#fff;text-align:center;padding:0 56px;overflow:clip}
 html:not([data-v=accueil]) #vide{display:none}
-#vide .fond{position:sticky;top:0;height:100vh;margin:0 -24px -70vh;pointer-events:none;overflow:hidden;contain:strict;background:#0b1c15}
+#vide .fond{position:sticky;top:0;height:100vh;margin:0 -56px -100vh;pointer-events:none;overflow:hidden;contain:strict;background:#0b1c15}
 /* changement de zone : un rideau de la nouvelle couleur monte du bas (ou descend du haut si on remonte), bord du haut adouci */
 #vide .rideau{left:0;right:0;top:-160px;bottom:-160px;will-change:transform;transform:translateY(110%);background:linear-gradient(transparent,var(--c) 160px,var(--c) calc(100% - 160px),transparent)}
 #vide .fond>*{position:absolute}
@@ -125,17 +125,17 @@ html:not([data-v=accueil]) #vide{display:none}
   background-size:260px 260px}
 /* halo qui suit la souris ou le doigt */
 #vide .halo{left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,currentColor,transparent);color:var(--acc);opacity:.28;transform:translate(50vw,40vh);will-change:transform;transition:color 1.2s}
-/* icônes en parallaxe */
-#vide .fond svg{top:0;width:var(--t);height:var(--t);fill:none;stroke:var(--jaune);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.22;will-change:transform}
-/* nom de la zone en lettres géantes, en fond */
-#vide .fond i{left:0;right:0;top:50%;transform:translateY(-50%);font:900 clamp(44px,10vw,180px)/1 var(--titre);font-style:normal;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in oklab,var(--acc) 45%,transparent);opacity:.6}
 /* phrases et surprises */
-#vide>:not(.fond,.fin){position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;margin:0 auto;min-height:70vh;max-width:22ch;font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance;content-visibility:auto;contain-intrinsic-size:auto 70vh}
-#vide>p:not(.fond){display:block}
-#vide>p:nth-child(3n){color:var(--acc)}
+/* une phrase à la fois : chaque phrase reste collée au centre de l'écran le temps de traverser son bloc, puis laisse la place à la suivante.
+   Les blocs hors écran ne sont pas rendus (content-visibility). */
+#vide .bloc{position:relative;z-index:1;min-height:120vh;content-visibility:auto;contain-intrinsic-size:auto 120vh;view-timeline:--bloc}
+#vide .bloc.grand{min-height:150vh;contain-intrinsic-size:auto 150vh}
+#vide .bloc>*{position:sticky;top:30vh;display:flex;flex-direction:column;align-items:center;gap:16px;margin:0 auto;max-width:22ch;font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance}
+#vide .bloc>p{display:block}
+#vide .bloc:nth-child(3n)>p{color:var(--acc)}
 #vide small{font:500 16px/1.4 var(--texte);color:color-mix(in oklab,#fff 72%,transparent)}
 /* panneau d'entrée de zone */
-#vide .panneau{justify-content:center;min-height:90vh;font-size:clamp(40px,7vw,96px);line-height:1;color:var(--acc);text-transform:uppercase;letter-spacing:-.02em}
+#vide .panneau{justify-content:center;font-size:clamp(40px,7vw,96px);line-height:1;color:var(--acc);text-transform:uppercase;letter-spacing:-.02em}
 #vide .panneau small:first-child{letter-spacing:.3em;font-weight:700;color:#fff;font-size:13px}
 #vide .panneau small:last-child{text-transform:none;letter-spacing:0;max-width:30ch;font-size:18px}
 /* typo de chaque zone */
@@ -178,9 +178,22 @@ html:not([data-v=accueil]) #vide{display:none}
 #jauge li{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:transform .3s,background-color .3s}
 #jauge li.on{background:var(--jaune);transform:scale(1.7)}
 /* compteur collé en bas tant qu'on est dans le vide */
-#compteur{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;transform:translate(-50%,calc(100% + 40px));transition:transform .4s cubic-bezier(.2,.8,.2,1);
-  padding:10px 18px;border-radius:99px;background:var(--jaune);color:var(--vert);font:700 15px var(--texte);white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#compteur.on{transform:translate(-50%,0)}
+/* compteur : la profondeur au millimètre, aux couleurs du chapitre, avec son équivalent en objets du café */
+#compteur{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;margin:0;text-align:center;pointer-events:none;color:#fff;
+  opacity:0;transform:translateY(40px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);text-shadow:0 2px 16px rgba(0,0,0,.5)}
+#compteur.on{opacity:1;transform:none}
+#compteur i{display:block;font:700 11px var(--texte);font-style:normal;letter-spacing:.25em;text-transform:uppercase;opacity:.75}
+#compteur b{display:block;font:800 clamp(46px,9vw,104px)/1.05 var(--titre);font-variant-numeric:tabular-nums;letter-spacing:-.035em;
+  background:linear-gradient(100deg,var(--acc) 20%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#compteur span{display:block;font:600 14px/1.3 var(--texte);opacity:.9}
+/* étagère graduée : une pile de livres sur le bord gauche, 1 trait = 1 cm, 1 grand trait = 10 cm, une étiquette tous les 50 cm */
+#regle{position:fixed;left:0;top:0;bottom:0;width:90px;z-index:14;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .4s}
+#regle.on{opacity:1}
+#regle .pile{position:absolute;left:0;top:-378px;width:40px;height:calc(100% + 756px);opacity:.6;will-change:transform;
+  background:repeating-linear-gradient(to bottom,#fff 0 1.5px,transparent 1.5px 378px) 18px 0/16px 100% no-repeat,
+    repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 1px,transparent 1px 37.8px) 18px 0/7px 100% no-repeat,
+    repeating-linear-gradient(to bottom,#f5c518 0 52px,transparent 52px 56px,#ff8fa3 56px 120px,transparent 120px 124px,#9ad1ff 124px 168px,transparent 168px 172px,#b6f09c 172px 250px,transparent 250px 254px,#e0894a 254px 318px,transparent 318px 322px,#fff 322px 374px,transparent 374px 378px) 0 0/12px 100% no-repeat}
+#regle span{position:absolute;left:38px;top:-8px;font:700 11px var(--texte);font-variant-numeric:tabular-nums;color:#fff;opacity:.8;white-space:nowrap;will-change:transform}
 #compteur.bump{animation:bump .5s}
 @keyframes bump{40%{scale:1.15}}
 .eclat{position:fixed;z-index:30;pointer-events:none;font-size:26px;left:0;top:0}
@@ -189,16 +202,22 @@ header,.cartbar{transition:translate .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
 body.vide header{translate:0 -100%;opacity:0;pointer-events:none}
 body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  #vide>:not(.fond,.fin){opacity:0}
-  #vide>.vu{opacity:1;animation:.9s cubic-bezier(.2,.8,.2,1) both monte}
-  #vide>.vu:is(.z1,.panneau){animation-name:penche}
-  #vide>.vu.z5{animation:2.2s ease both brume}
-  #vide>.vu.tremble{animation:.6s both tremble}
+  #vide .bloc>*{opacity:0}
+  #vide .bloc>.vu{opacity:1;animation:.9s cubic-bezier(.2,.8,.2,1) both monte}
+  #vide .bloc>.vu:is(.z1,.panneau){animation-name:penche}
+  #vide .bloc>.vu.z5{animation:2.2s ease both brume}
+  #vide .bloc>.vu.tremble{animation:.6s both tremble}
   /* mot à mot (comptoir) et lettre de rançon (hors-sujet) */
-  #vide>.vu:is(.z0,.z4){animation:none}
-  #vide>:is(.z0,.z4) .w{opacity:0}
-  #vide>.vu.z0 .w{opacity:1;animation:.6s cubic-bezier(.2,.8,.2,1) both mot;animation-delay:calc(var(--k) * 70ms)}
-  #vide>.vu.z4 .w{opacity:1;animation:.5s cubic-bezier(.3,1.6,.5,1) both zoom;animation-delay:calc(var(--k) * 90ms)}
+  #vide .bloc>.vu:is(.z0,.z4){animation:none}
+  #vide .bloc>:is(.z0,.z4) .w{opacity:0}
+  #vide .bloc>.vu.z0 .w{opacity:1;animation:.6s cubic-bezier(.2,.8,.2,1) both mot;animation-delay:calc(var(--k) * 70ms)}
+  #vide .bloc>.vu.z4 .w{opacity:1;animation:.5s cubic-bezier(.3,1.6,.5,1) both zoom;animation-delay:calc(var(--k) * 90ms)}
+  /* navigateurs récents : la phrase arrive, reste au centre puis s'efface au rythme exact du scroll (animation sur le compositeur, sans script) */
+  @supports (animation-timeline:view()){
+    #vide .bloc>*,#vide .bloc>.vu,#vide .bloc>.vu:is(.z0,.z1,.z2,.z3,.z4,.z5,.panneau,.tremble){opacity:1;animation:passe linear both;animation-timeline:--bloc;animation-range:cover 0% cover 100%}
+    /* la phrase suivante n'apparaît qu'une fois la précédente effacée : une seule à la fois */
+    @keyframes passe{0%,22%{opacity:0;transform:translateY(8vh) scale(.94)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:translateY(-4vh) scale(.97)}}
+  }
   @keyframes monte{from{opacity:0;transform:translateY(40px)}}
   @keyframes mot{from{opacity:0;transform:translateY(.6em) rotate(6deg)}}
   @keyframes zoom{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.08)}}
@@ -663,17 +682,15 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 <footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav></footer>
-<div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><i></i><div class="halo"></div>
-<svg viewBox="0 0 24 24" style="--t:90px;left:8%" data-v=".35" data-r=".02" data-o="0"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg>
-<svg viewBox="0 0 24 24" style="--t:140px;right:6%" data-v=".2" data-r="-.015" data-o=".5"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg>
-<svg viewBox="0 0 24 24" style="--t:70px;left:70%" data-v=".5" data-r=".03" data-o=".25"><path d="M5 6h14v9H5zM3 18h18"/></svg>
-</div></div>
+<div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><div class="halo"></div></div></div>
 <div id="nuit" aria-hidden="true"></div>
 <ol id="jauge" aria-hidden="true"></ol>
-<p id="compteur" aria-live="off"></p>
+<div id="compteur" aria-hidden="true"><i></i><b></b><span></span></div>
+<div id="regle" aria-hidden="true"><div class="pile"></div><span></span><span></span><span></span></div>
 <script>{/* le vide : on ajoute des phrases (et parfois une surprise) dès qu'on approche du bas, la page ne finit jamais */
 const V=document.getElementById('vide'),C=document.getElementById('compteur'),J=document.getElementById('jauge'),NU=document.getElementById('nuit'),
-  F=V.querySelector('.fond'),N=F.querySelector('i'),ET=F.querySelector('.etoiles'),HA=F.querySelector('.halo'),RI=F.querySelector('.rideau'),IC=[...F.querySelectorAll('svg')],
+  F=V.querySelector('.fond'),ET=F.querySelector('.etoiles'),HA=F.querySelector('.halo'),RI=F.querySelector('.rideau'),
+  [CI,CB,CS]=C.children,RG=document.getElementById('regle'),PI=RG.querySelector('.pile'),RS=[...RG.querySelectorAll('span')],
   RM=matchMedia('(prefers-reduced-motion:reduce)'),pick=a=>a[Math.random()*a.length|0],
 /* textes : une phrase sur trois est un aparté du narrateur qui se moque du scroll (G), les autres racontent l'histoire du chapitre (T) */
 G=["Tiens, tu es encore là ?","Il n'y a plus rien en bas. Promis.","Bon. Tu insistes.","Ton pouce fait des heures sup'. Il n'est pas payé.","Tu scrolles comme si on te devait quelque chose.","Ce scroll ne compte pas comme du sport.","Rien à signaler. Continue, si tu veux.","Fun fact : personne n'est jamais arrivé au bout.","Tu viens de quitter la zone « raisonnable ».","On commence à s'attacher, là.","Toujours rien. Comme prévu.","À ce stade, tu fais partie des meubles.","Félicitations, tu as débloqué : rien du tout.","Tu crois vraiment qu'il y a une surprise ?","Il n'y a pas de surprise.","Ton écran commence à avoir le tournis.","Pause. Respire. Scrolle.","Les gens normaux se sont arrêtés il y a longtemps.","Ta mère t'appelle. Non, c'est faux. Mais avoue, tu as vérifié.","Ce message s'autodétruira dans 3… 2… Non, il reste là.","Tu es la personne la plus déterminée qu'on ait vue. Pour rien.","Continue comme ça et tu ressors à Hammamet.","Cette phrase existe uniquement parce que tu as scrollé. Tu l'as créée. Bravo.","Personne n'avait prévu que tu viendrais si loin.","Ton doigt et toi, il faudrait qu'on parle.","Tu scrolles. Nous, on fait le café. Chacun son talent.","Scroller ne fait pas baisser l'addition.","Même le Wi-Fi a arrêté de te suivre.","Tu pourrais être en train de réserver une table. Juste une idée.","Il est encore temps de faire quelque chose d'utile. Non ? D'accord.","Si tu lis ceci, tu as trop de temps libre. Viens le passer chez nous.","Cette page n'a pas de fin. Comme ta to-do list.","Bienvenue au club des gens qui ne savent pas s'arrêter.","Plus bas, c'est pareil. On a vérifié.","Tu es à deux doigts de battre ton record. Lequel ? Aucune idée.","Petit rappel : pour remonter, c'est le même pouce, dans l'autre sens.","Ce n'est pas un bug. C'est toi.","On a mis un message ici pour te tenir compagnie.","Ton téléphone chauffe. Il te juge un peu.","Plus tu descends, plus on t'apprécie. Un peu.","Ce texte a coûté zéro dinar. Comme ton scroll.","Tu lis vraiment tout ? Respect.","Si tu scrolles encore dix fois, il ne se passe rien. On te le dit pour gagner du temps.","Arrête. … Ah, tu continues. On le savait.","Le vide est vaste. Ta patience aussi.","Statistiquement, tu devrais avoir faim maintenant.","On aurait pu mettre une pub ici. On a eu pitié.","C'est le moment idéal pour boire un verre d'eau. Vraiment.","Tu vas raconter ça à qui, au juste ?","Ton pouce demande un congé.","Cette page te remercie de ta visite. Elle aimerait aussi que tu partes.","Tu as l'air de quelqu'un qui cherche quelque chose.","Indice : ce que tu cherches est en haut.","Deuxième indice : c'est toujours en haut.","Tu es libre d'arrêter quand tu veux. Enfin, en théorie.","Le scroll infini a été inventé pour toi. Littéralement.","Encore une phrase et on te donne… une autre phrase.","Bravo, tu viens de scroller l'équivalent d'une baguette.","Ton écran va bientôt réclamer un salaire.","On ne dira rien à personne. Promis.","À ce rythme, tu arriveras au bout dans… jamais.","Tu cherches les horaires ? Mardi à dimanche, 9h30 à 22h. Voilà, tu peux partir.","Tu viens de gagner une médaille imaginaire. Elle est très jolie.","Ici, il n'y a ni pub, ni cookies, ni fin. Juste toi.","On t'a vu hésiter. Tu continues quand même.","Ton scroll est noté 10/10 par le jury. Le jury, c'est nous.","Le prochain message est le meilleur. (Faux.)","Tu fais ça souvent ?","C'est fou ce qu'on peut faire avec un pouce et beaucoup de temps.","Tu savais qu'on peut commander au comptoir ? Au lieu de faire ça ?","Tu es en train d'écrire l'histoire. Une histoire très verticale.","Pendant ce temps, quelqu'un mange ton croissant.","Ce paragraphe a été relu par personne.","Si tu remontes maintenant, on fera comme si rien ne s'était passé."],
@@ -715,62 +732,68 @@ const mots=el=>{const t=el.textContent.split(' ');el.textContent='';t.forEach((w
     const f=now=>{const p=Math.min(1,(now-t0)/800),n=fin.length*p|0;el.textContent=fin.slice(0,n)+fin.slice(n).replace(/\S/g,()=>pick(G));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 
 let n=0,s=0,zc=-1;
-const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('vu');vu.unobserve(el);if(el.classList.contains('z3'))decode(el)}}),{threshold:.4});
+/* une phrase « est vue » quand son bloc passe au milieu de l'écran */
+const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target.firstElementChild;vu.unobserve(e.target);if(!el)return;el.classList.add('vu');if(el.classList.contains('z3'))decode(el)}}),{rootMargin:'-45% 0px -45% 0px'});
 /* file de phrases : dans l'ordre, puis remélangées quand la liste est finie */
 const files=new Map(),suivante=l=>{let q=files.get(l);if(!q||!q.length){q=q?[...l].sort(()=>Math.random()-.5):[...l];files.set(l,q)}return q.shift()};
 let recycle=0;
+const bloc=(el,cl)=>{const b=document.createElement('div');b.className='bloc'+(cl?' '+cl:'');b.append(el);return b};
 const ajoute=()=>{const nv=[],top=V.offsetTop;
-  for(let k=0;k<5;k++,n++){const el=document.createElement('p');V.appendChild(el);nv.push(el)}
-  /* zone de chaque élément = profondeur à laquelle on le lira ; panneau d'entrée quand la zone change */
-  for(const [k,el] of nv.entries()){const m=(el.offsetTop-top+innerHeight*.7)/M,z=zoneDe(m),i=n-nv.length+k;
-    if(z!==zc){zc=z;const pa=document.createElement('div');pa.className='panneau';const tr=Math.floor(m/ZL/Z.length);pa.innerHTML=`<small>Chapitre ${z+1}${tr?' · passage '+(tr+1):''}</small>${Z[z][3]}<small>${Z[z][4]}</small>`;el.before(pa);vu.observe(pa)}
-    if(i&&i%6===0){el.insertAdjacentHTML('afterend',S[s++%S.length](m));const sp=el.nextElementSibling;el.remove();vu.observe(sp);continue}
+  for(let k=0;k<5;k++,n++){const b=bloc(document.createElement('p'));V.appendChild(b);nv.push(b)}
+  /* chapitre de chaque bloc = profondeur à laquelle on le lira ; panneau d'entrée quand le chapitre change */
+  for(const [k,b] of nv.entries()){const m=(b.offsetTop-top+innerHeight*.65)/M,z=zoneDe(m),i=n-nv.length+k,el=b.firstChild;
+    if(z!==zc){zc=z;const pa=document.createElement('div');pa.className='panneau';const tr=Math.floor(m/ZL/Z.length);pa.innerHTML=`<small>Chapitre ${z+1}${tr?' · passage '+(tr+1):''}</small>${Z[z][3]}<small>${Z[z][4]}</small>`;const pb=bloc(pa,'grand');b.before(pb);vu.observe(pb)}
+    if(i&&i%6===0){b.innerHTML=S[s++%S.length](m);vu.observe(b);continue}
     if(i%3!==2){el.textContent=suivante(T[z])}
     else{const q=files.get(G);el.textContent=q&&!q.length&&!recycle++?"Tu as déjà tout lu. On recycle, c'est écolo.":suivante(G)}
-    habille(el,z);vu.observe(el)}};
+    habille(el,z);vu.observe(b)}};
 const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
 new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
 new IntersectionObserver(es=>V.classList.toggle('actif',es[0].isIntersecting)).observe(V);
 V.addEventListener('click',e=>{if(e.target.closest('button'))scrollTo({top:0,behavior:'smooth'})});
 
-/* changement de zone : rideau de couleur + nom géant qui glisse */
+/* changement de chapitre : rideau de couleur qui monte (ou descend si on remonte) */
 const ease='cubic-bezier(.65,0,.35,1)';let ra,cible;
-const zone=(z,sens)=>{const[fond,acc,et,nom]=Z[z];V.style.setProperty('--acc',acc);ET.style.opacity=et;NU.classList.toggle('on',z===5);
+const zone=(z,sens)=>{const[fond,acc,et]=Z[z];V.style.setProperty('--acc',acc);C.style.setProperty('--acc',acc);ET.style.opacity=et;NU.classList.toggle('on',z===5);
   [...J.children].forEach((li,k)=>li.classList.toggle('on',k===z));
-  if(RM.matches){F.style.background=fond;N.textContent=nom;return}
+  if(RM.matches){F.style.background=fond;return}
   /* zone précédente pas finie (scroll rapide) : on la termine d'un coup */
   if(ra){ra.cancel();F.style.background=cible}cible=fond;
   RI.style.setProperty('--c',fond);const dep=sens<0?'translateY(-110%)':'translateY(110%)';
   ra=RI.animate([{transform:dep},{transform:'translateY(0)'}],{duration:900,easing:ease});ra.onfinish=()=>{ra=null;F.style.background=fond;RI.style.transform=dep};
-  N.animate([{opacity:.6,transform:'translateY(-50%)'},{opacity:0,transform:`translateY(${sens<0?'0%':'-100%'})`}],{duration:350,easing:'ease-in'}).onfinish=()=>{N.textContent=nom;
-    N.animate([{opacity:0,transform:`translateY(${sens<0?'-100%':'0%'})`},{opacity:.6,transform:'translateY(-50%)'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})};
   C.classList.remove('bump');void C.offsetWidth;C.classList.add('bump')};
 
 /* à chaque frame de scroll : compteur, zone, parallaxe, vitesse ; rien tant que le vide n'est pas à l'écran */
 let t=0,ly=scrollY,lt=performance.now(),zi=-1,txt='',niv='',temp='',tempFin=0,dort=0,avant=false;
-let pal;const pill=m=>{const tour=Math.floor(m/ZL/Z.length),p=P.find(x=>m>=x[0]),
-    v=performance.now()<tempFin?temp:(m<10?m.toFixed(1):Math.floor(m))+' m · '+Z[zi][3]+(tour?' · tour '+(tour+1):'');
-  if(p&&p!==pal){pal=p;temp='🏁 '+p[1];tempFin=performance.now()+3000}
-  if(v!==txt)C.textContent=txt=v};
+/* équivalences : [taille d'un objet en m, nom] ; on change d'objet à chaque mètre */
+const E=[[.09,'tasses empilées'],[.025,'livres de poche empilés'],[.12,'croissants bout à bout'],[.005,'sachets de sucre empilés'],[.45,'chaises empilées'],[.3,'cuillères bout à bout'],[1.75,'baristas debout']];
+let pal,tn='',tc='';const affiche=m=>{const now=performance.now(),tour=Math.floor(m/ZL/Z.length),p=P.find(x=>m>=x[0]);
+  if(p&&p!==pal){pal=p;temp='🏁 '+p[1];tempFin=now+3000}
+  const num=m.toFixed(3).replace('.',',')+' m';if(num!==tn)CB.textContent=tn=num;
+  const ch='Chapitre '+(zi+1)+' · '+Z[zi][3]+(tour?' · passage '+(tour+1):'');if(ch!==tc)CI.textContent=tc=ch;
+  let e=E[Math.floor(m)%E.length],q=Math.round(m/e[0]);if(q<2){e=E[3];q=Math.round(m/e[0])}
+  const v=now<tempFin?temp:'soit '+q.toLocaleString('fr-FR')+' '+e[1];if(v!==txt)CS.textContent=txt=v};
 const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Math.max(16,now-lt);ly=scrollY;lt=now;
   const d=scrollY+innerHeight-V.offsetTop,dedans=d>innerHeight*.6&&!!V.offsetParent;
-  if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);J.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on')}else if(zi===5)NU.classList.add('on')}
+  if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);J.classList.toggle('on',dedans);RG.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on')}else if(zi===5)NU.classList.add('on')}
   /* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
   if(dy&&dedans)document.body.classList.toggle('vide',dy>0);
   if(d<0)return;
-  const m=d/M,z=zoneDe(m);if(z!==zi){const premier=zi<0;zi=z;if(premier){F.style.background=Z[z][0];N.textContent=Z[z][3];V.style.setProperty('--acc',Z[z][1]);[...J.children][z].classList.add('on')}else zone(z,dy)}
+  const m=d/M,z=zoneDe(m);if(z!==zi){const premier=zi<0;zi=z;if(premier){F.style.background=Z[z][0];V.style.setProperty('--acc',Z[z][1]);C.style.setProperty('--acc',Z[z][1]);[...J.children][z].classList.add('on')}else zone(z,dy)}
   if(!dedans)NU.classList.remove('on');
   if(!RM.matches){
-    /* icônes en parallaxe, chacune à sa vitesse, qui rebouclent par le bas */
-    const h=innerHeight*1.6;for(const g of IC)g.style.transform='translateY('+(((h*(1+ +g.dataset.o)-d*g.dataset.v)%h+h)%h-innerHeight*.3)+'px) rotate('+d*g.dataset.r+'deg)';
     /* étoiles : défilent lentement, s'étirent quand on va vite */
     ET.style.transform='translateY('+(-(d*.15%260)).toFixed(1)+'px) scaleY('+(1+Math.min(8,vit*1.6)).toFixed(2)+')'}
+  /* étagère graduée : la pile défile au millimètre, étiquettes tous les 50 cm (1890 px) */
+  const dt=d-innerHeight;PI.style.transform='translateY('+(-(((dt%378)+378)%378)).toFixed(1)+'px)';
+  const k0=Math.ceil(dt/1890);RS.forEach((sp,k)=>{const D=(k0+k)*1890,y=D-dt;if(D<0||y>innerHeight){sp.style.opacity=0;return}
+    sp.style.opacity='';sp.style.transform='translateY('+y.toFixed(1)+'px)';const lab=((k0+k)*.5).toFixed(2).replace('.',',')+' m';if(sp.textContent!==lab)sp.textContent=lab});
   if(vit>7&&dedans){temp='🚀 Vitesse lumière !';tempFin=now+1500}
   const nv=Math.max(0,1-m/30).toFixed(2);if(nv!==niv){niv=nv;V.style.setProperty('--niv',nv)}
   /* si on s'arrête de scroller dans le vide */
-  clearTimeout(dort);if(dedans)dort=setTimeout(()=>{temp="😴 Tu t'es endormi ? Le vide t'attend.";tempFin=performance.now()+1e9;pill(m)},7000);
+  clearTimeout(dort);if(dedans)dort=setTimeout(()=>{temp="😴 Tu t'es endormi ? Le vide t'attend.";tempFin=performance.now()+1e9;affiche(m)},7000);
   if(tempFin>now+1e8&&dy)tempFin=0;
-  pill(m)};
+  affiche(m)};
 addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(maj)},{passive:true});addEventListener('hashchange',maj);addEventListener('resize',maj);maj();
 
 /* halo et lampe torche : suivent la souris ou le doigt (une mise à jour par frame au plus) */
