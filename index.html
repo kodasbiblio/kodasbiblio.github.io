@@ -1362,10 +1362,7 @@ const drawCart=()=>{
     :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
-  {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
-  
-  $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
-  $('oSend').disabled=!OPEN;$('oNext').hidden=!cartN()||!(cartTot()>0);if(!cartN())document.documentElement.classList.remove('etape2');
+$('oNext').hidden=!cartN()||!(cartTot()>0);if(!cartN())document.documentElement.classList.remove('etape2');
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
@@ -1385,7 +1382,7 @@ const etape=on=>{document.documentElement.classList.toggle('etape2',on);$('cart'
 $('oNext').addEventListener('click',()=>etape(true));$('oBack').addEventListener('click',()=>etape(false));
 $('oSend').addEventListener('click',async()=>{
   const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
-  if(!CART.length||!OPEN)return;
+  if(!CART.length)return;
   if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
   const sp=$('oMode').value==='sur place';
   /* sur place sans table : le tampon tremble une fois (« Ta table ? ») ; un 2e clic envoie quand même */
