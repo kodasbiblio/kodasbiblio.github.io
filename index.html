@@ -428,11 +428,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .ch{padding:22px 16px 6px}
 .ch h2{font-size:clamp(28px,7vw,40px);font-weight:800}
 .ch p{margin:4px 0 0;color:var(--doux);font-size:14px}
-.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 16px}
 .mode button,.vars button{min-height:44px;padding:8px 16px;border:1px solid var(--trait);border-radius:99px;background:var(--carte);color:var(--encre);font-weight:500}
-.mode button[aria-pressed=true]{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
-.mode label{display:flex;align-items:center;gap:8px;font-size:14px}
-.mode input{width:72px;min-height:44px;padding:8px 10px}
 .rep{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:var(--jaune-pale)}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
 .item:has(.add){cursor:pointer}
@@ -461,7 +457,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .sopen{margin:0;font-size:13px;color:var(--doux)}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
-html.suivant :is(.papier .mode,.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
+html.suivant :is(.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
 .hx{width:32px;height:32px;margin:-8px -8px -8px 0;padding:6px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.hx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .hx{color:color-mix(in oklab,var(--vert) 62%,var(--creme));transition:color .2s}.hx:hover{color:var(--vert)} /* comme « Ranger la fiche » : juste l'encre qui fonce */
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
@@ -650,9 +646,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .papier .fferme{margin:0;color:var(--doux);font-size:14px;font-weight:600}
 .papier .fclose{min-height:40px;padding:0 4px;border:0;background:none;color:var(--encre);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .papier h3{font-size:26px;font-weight:800}
-.papier .mode{padding:0}
-.papier .mode button{min-height:40px;padding:6px 14px;border-color:var(--trait);background:transparent;color:var(--encre)}
-.papier .mode button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--creme)}
 .papier input{background:transparent;border:0;border-bottom:1px solid var(--trait);border-radius:0;padding:6px 0;min-height:40px;color:var(--encre)}
 .papier label{font-size:13px;color:var(--doux)}
 /* table : tamponnée, un peu de travers */
@@ -745,9 +738,8 @@ textarea{min-height:80px;resize:vertical}
   .btn:hover,.pied .pavis:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}
   .btn.o:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
   /* dans la fiche papier : survol à l'encre, pas en jaune */
-  .papier .mode button:hover,.papier .btn.o:hover{border-color:var(--encre)}
+  .papier .btn.o:hover{border-color:var(--encre)}
   .papier .btn:not(.o):hover{background:color-mix(in oklab,var(--encre) 85%,white)}
-  .papier .mode button:not([aria-pressed=true]):hover{background:color-mix(in oklab,var(--encre) 8%,transparent)}
 }
 .btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.btn:active,.pied .pact a:active,.rep button:active{transform:none}}
@@ -1260,8 +1252,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <span class="poignee" aria-hidden="true"></span>
   <div class="fhd"><h3>Ta commande</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
   <div class="fcorps">
-  <div class="mode" role="group" aria-label="Sur place ou à emporter"><button type="button" data-m="sur place">Sur place</button><button type="button" data-m="à emporter">À emporter</button></div>
-  <select id="oMode" hidden><option value="sur place">Sur place</option><option value="à emporter">À emporter</option></select>
+  <select id="oMode" hidden><option value="sur place">Sur place</option></select>
   <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
@@ -1439,12 +1430,10 @@ const row=(n,p,d,img,ko,data)=>`<div class="item${ko?' ko':''}">${img?`<img src=
 const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
 /* dernière commande, pour la reprendre en un tap */
 /* sur place / à emporter + table : retenus sur le téléphone, reportés dans le panier */
-const MODE_K='kodas-mode',TABLE_K='kodas-table';
+const TABLE_K='kodas-table';
 /* prénom et numéro gardés pour la prochaine fois, partagés entre la commande et la réservation */
 [['oNom','kodas-nom'],['oTel','kodas-tel'],['nom','kodas-nom'],['tel','kodas-tel']].forEach(([id,k])=>{try{$(id).value=localStorage.getItem(k)||''}catch(e){}$(id).addEventListener('input',()=>{try{localStorage.setItem(k,$(id).value.trim())}catch(e){}})});
-try{const m=localStorage.getItem(MODE_K),t=localStorage.getItem(TABLE_K);if(m)$('oMode').value=m;if(t)$('oTable').value=t}catch(e){}
-const drawMode=()=>{const m=$('oMode').value;document.querySelectorAll('.mode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
-document.querySelector('#cart .mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('oMode').value=b.dataset.m;try{localStorage.setItem(MODE_K,b.dataset.m)}catch(e){}drawMode();drawCart()});
+try{const t=localStorage.getItem(TABLE_K);if(t)$('oTable').value=t}catch(e){}
 /* tables du café (Réglages de l'admin) en boutons ; valeur = le nom exact, pour que l'admin la reconnaisse */
 const tablesList=()=>String(SET.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean);
 const drawTables=()=>{const T=tablesList(),v=$('oTable').value.trim(),hit=T.find(t=>t===v)||T.find(t=>(t.match(/\d+/)||[])[0]===v.replace(/\D/g,'')&&/\d/.test(v));
@@ -1542,7 +1531,6 @@ const drawVue=()=>{
   document.querySelector('.ctop').classList.toggle('srch',CS.s);
   $('cTitre').innerHTML=CS.s||CS.c>=0?'<button type="button" class="cret" data-back><span aria-hidden="true">←</span> Retour</button>':'La carte'};
 const drawCarte=()=>{
-  drawMode();
   drawMoment();
   $('cOffres').innerHTML=OFFERS.length?`<h3>Les offres du moment</h3>`+OFFERS.map(o=>`<div class="offre">${o.k?`<small>${esc(o.k)}</small>`:''}<b>${esc(o.t)}${o.p?`<span>${esc(o.p)}</span>`:''}</b>${o.s?`<p>${esc(o.s)}</p>`:''}</div>`).join(''):'';
   $('cSigs').innerHTML=SIGS.length?`<h3>Nos signatures</h3>`+SIGS.map(([n,p,d,img,from])=>from?row(n,'',d,img,0,'').replace('<span> DT</span>',`<span>dès ${fp(p)} DT</span>`):row(n,p,d,img,0,addAttr(n,p))).join(''):'';
