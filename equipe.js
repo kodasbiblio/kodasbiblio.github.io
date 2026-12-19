@@ -55,7 +55,8 @@ function live(){
 const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',caisse:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h4M7 16h10"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee',"Aujourd'hui"],['stock','Stock'],['gestion','Réglages']];
 const shown=()=>S.msgs;
-const unread=()=>shown().filter(m=>m.status==='new').length;
+const msgs=()=>shown().filter(m=>m.kind!=='commande'); // onglet Messages : seulement ce qui vient de #reserver (réservations, messages)
+const unread=()=>msgs().filter(m=>m.status==='new').length;
 const toAccept=()=>shown().filter(m=>m.kind==='commande'&&m.order_status==='sent').length; // pastille sur Tables : commandes de l'app à accepter
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
 function nav(){const TT=TABS.filter(([k])=>CTX.staffOnly?k!=='gestion':k!=='stock'),on=k=>S.tab===k||(k==='gestion'&&S.tab==='stock'&&!CTX.staffOnly);$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
@@ -148,21 +149,19 @@ const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'
   :`<p class="note">${st==='ready'?'✓ Prête, le client est prévenu':'Refusée, le client est prévenu'}</p>`};
 V.messages=()=>{
   const ps=pushState();
-  const M=shown(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
-  const card=m=>{const d=m.data||{};
-    const items=m.kind==='commande'&&Array.isArray(d.items)?`<div class="card" style="background:var(--soft);border:0;margin:8px 0">${d.items.map(i=>`<div class="row"><span class="grow">${esc(i.q)} × ${esc(i.n)}</span><b>${fmt((+i.p||0)*(+i.q||0))}</b></div>`).join('')}<div class="total"><span>Total</span><span>${fmt(d.total)}</span></div><p class="note">${esc(d.mode||'')}${d.table?' · table '+esc(d.table):''}${d.note?' · '+esc(d.note):''}</p></div>`:`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
+  const M=msgs(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
+  const card=m=>{const items=`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
     return `<div class="card mcard ${m.status}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
-      ${m.kind==='commande'?ordAct(m):''}
       <div class="btns">${m.phone?`<a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
   return `<h2>Messages des clients</h2>
   <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow" style="flex:1">${ps==='on'?'🔔 Notifications activées sur cet appareil.':ps==='denied'?'Notifications bloquées : autorise-les dans les réglages du navigateur (cadenas à côté de l\'adresse).':ps==='none'?'Ce navigateur ne gère pas les notifications. Sur iPhone : ajoute d\'abord l\'app à l\'écran d\'accueil.':'Reçois une notification pour chaque message et chaque commande.'}</span>${ps==='off'?'<button class="acc" id="pushOn">Activer les notifications</button>':ps==='on'?'<button id="pushOn">Réactiver</button>':''}</div>
   <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${M.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${M.length})</button></div>
-  ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations, messages et commandes envoyés depuis l\'app client arrivent ici.</p>'}`;
+  ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations et messages envoyés depuis « Réserver » arrivent ici.</p>'}`;
 };
 function guessTable(d){const T=tables();if(d.mode!=='sur place')return T.find(t=>/emport/i.test(t))||'À emporter';const n=String(d.table||'').trim();if(!n)return T[0];return T.find(t=>t.toLowerCase()===n.toLowerCase())||T.find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||T[0]}
 function caisseSheet(m){
