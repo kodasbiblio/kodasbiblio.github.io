@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #acEm{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct>a,.acct>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:inherit;font:500 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
 .acct>[hidden]{display:none}
-.acname{padding:4px 8px 12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.acname{padding:4px 8px 8px}.acct:has(#acName:not([hidden]))>:not(.ach,#acName){display:none}
 .acname input{width:100%;box-sizing:border-box}.acname label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
 .acnames{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.acnames button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:600 14px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .acnb{display:flex;gap:8px;margin-top:8px}.acnb button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:600 14px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}.acnb .pri{background:var(--g);border-color:var(--g);color:#fff}.acct>hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
