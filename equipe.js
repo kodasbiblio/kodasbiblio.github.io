@@ -308,9 +308,11 @@ function bind(){
     const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;el.classList.add('drag');h.setPointerCapture(e.pointerId);
     const follow=ev=>{el.style.translate='';const r=el.getBoundingClientRect();el.style.translate=`${ev.clientX-ox-r.left}px ${ev.clientY-oy-r.top}px`};
     const mv=ev=>{const o=document.elementsFromPoint(ev.clientX,ev.clientY).map(x=>x.closest('.tbl[data-name]')).find(x=>x&&x!==el);
-      if(o&&o!==el&&o.parentNode===box){
-        const sib=[...box.children].filter(x=>x!==el),was=new Map(sib.map(x=>[x,x.getBoundingClientRect()]));
+      /* une tuile encore en train de glisser n'est pas une cible : sinon elle repasse sous le doigt et les deux s'échangent en boucle */
+      if(o&&o.parentNode===box&&!o.getAnimations().length){
+        const sib=[...box.children].filter(x=>x!==el),was=new Map(sib.map(x=>[x,x.getBoundingClientRect()])); // positions vues, animation en cours comprise
         el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING?o.after(el):o.before(el);
+        sib.forEach(x=>x.getAnimations().forEach(an=>an.cancel())); // repartir de là où elles sont, pas empiler les animations
         if(!calm)sib.forEach(x=>{const a=was.get(x),b=x.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)x.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})})}
       follow(ev)};
     const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
