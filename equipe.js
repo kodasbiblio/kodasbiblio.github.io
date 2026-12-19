@@ -221,7 +221,7 @@ V.journee=()=>{
 };
 
 // ---------- commande ----------
-function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function openTable(t){S.detAnim=!$('tDet');const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
 /* « Enregistrer » seulement s'il y a quelque chose de nouveau (ex. juste après Accepter, tout est déjà enregistré) */
 const dirty=c=>{const o=openOrders().find(x=>x.id===c.id);return o?JSON.stringify([o.items,o.note||''])!==JSON.stringify([c.items,c.note||'']):c.items.length>0};
@@ -246,7 +246,7 @@ const catIco=c=>{const f=ICO.find(([re])=>re.test(c));return f?`<svg viewBox="0 
 const INL=matchMedia('(min-width:1024px)');
 function placeDet(){const tile=[...document.querySelectorAll('.eq .tables>.tbl')].find(b=>b.dataset.table===S.open);if(!tile)return null;
   let last=tile;while(last.nextElementSibling?.classList.contains('tbl')&&last.nextElementSibling.offsetTop===tile.offsetTop)last=last.nextElementSibling;
-  last.insertAdjacentHTML('afterend','<div class="tdet" id="tDet"></div>');return $('tDet')}
+  last.insertAdjacentHTML('afterend',`<div class="tdet${S.detAnim?' anim':''}" id="tDet"></div>`);S.detAnim=false; /* animation seulement à l'ouverture, pas quand la grille est redessinée (retour sur l'onglet, temps réel…) */return $('tDet')}
 function sheet(){
   markSel();const sh=$('eqSheet'),full=sh.classList.contains('full');
   if(!S.open){$('tDet')?.remove();if(full)sh.classList.remove('on','full');return}
