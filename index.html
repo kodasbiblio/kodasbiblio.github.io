@@ -423,8 +423,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 /* 1er titre de chaque onglet (Boissons, Petit-déj, Les offres du moment) : à la même hauteur sous les onglets */
 #cMoment,#vOffres>.bl:first-child{padding-top:0}
 .bl>.bn,.pdjv>.bn{margin:2px 16px 6px;color:var(--doux);font-size:14px}
-.vars{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 14px;border-bottom:1px solid var(--trait);background:var(--jaune-pale)}
-.vars p{width:100%;margin:0;font-size:14px;font-weight:600}
+.vars{display:grid;gap:10px;margin:0 16px 14px;padding:14px;border:1.5px solid var(--jaune);border-radius:16px;animation:tabin .25s ease}
+.vars p{margin:0;font-size:15px;font-weight:700}
+.vg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vg b{width:100%;font-size:13px;font-weight:600;color:var(--doux)}
 .vars button{min-height:40px;padding:6px 14px;font-size:14px}
 .offre{padding:12px 16px;border-bottom:1px solid var(--trait)}
 .offre small{display:block;color:var(--doux);font-size:13px;font-weight:600}
@@ -1378,8 +1380,11 @@ $('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oT
 /* le moment : petit-déj pendant ses horaires, sinon la pause (cafés + douceurs) */
 let CV=-1,CX=false,CXn='',PS=1;/* PS : écran de l'onglet Petit-déj (1 duos, 2 extras) *//* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
 /* les duos (et, après un ajout, « + un extra ? ») : dans « En ce moment » et dans la catégorie Petit-déj */
+/* variantes « Sucré · chocolat » : regroupées sous « Sucré » / « Salé », la pilule ne garde que « chocolat » */
+const varsGrp=(o,at)=>{const G=[];o.forEach(v=>{const [k,r]=v.includes(' · ')?v.split(' · '):['',v];let g=G.find(g=>g.k===k);if(!g)G.push(g={k,v:[]});g.v.push([v,r])});
+  return G.map(g=>`<div class="vg">${g.k?`<b>${esc(g.k)}</b>`:''}${g.v.map(([v,r])=>`<button type="button" ${at(v)}>${esc(r)}</button>`).join('')}</div>`).join('')};
 const duosHtml=(D,ex)=>D.dg.i.map(([n,p,d,img,ko],i)=>{const V=dVars(n);
-      return row(n,p,String(d||'').split('.')[0],img,ko,`data-duo="${i}"`)+(i===CV&&V?`<div class="vars"><p>${esc(V.q)}</p>${V.o.map(v=>`<button type="button" data-duo="${i}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')}).join('')
+      return row(n,p,String(d||'').split('.')[0],img,ko,`data-duo="${i}"`)+(i===CV&&V?`<div class="vars"><p>${esc(V.q)}</p>${varsGrp(V.o,v=>`data-duo="${i}" data-v="${esc(v)}"`)}</div>`:'')}).join('')
   +(ex&&CX?(()=>{const X=pdjItems(D);return X.length?`<div class="vars"><p>+ un extra ?</p>${X.map(x=>`<button type="button" data-x="${esc(x.k)}">${esc(x.n)} · ${fp(x.p)} DT</button>`).join('')}</div>`:''})():'');
 const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
   if(!D)h=`<p class="bn">Le petit-déj revient bientôt.</p>`;
