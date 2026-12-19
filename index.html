@@ -1384,7 +1384,7 @@ const drawCart=()=>{
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rec){FT='cours';his()[+b.dataset.rec]?.items.forEach(c=>put(c.n,c.p,c.q));drawCart();return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
-$('cartOpen').addEventListener('click',()=>{document.querySelector('.papier').style.minHeight='';$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
+$('cartOpen').addEventListener('click',()=>{$('cLines').closest('.papier').style.minHeight='';$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
 $('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classList.remove('on')});
