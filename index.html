@@ -676,6 +676,7 @@ html:has(#cart.on){overflow:hidden}
   #cart>.papier{border-radius:6px;padding-bottom:20px}
   .fiche{display:block;position:sticky;top:calc(var(--stick) + 16px);align-self:start}
   .fiche>.papier{max-height:calc(100vh - var(--stick) - 24px);gap:10px;border-radius:4px}
+  .fiche .fcorps{overscroll-behavior:auto} /* colonne à côté de la carte : en bout de liste, la molette continue sur la page */
   .fiche .fclose{display:none}
   /* fiche rangée : la grille prend la place, il reste un onglet papier au bord droit */
   .fiche .frange{display:block}
