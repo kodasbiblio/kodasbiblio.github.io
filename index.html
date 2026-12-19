@@ -618,11 +618,14 @@ html:has(#cart.on){overflow:hidden}
   .cnav{display:none}
 }
 /* la barre du bas : le haut de la fiche qui dépasse de sa pochette */
-.cartbar button{position:relative;overflow:hidden;gap:12px;min-height:52px;padding:12px 22px;border-radius:99px;background:var(--jaune);color:var(--vert);box-shadow:0 6px 20px -6px rgba(0,0,0,.45);transition:background-color .2s,transform .15s}
+.cartbar button{position:relative;overflow:hidden;gap:12px;min-height:52px;padding:12px 22px;border-radius:99px;background:var(--jaune);color:var(--vert);box-shadow:0 6px 20px -6px rgba(0,0,0,.45);transition:background-color .45s ease,color .45s ease,transform .15s}
 @media(hover:hover){.cartbar button:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}}
 .cartbar button:active{transform:scale(.98)}
+/* au-dessus du bloc jaune « On se suit ? » : la barre passe en vert pour rester visible */
+body.surjaune .cartbar button{background:var(--vert);color:var(--jaune)}
+body.surjaune .cartbar .cbt{color:var(--jaune)}
 .cartbar button>span:first-child{flex:1;text-align:start}
-.cartbar .cbt{padding:1px 7px;border:2px solid currentColor;border-radius:4px;transform:rotate(-4deg);color:var(--vert);font:800 13px var(--titre)}
+.cartbar .cbt{transition:color .45s ease;padding:1px 7px;border:2px solid currentColor;border-radius:4px;transform:rotate(-4deg);color:var(--vert);font:800 13px var(--titre)}
 .cartbar .cbt[hidden]{display:none}
 .cartbar #cbT::after{content:" ↑"}
 
@@ -1627,6 +1630,8 @@ setTimeout(()=>heroAnim(),1200);
 const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.dir='auto';return}if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}else if(el.dir==='auto')el.removeAttribute('dir')});
 fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
+<script>{/* la barre « Ta commande » est en bas de l'écran : on regarde si le bloc jaune passe sous elle (bande des 12 % du bas de l'écran) */
+const so=document.querySelector('.social');if(so&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.body.classList.toggle('surjaune',e.isIntersecting),{rootMargin:'-88% 0px 0px 0px'}).observe(so)}</script>
 <script>document.getElementById('go').addEventListener('click',()=>document.querySelector('.rideau').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))</script>
 <script>{/* 3 taps ou clics rapides sur la photo du hero : affiche/masque la grille du grillage */
 const h=document.querySelector('.hero');let n=0,t=0;h.addEventListener('pointerup',()=>{const now=Date.now();n=now-t<450?n+1:1;t=now;if(n===3){n=0;h.classList.toggle('voir-grille')}})}</script>
