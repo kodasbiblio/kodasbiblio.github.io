@@ -441,6 +441,7 @@ async function start(){
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+      setTables:staff?null:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
       afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}

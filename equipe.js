@@ -75,7 +75,7 @@ const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
 const V={};
 V.tables=()=>{
   const op=openOrders(),st=stats(S.orders);
-  return `<h2>Tables</h2>
+  return `<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Tables</h2>${CTX.setTables?'<button class="lnk" id="tEdit">Modifier les tables</button>':''}</div>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
   <div class="tables">${[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);return o?`<button class="tbl busy" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
 };
@@ -258,6 +258,11 @@ function bind(){
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
     if(d.table!==undefined){openTable(d.table);return}
+    if(b.id==='tEdit'){editTables();return}
+    if(b.id==='tAdd'){$('tList').insertAdjacentHTML('beforeend',tRow(''));$('tList').lastElementChild.querySelector('input').focus();return}
+    if(d.tdel!==undefined){b.closest('.row').remove();return}
+    if(b.id==='tSave'){const L=[...new Set([...$('tList').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean))];if(!L.length){toast('Garde au moins une table');return}
+      try{await CTX.setTables(L);closeEq();render();toast('Tables enregistrées')}catch(er){writeErr(er)}return}
     if(b.id==='whoS'){askName(()=>sheet());return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
@@ -291,6 +296,15 @@ function bind(){
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
+}
+/* tables du café (patron) : ajouter, renommer, supprimer — enregistré dans Réglages (settings.tables) */
+const tRow=t=>`<div class="row"><input class="grow" value="${esc(t)}" placeholder="Ex. Table 7, Terrasse"><button class="x" data-tdel aria-label="Supprimer">✕</button></div>`;
+function editTables(){
+  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Tables du café</h2><button class="x" id="closeS">✕ Fermer</button></div>
+  <p class="note">Touche un nom pour le modifier, ✕ pour supprimer. Les clients choisissent parmi ces tables.</p>
+  <div class="card" id="tList">${tables().map(tRow).join('')}</div>
+  <div class="btns" style="margin-top:12px"><button id="tAdd">+ Ajouter une table</button><button class="pri" id="tSave">Enregistrer</button></div>`;
+  $('eqSheet').classList.add('on');
 }
 function closeEq(){S.open=null;S.cart=null;$('eqSheet').classList.remove('on')}
 function askName(after){
