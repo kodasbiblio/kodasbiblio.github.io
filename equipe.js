@@ -270,7 +270,9 @@ function bind(){
     if(d.stv){const s=S.stock[d.stv];if(t.value==='')return;const q=Math.max(0,num(t.value));t.blur();store.saveStock(d.stv,{...s,qty:q}).catch(writeErr);return}
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
-  $('eqSheet').addEventListener('click',e=>{if(e.target.id==='eqSheet'){S.open=null;S.cart=null;$('eqSheet').classList.remove('on')}});
+  const closeEq=()=>{S.open=null;S.cart=null;$('eqSheet').classList.remove('on')};
+  $('eqBack').addEventListener('click',closeEq);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
 }
 function askName(after){
   const names=ls.get('names',[]);
