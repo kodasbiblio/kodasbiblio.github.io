@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>/* la section à afficher est choisie avant le premier affichage (sinon l'accueil apparaît un instant) */
+{const h=location.hash.slice(1),v=h==='menu'?'carte':h;try{if(localStorage.getItem('kodas-fiche')==='rangee')document.documentElement.classList.add('rangee')}catch(e){}document.documentElement.dataset.v=['carte','reserver','fidelite','infos'].includes(v)?v:'accueil'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kodas Biblio</title>
@@ -13,7 +15,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=block&text=%D9%87%D9%86%D8%A7%20%D8%A7%D9%84%D9%81%D9%86%20%D8%AD%D8%AA%D9%89%20%D9%84%D8%A7%20%D8%AA%D9%82%D8%AA%D9%84%D9%86%D8%A7%20%D8%A7%D9%84%D8%AD%D9%82%D9%8A%D9%82%D8%A9" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -22,17 +23,17 @@
 .app{min-height:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 body:has(.cartbar.on) .app{padding-bottom:110px}
 .app>section{display:none}.app>section.on{display:block}
+html:not([data-v=accueil]) #v-accueil{display:none}
+/* La carte : son contenu est dessiné par le script de fin ; on ne montre les colonnes qu'une fois prêtes (pas de saut) */
+html:not(.pret) #v-carte .cwrap{visibility:hidden}
+html[data-v=carte] #v-carte,html[data-v=reserver] #v-reserver,html[data-v=fidelite] #v-fidelite,html[data-v=infos] #v-infos{display:block}
 .app>section:not(#v-accueil){max-width:640px;margin-inline:auto}
 .app>section#v-carte{max-width:1320px}
 .hide{display:none!important}
 
 header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shadow .3s;background:var(--entete);color:var(--sur-entete);box-shadow:inset 0 -1px var(--trait-entete);display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:calc(30px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 30px max(16px,env(safe-area-inset-left,0px))}
-/* accueil : header posé sur la photo du hero (flou), redevient plein en descendant */
-#annonce[hidden]+.une{margin-top:calc(-1 * var(--hh,56px))}
-/* trait du bas dessiné à l'intérieur (box-shadow) et pas en bordure : une bordure transparente laissait voir 1 px de photo sous le header */
-body.photo header{background:transparent;box-shadow:none}
-body.photo header::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in oklab,var(--entete) 55%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+#annonce[hidden]+.une{margin-top:calc(-1 * max(100svh,560px))}
 .hlogo{display:flex;align-items:center;min-height:44px}
 /* logo en 2 masques : lettres en vert, Λ en jaune (suivent le thème) */
 .logo{position:relative;display:block;width:154px;height:32px}
@@ -51,7 +52,7 @@ body.photo header::before{content:"";position:absolute;inset:0;z-index:-1;backgr
 #nav a[aria-current=page]{color:var(--sur-entete);font-weight:600}
 /* onglet actif : barre jaune collée au bord du header (en haut quand il est posé sur la photo, en bas sinon) */
 #nav a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--jaune)}
-body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
+html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
 @media(max-width:767px){.hlogo{visibility:hidden}}
 /* pied de page : les liens sortis du header */
 .pied{margin-top:40px;padding:28px 16px;background:var(--entete);border-top:1px solid var(--trait-entete)}
@@ -89,14 +90,73 @@ body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 
 .hero h1{font-size:clamp(40px,5.4vw,64px);font-weight:800}
 .hero h1 b{display:block;width:fit-content;margin-inline:auto;color:var(--jaune)}
 .hero-txt>p:last-child{margin:16px auto 0;opacity:.95;max-width:36ch}
-/* accueil : header posé en bas du hero au chargement, il remonte avec le scroll puis reste collé en haut.
-   En bas par défaut (pas de flash au chargement), remis en haut hors accueil ou avec une annonce. */
-:root header{--bas:calc(max(100svh,560px) - var(--hh,60px));transform:translateY(var(--bas))}
-body:has(#v-accueil:not(.on)) header,body:has(#annonce:not([hidden])) header{animation:none;transform:none}
-/* la remontée (transform et pas top : suit le scroll sans retard ni tremblement) : en CSS si le navigateur sait lier une animation au scroll, sinon en JS (Safari avant iOS 26, voir script « header sur la photo ») */
-@supports (animation-timeline:scroll()){
-  :root header{animation:hmonte linear both;animation-timeline:scroll();animation-range:0 var(--bas)}
-  @keyframes hmonte{from{transform:translateY(var(--bas))}to{transform:none}}
+/* accueil : header posé en bas du hero (marge au-dessus), il remonte avec le scroll puis reste collé en haut (sticky) :
+   suit le bloc réseaux sociaux nativement, sans animation ni script. Remis en haut hors accueil ou avec une annonce. */
+:root header{--bas:calc(max(100svh,560px) - var(--hh,60px));margin-top:var(--bas)}
+html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin-top:0}
+/* la photo du hero reste en place, le bloc suivant (plein écran) monte par-dessus */
+.hero{position:sticky;top:0}
+.social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--vert);color:var(--sur-vert)}
+.social .kick{margin:0;color:var(--jaune);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
+.social h2{margin:0;font:800 clamp(34px,5vw,60px)/1.1 var(--titre)}
+.social p{margin:0;max-width:40ch;text-wrap:balance;color:var(--sur-vert-doux);font-size:18px}
+.social .rs{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:8px}
+.social .rs a{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--sur-vert)}
+.social .rs svg{width:44px;height:44px;flex:none}
+/* le vide : défilement infini sous le pied de page de l'accueil, des phrases et des surprises apparaissent au fil du scroll */
+#vide{--z:#0b1c15;--acc:var(--jaune);--etoiles:0;background:var(--z);color:var(--sur-vert);text-align:center;padding:0 24px;overflow:clip;transition:background-color 1.2s}
+/* décor collé à l'écran pendant la descente : taches de couleur qui dérivent, icônes en parallaxe, étoiles dans les profondeurs (couleurs réglées par le script selon la zone) */
+#vide .fond{position:sticky;top:0;height:100vh;margin:0 -24px -70vh;pointer-events:none;overflow:hidden}
+#vide .fond b{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.35;mix-blend-mode:screen;transition:background-color 1.2s}
+#vide .fond b:nth-child(1){left:-15vmax;top:-10vmax;background:var(--acc);animation:derive 18s ease-in-out infinite alternate}
+#vide .fond b:nth-child(2){right:-20vmax;top:30%;background:var(--jaune);opacity:.18;animation:derive 23s ease-in-out infinite alternate-reverse}
+#vide .fond b:nth-child(3){left:20%;bottom:-30vmax;background:var(--acc);opacity:.25;animation:derive 29s ease-in-out infinite alternate}
+@keyframes derive{to{transform:translate(12vmax,-8vmax) scale(1.25) rotate(40deg)}}
+#vide .fond::after{content:"";position:absolute;inset:-50% 0;opacity:var(--etoiles);transition:opacity 1.5s;
+  background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 45% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 55%,var(--jaune),transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#fff,transparent);
+  background-size:260px 260px;transform:translateY(calc(var(--s,0) * -.05px))}
+#vide .fond svg{position:absolute;width:var(--t);height:var(--t);fill:none;stroke:var(--jaune);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.22;top:0}
+/* nom de la zone qui défile en fond, en lettres géantes */
+#vide .fond i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font:900 clamp(44px,10vw,180px)/1 var(--titre);font-style:normal;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in oklab,var(--acc) 45%,transparent);opacity:.6;transition:opacity .6s}
+#vide .fond i.change{opacity:0}
+/* halo qui suit la souris ou le doigt */
+#vide .fond::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle 260px at var(--mx,50%) var(--my,40%),color-mix(in oklab,var(--acc) 28%,transparent),transparent);transition:background .2s}
+/* plus on scrolle vite, plus les phrases s'étirent */
+#vide>:not(.fond){scale:1 calc(1 + var(--vel,0));transition:scale .25s}
+.eclat{position:fixed;z-index:30;pointer-events:none;font-size:26px;left:0;top:0}
+html:not([data-v=accueil]) #vide{display:none}
+#vide>:not(.fond){position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;margin:0 auto;min-height:70vh;max-width:22ch;font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance}
+#vide>:nth-child(3n){color:var(--jaune)}
+#vide small{font:500 16px/1.4 var(--texte);color:var(--sur-vert-doux)}
+/* tasse qui se vide à mesure qu'on descend (--niv réglé par le script, de 1 à 0) */
+#vide .tasse svg{width:120px;height:120px}
+#vide .tasse rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--niv,1));transition:transform .3s}
+#vide .tasse .vap{animation:vap 2.4s ease-in-out infinite;opacity:calc(var(--niv,1) * .9)}
+#vide .tasse .vap:nth-of-type(2){animation-delay:.8s}
+@keyframes vap{0%,100%{transform:translateY(0);opacity:0}50%{opacity:.8}to{transform:translateY(-6px)}}
+/* fausse barre de chargement bloquée à 99 % */
+#vide .charge>span{width:min(320px,70vw);height:12px;border-radius:99px;background:var(--voile-fort);overflow:hidden}
+#vide .charge>span::before{content:"";display:block;height:100%;width:99%;border-radius:inherit;background:var(--jaune);animation:charge 6s cubic-bezier(.1,.9,.2,1) both}
+@keyframes charge{from{width:0}}
+#vide button{font:700 16px var(--texte);padding:14px 22px;border-radius:99px;border:2px solid var(--jaune);background:none;color:var(--jaune);cursor:pointer}
+#vide button:hover{background:var(--jaune);color:var(--vert)}
+/* compteur collé en bas tant qu'on est dans le vide */
+#compteur{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;transform:translate(-50%,calc(100% + 40px));transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  padding:10px 18px;border-radius:99px;background:var(--jaune);color:var(--vert);font:700 15px var(--texte);white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#compteur.on{transform:translate(-50%,0)}
+/* dans le vide : le menu et la barre de commande s'effacent */
+header,.cartbar{transition:translate .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+body.vide header{translate:0 -100%;opacity:0;pointer-events:none}
+body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  #vide>:not(.fond){opacity:0}
+  #vide>.vu{opacity:1;animation:.9s cubic-bezier(.2,.8,.2,1) both monte}
+  #vide>.vu.zoom{animation-name:zoom}#vide>.vu.penche{animation-name:penche}#vide>.vu.glisse{animation-name:glisse}#vide>.vu.tremble{animation:.6s both tremble}
+  @keyframes monte{from{opacity:0;transform:translateY(40px)}}
+  @keyframes zoom{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.08)}}
+  @keyframes penche{from{opacity:0;transform:rotate(-8deg) translateY(30px)}}
+  @keyframes glisse{from{opacity:0;transform:translateX(var(--sens,-60px))}}
+  @keyframes tremble{0%{opacity:0}20%{opacity:1}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}100%{transform:none}}
 }
 /* séparateur : trait — tasse · livre · ordi — trait */
 .sep{display:flex;align-items:center;gap:30px;max-width:760px;margin:0 0 36px}
@@ -160,52 +220,91 @@ body:has(#v-accueil:not(.on)) header,body:has(#annonce:not([hidden])) header{ani
 .offre b{font-size:17px}.offre b span{color:var(--lien);margin-left:6px;white-space:nowrap}
 .offre p{margin:2px 0 0;color:var(--doux);font-size:14px}
 /* haut : grand titre à gauche ; état, sur place / à emporter et recherche à droite */
-.ctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:22px 16px 8px}
-.ctop h2{font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1}
-.ctop>div{display:grid;justify-items:end;gap:8px}
-.ctop .mode{padding:0}
-#cEtat{margin:0;color:var(--doux);font-size:14px}
-.csearch{display:flex;align-items:center;gap:8px;font-weight:600}
-.csearch svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
-.csearch input{width:240px;min-height:44px;padding:8px 12px}
+.ctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:22px 16px 8px;scroll-margin-top:var(--stick)}
+.ctl{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.ctop h2{display:flex;align-items:flex-end;min-height:clamp(40px,7vw,80px);font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1}
+/* recherche : un lien discret à droite du titre ; en mode recherche, un champ au libellé posé sur le cadre */
+.csbtn{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0;border:0;background:none;color:var(--encre);font:600 16px var(--texte)}
+.csbtn,.tile .tn,.cnav button{transition:color .2s}
+.csbtn:hover{color:var(--jaune)}
+.csbtn svg,.cfield svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.cfield{display:none;position:relative;width:min(420px,100%);border:1.5px solid var(--trait);border-radius:12px}
+.cfield:focus-within{border-color:var(--jaune)}
+.cfield span{position:absolute;left:12px;top:0;transform:translateY(-55%);padding:0 6px;background:var(--fond);color:var(--doux);font-size:13px;font-weight:500}
+.cfield:focus-within span{color:var(--jaune)}
+.cfield input{min-height:53px;padding:10px 48px 10px 16px;border:0;background:transparent;font-size:18px}
+.cfield input::-webkit-search-cancel-button{display:none}
+.cfield svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--doux);pointer-events:none}
+.ctop.srch .csbtn{display:none}
+.ctop.srch .cfield{display:block}
+/* recherche vide : une icône, des idées ou tes dernières recherches */
+.cs0{display:grid;justify-items:center;gap:14px;padding:40px 16px;text-align:center}
+.cs0 .ci{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:var(--vert);color:var(--jaune);transform:rotate(-14deg)}
+.cs0 .ci svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cs0 .ci svg .f{fill:currentColor;stroke:none}
+.cs0 h3{font-size:24px;font-weight:800}
+.cs0 p{margin:0;color:var(--doux)}
+.qchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px}
+.qchips button{min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:none;color:var(--encre)}
+.qchips button:hover{border-color:var(--jaune)}
 /* corps : catégories à gauche, onglets + contenu à droite */
 .cwrap{display:grid;gap:24px;padding:8px 0 40px}
-.cnav{display:none}
+.cnav #cNav{display:none}
+.fiche{display:none}
 .ctabs{display:flex;gap:28px;margin:0 16px 24px;border-bottom:1px solid var(--trait)}
 .ctabs button{position:relative;padding:0 0 12px;border:0;background:none;color:var(--doux);font:700 22px var(--titre)}
 .ctabs button[aria-selected=true]{color:var(--encre)}
+.ctop{position:relative}
+.csh{display:none;position:absolute;left:130px;top:calc(22px + clamp(40px,7vw,80px) - 44px);align-items:center;min-height:44px;margin:0;font:800 28px/1.1 var(--titre)}
+.ctop.srch .csh{display:flex}
+/* en recherche, les onglets disparaissent mais gardent leur place (rien ne bouge) */
+#v-carte:has(.ctop.srch) .ctabs{visibility:hidden}
+.ctabs button.vif::before{content:"";position:absolute;right:-12px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--jaune)}
 .ctabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--jaune)}
 .cgrp{margin:0 16px 28px}
 .cgrp>h3{margin-bottom:18px;font-size:28px;font-weight:800}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px 24px}
 .tile{display:flex;align-items:center;gap:18px;padding:0;border:0;background:none;color:var(--encre);text-align:start;font:700 19px/1.25 var(--titre)}
-.tile .ci{display:grid;place-items:center;width:88px;height:88px;flex:none;border-radius:50%;overflow:hidden;background:var(--vert);color:var(--jaune);font:800 34px var(--titre)}
-.tile .ci svg{width:48%;height:48%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.tile:hover span:last-child{text-decoration:underline;text-decoration-color:var(--jaune);text-decoration-thickness:2px;text-underline-offset:4px}
+.tile small{display:block;margin-top:4px;color:var(--doux);font:500 14px var(--texte)}
+.tile .ci{display:grid;place-items:center;width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;background:var(--vert);color:var(--jaune);font:800 34px var(--titre)}
+.tile .ci svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile .ci svg .f{fill:currentColor;stroke:none}
+.tile:hover .tn{color:var(--jaune)}
 /* bouton retour : texte simple, pas le style du grand titre */
 .cret{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--encre);font:500 16px/1.2 var(--texte)}
-.cret:hover{text-decoration:underline}
+.cret span{transition:transform .2s}
+.cret:hover{color:var(--jaune)}.cret:hover span{transform:translateX(-4px)}
 .cdet>h3{padding:0 16px;font-size:32px;font-weight:800}
 .cdet>.bn,.bl>.bn{margin:2px 16px 8px;color:var(--doux);font-size:14px}
 .cdet h4{margin:0;padding:16px 16px 2px;font-size:15px;color:var(--doux)}
+.cdet>h4:first-child{padding-top:0}/* résultats de recherche : commencent au niveau de « Boissons » */
 .cvide{margin:0 16px;color:var(--doux)}
 @media(min-width:1100px){
+  html.rangee .cwrap{grid-template-columns:220px minmax(0,1fr)}
   .ctop{padding:56px 32px 32px}
-  .cwrap{grid-template-columns:240px minmax(0,1fr);gap:48px;padding:0 32px 56px}
+  /* titre calé sur les colonnes : Retour au-dessus des catégories, Rechercher au-dessus du milieu, champ au-dessus de la fiche */
+  .ctop{display:grid;grid-template-columns:220px minmax(0,1fr) 340px;column-gap:40px}
+  .ctop>*{grid-row:1}.ctl{grid-column:1/3}.csh{position:static;grid-column:2;align-self:end}
+  .csbtn,.cfield{grid-column:3;justify-self:end}
+  .cwrap{grid-template-columns:220px minmax(0,1fr) 340px;gap:40px;padding:0 32px 56px}
+  .cnav #cNav{display:block}
   .cnav{display:block;position:sticky;top:calc(var(--stick) + 24px);align-self:start;max-height:calc(100vh - var(--stick) - 48px);overflow:auto}
   .cnav h3{margin:0 0 6px;font-size:18px;font-weight:800}
   .cnav h3:not(:first-child){margin-top:26px}
   .cnav button{display:block;width:100%;padding:7px 0;border:0;background:none;color:var(--doux);font-size:16px;text-align:start}
-  .cnav button:hover,.cnav button[aria-current=true]{color:var(--encre)}
+  .cnav button[aria-current=true]{color:var(--encre)}
+  .cnav button:hover{color:var(--jaune)}
   .cnav button[aria-current=true]{font-weight:700}
   .ctabs,.cgrp{margin-inline:0}
   .cgrp{margin-bottom:48px}
-  .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
-  .tile .ci{width:112px;height:112px}
+  .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
+  .tile .ci{width:80px;height:80px}
   .cdet>h3,.cdet>.bn,.cdet h4{padding-inline:0;margin-inline:0}
   .cmain .item,.cmain .vars,.cmain .offre,.cmain .rep{margin-inline:0;padding-inline:0}
   .cmain .bl>h3,.cmain .bl>.bn{padding-inline:0;margin-inline:0}
+  body:has(#v-carte.on) .cartbar{display:none}
 }
+@media(min-width:1400px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .item{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--trait)}
 .item img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
 .item div{flex:1;min-width:0}
@@ -214,6 +313,91 @@ body:has(#v-accueil:not(.on)) header,body:has(#annonce:not([hidden])) header{ani
 .item span{font:700 16px var(--texte);white-space:nowrap}
 .item.ko{opacity:.55}.item.ko span{font-size:13px}
 .note{margin:0 16px 14px;padding:10px 14px;border-radius:12px;background:var(--jaune-pale);font-size:14px}
+
+/* ===== « Ta commande » : une fiche de prêt de bibliothèque (papier, lignes fines, marge rouge, table tamponnée), sur tous les écrans ===== */
+.papier{--fond:#e6dbbd;--encre:#1f3a2c;--doux:#5c5536;--trait:#cdbf98;--carte:transparent;color:var(--encre);
+  display:grid;gap:12px;padding:20px 20px 20px 30px;overflow:auto;
+  background:linear-gradient(90deg,transparent 18px,#c96a5a 18px 19px,transparent 19px),var(--fond);
+  box-shadow:0 1px 0 #cdbf98,0 2px 6px rgba(0,0,0,.35)}
+.papier .fhd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.papier .fhead{margin:0;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.frange{display:none;width:40px;height:40px;padding:8px;border-radius:8px;border:0;background:none;color:var(--doux);font-weight:600;transition:color .2s}
+.frange:hover{color:var(--encre)}
+.frange svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fong{display:none;align-items:center;gap:10px;padding:18px 10px 18px 12px;border:0;border-radius:8px 0 0 8px;writing-mode:vertical-rl;transform:rotate(180deg);
+  background:linear-gradient(90deg,transparent 4px,#c96a5a 4px 5px,transparent 5px),#e6dbbd;color:#1f3a2c;font:700 15px var(--texte);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:padding .2s}
+.fong:hover{padding-left:18px}
+.fong span{font:600 13px ui-monospace,"SF Mono",Menlo,monospace}
+.fong span:empty{display:none}
+.papier input::placeholder{color:var(--doux);opacity:1}
+/* champs de saisie : pas de cadre de focus au clic, juste le trait qui fonce (le clavier garde le cadre sur les boutons) */
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:none;border-color:var(--jaune)}
+.cfield input:focus-visible{border-color:transparent}
+.papier input:focus-visible{border-bottom-color:var(--encre)}
+.papier{display:flex;flex-direction:column;overflow:hidden}
+.papier .fcorps{flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:inherit;overflow:auto;overscroll-behavior:contain}
+.papier .fpied{flex:none;display:grid;gap:10px;padding-top:10px;box-shadow:0 -10px 12px -10px rgba(0,0,0,.25)}
+.papier .fpied #omsg:empty{display:none}
+.papier .fferme{margin:0;color:var(--doux);font-size:14px;font-weight:600}
+.papier .fclose{min-height:40px;padding:0 4px;border:0;background:none;color:var(--encre);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.papier h3{font-size:26px;font-weight:800}
+.papier .mode{padding:0}
+.papier .mode button{min-height:40px;padding:6px 14px;border-color:var(--trait);background:transparent;color:var(--encre)}
+.papier .mode button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#e6dbbd}
+.papier input{background:transparent;border:0;border-bottom:1px solid var(--trait);border-radius:0;padding:6px 0;min-height:40px;color:var(--encre)}
+.papier label{font-size:13px;color:var(--doux)}
+/* table : tamponnée, un peu de travers */
+.papier .ftable{display:grid;gap:2px}
+.papier .ftable.hide{display:none}
+.papier .ftable em{font-style:normal;font-size:13px;font-weight:600;color:#a4472f}
+.papier .ftable em:empty{display:none}
+.papier .cl{border-color:#cdbf98}
+/* chiffres tapés à la machine : prix, quantités, total, table */
+.papier .cl small,.papier .q b,.papier #cTot,.cartbar #cbT,.cartbar .cbt{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.papier .q button{border-color:var(--trait);background:transparent;color:var(--encre)}
+.papier .tot{border-top:1.5px solid var(--encre);padding-top:10px}
+/* téléphone : la fiche monte du bas (90 % de l'écran) ; tablette verticale : elle arrive par la droite */
+/* fiche ouverte : la page derrière ne défile plus (sinon la barre de Safari se replie et la fiche saute) */
+html:has(#cart.on){overflow:hidden}
+.poignee{display:none}
+@media(max-width:767px){
+  #cart>.papier{padding-top:12px}
+  #cart .poignee{display:block;justify-self:center;width:40px;height:5px;margin:0 0 4px;border-radius:3px;background:#b9ab85}
+}
+#cart>.papier{width:100%;max-width:560px;max-height:90svh;border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:768px) and (max-width:1023px){
+  #cart{align-items:stretch;justify-content:flex-end}
+  #cart>.papier{width:380px;max-width:none;max-height:none;height:100%;border-radius:0}
+}
+/* tablette horizontale et ordinateur : la fiche est une colonne fixe à droite de La carte */
+@media(min-width:1024px){
+  #cart{align-items:center}
+  #cart>.papier{border-radius:6px;padding-bottom:20px}
+  .fiche{display:block;position:sticky;top:calc(var(--stick) + 16px);align-self:start}
+  .fiche>.papier{max-height:calc(100vh - var(--stick) - 24px);gap:10px;border-radius:4px}
+  .fiche .fclose{display:none}
+  /* fiche rangée : la grille prend la place, il reste un onglet papier au bord droit */
+  .fiche .frange{display:block}
+  .fiche .q button{width:30px;height:30px;min-height:0}.fiche .q button::before,.fiche .q button::after{width:11px;height:1.5px}
+  html.rangee .fiche>.papier{display:none}
+  html.rangee .fiche{position:fixed;right:0;top:calc(var(--stick) + 120px);z-index:5}
+  html.rangee .fong{display:flex}
+  html.rangee .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:has(#v-carte.on) .cartbar{display:none}
+}
+@media(min-width:1024px) and (max-width:1099px){
+  html.rangee .cwrap{grid-template-columns:minmax(0,1fr)!important}
+  .cwrap{grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding:0 24px 48px}
+  .cnav{display:none}
+}
+/* la barre du bas : le haut de la fiche qui dépasse de sa pochette */
+.cartbar button{position:relative;overflow:hidden;gap:12px;padding:16px 18px 14px 30px;border-radius:12px 12px 4px 4px;color:#1f3a2c;
+  background:linear-gradient(90deg,transparent 18px,#c96a5a 18px 19px,transparent 19px),#e6dbbd;
+  box-shadow:0 -6px 20px -6px rgba(0,0,0,.45)}
+.cartbar button>span:first-child{flex:1;text-align:start}
+.cartbar .cbt{padding:1px 7px;border:2px solid #b8860b;border-radius:4px;transform:rotate(-4deg);color:#8a6408;font:800 13px var(--titre)}
+.cartbar .cbt[hidden]{display:none}
+.cartbar #cbT::after{content:" ↑";color:#6e6649}
 
 /* ===== Formulaires, boutons ===== */
 form{display:grid;gap:14px}
@@ -236,13 +420,13 @@ textarea{min-height:80px;resize:vertical}
 /* ===== Panier ===== */
 .cartbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;display:none;width:min(528px,calc(100% - 32px));transform:translateX(-50%);transition:opacity .2s}
 .cartbar.on{display:flex}
-.cartbar button{flex:1;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:0;border-radius:16px;background:var(--jaune);color:var(--vert);font:700 16px var(--texte);box-shadow:var(--ombre)}
+.cartbar button{flex:1;display:flex;justify-content:space-between;align-items:center;border:0;font:700 16px var(--texte)}
 body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-.cl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--trait)}.cl div{flex:1}.cl small{display:block;color:var(--doux)}
+.cl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--trait)}.cl>div:first-child{flex:1}.cl .q{flex:none}.cl small{display:block;color:var(--doux)}
 .tot{display:flex;justify-content:space-between;padding-top:6px;font:800 22px var(--titre)}
 .dlg{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
 .dlg.on{display:flex}
-.dlg>div{display:grid;gap:12px;width:100%;max-width:560px;padding:22px 16px calc(22px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--fond)}
+.dlg>div:not(.papier){display:grid;gap:12px;width:100%;max-width:560px;padding:22px 16px calc(22px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--fond)}
 
 /* ===== Fidélité ===== */
 .loyal{position:relative;overflow:hidden;margin:16px;padding:22px 18px;border-radius:22px;background:var(--vert);color:var(--sur-vert)}
@@ -277,7 +461,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   .app{padding-bottom:24px}
   body:has(.cartbar.on) .app{padding-bottom:110px}
   .cartbar{left:auto;right:24px;bottom:24px;width:360px;transform:none}
-  .dlg{align-items:center}.dlg>div{border-radius:22px;padding-bottom:22px}
+  .dlg{align-items:center}.dlg>div:not(.papier){border-radius:22px;padding-bottom:22px}
 
   .avis{margin:32px 32px 0;max-width:560px}
 }
@@ -295,7 +479,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   #nav a[aria-current=page]::after{left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--jaune);transform:none}
   @supports (animation-timeline:scroll()){
     /* header posé en bas du hero : la barre passe au bord du haut */
-    body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
+    html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:auto;border-radius:0 0 4px 4px}
   }
 }
 
@@ -304,8 +488,15 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 .hero h1:not(.hsplit){opacity:0}
 .hero .hw{display:inline-block;opacity:0;transform:translateY(45%);animation:hw .65s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--k)*.13s + .15s)}
 @keyframes hw{to{opacity:1;transform:none}}
-.cartbar button.bump{animation:pdcb .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pdcb{30%{transform:translateY(-10px) scale(1.03)}}
+.cartbar button.bump{animation:pdcb .5s ease-out}
+#fOng.bump{animation:fbump .5s ease-out}@keyframes fbump{40%{transform:rotate(180deg) translateX(6px)}}
+@keyframes pdcb{40%{transform:translateY(-5px)}}
+.papier .ftable.shake{animation:fshake .45s ease}
+@keyframes fshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+#cart.on>.papier{animation:fsort .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsort{from{transform:translateY(100%) rotate(-1deg)}}
+@media(min-width:768px) and (max-width:1023px){#cart.on>.papier{animation-name:fdroite}@keyframes fdroite{from{transform:translateX(100%) rotate(-1deg)}}}
+@media(min-width:1024px){#cart.on>.papier{animation-name:fpose}@keyframes fpose{from{opacity:0;transform:translateY(12px) rotate(-1deg)}}}
 }
 @media(min-width:1600px){.hero picture{-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}}
 /* citation : se dévoile de droite à gauche comme une plume qui écrit (les lettres arabes gardent leur forme) */
@@ -325,6 +516,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <a href="#carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/></svg>La carte</a>
   <a href="#reserver"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
  </nav>
+ <script>/* onglet actif marqué tout de suite (sans attendre la fin du chargement) */{const v=document.documentElement.dataset.v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')})}</script>
  <span class="etat hide" id="open" aria-live="polite"></span>
 </header>
 <script>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();addEventListener('resize',set);addEventListener('load',set)}</script>
@@ -336,25 +528,37 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
         <p class="citation" lang="ar" dir="rtl">هنا الفن حتى لا تقتلنا الحقيقة</p>
     <div class="tiers" aria-hidden="true"></div>
     <div class="hero-txt"><div class="sep" role="img" aria-label="Café, biblio, coworking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9H5zM3 18h18"/></svg></div><h1><span id="heroT">Café, livres</span> <b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
+  <section class="social" aria-labelledby="socialT">
+    <p class="kick">Suis-nous</p>
+    <h2 id="socialT">Kodas, aussi dans ton fil</h2>
+    <p>Nouveaux plats, soirées match, coulisses du café : on partage tout sur nos réseaux. Abonne-toi pour ne rien rater.</p>
+    <div class="rs">
+      <a href="https://www.instagram.com/kodas_biblio/" target="_blank" rel="noopener" aria-label="Instagram @kodas_biblio"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igG" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#igG)"/><rect x="4.5" y="4.5" width="15" height="15" rx="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1.1" fill="#fff"/></svg></a>
+      <a href="https://www.facebook.com/cafebibliotheque" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#fff"/><path fill="#0866FF" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+    </div>
+  </section>
   </div>
   <div class="entrees"><a href="#carte"><span>La carte<small>Petit-déj, signatures, offres, toute la carte</small></span></a></div>
   <a class="avis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span class="st">★★★★★</span><span><b>Tu as aimé ?</b><small>Laisse-nous un avis sur Google, ça nous aide beaucoup.</small></span></a>
 </section>
 
 <section id="v-carte">
-  <div class="ctop"><h2 id="cTitre">La carte</h2>
-    <div><p id="cEtat"></p>
-      <div class="mode" role="group" aria-label="Sur place ou à emporter"><button type="button" data-m="sur place">Sur place</button><button type="button" data-m="à emporter">À emporter</button><label id="cTableL">Table n°<input id="cTable" inputmode="numeric" maxlength="10" placeholder="4"></label></div>
-      <label class="csearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cQ" type="search" placeholder="Chercher dans la carte" aria-label="Chercher dans la carte"></label>
-    </div>
+  <div class="ctop">
+    <div class="ctl"><h2 id="cTitre">La carte</h2></div>
+    <h3 class="csh">Rechercher</h3>
+    <button type="button" class="csbtn" id="cSOpen" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher dans la carte</button>
+    <label class="cfield"><span>Chercher dans la carte</span><input id="cQ" type="search" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></label>
   </div>
   <div class="cwrap">
-    <nav class="cnav" id="cNav" aria-label="Catégories"></nav>
+    <div class="cnav">
+      <nav id="cNav" aria-label="Catégories"></nav>
+    </div>
     <div class="cmain" id="cMain">
       <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">En ce moment</button></div>
       <div id="vCarte"></div>
       <div id="vMoment" hidden><div id="cRep"></div><div class="bl" id="cMoment"></div><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
     </div>
+    <aside class="fiche" id="fiche" aria-label="Ta commande"><button type="button" class="fong" id="fOng" aria-label="Sortir la fiche de commande">Ta commande<span id="fOngN"></span></button></aside>
   </div>
 </section>
 
@@ -410,24 +614,75 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 <footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav></footer>
+<div id="vide"><div class="fond" aria-hidden="true"><b></b><b></b><b></b><i></i>
+<svg viewBox="0 0 24 24" style="--t:90px;left:8%" data-v=".35" data-r=".02" data-o="0"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg>
+<svg viewBox="0 0 24 24" style="--t:140px;right:6%" data-v=".2" data-r="-.015" data-o=".5"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg>
+<svg viewBox="0 0 24 24" style="--t:70px;left:70%" data-v=".5" data-r=".03" data-o=".25"><path d="M5 6h14v9H5zM3 18h18"/></svg>
+</div></div>
+<p id="compteur" aria-live="off"></p>
+<script>{/* le vide : on ajoute des phrases (et parfois une surprise) dès qu'on approche du bas, la page ne finit jamais */
+const V=document.getElementById('vide'),C=document.getElementById('compteur'),L=["Tiens, tu es encore là ?","Il n'y a plus rien en bas. Promis.","Bon. Tu insistes.","Ton café refroidit pendant que tu scrolles.","Les livres, eux, ont une fin. Pas cette page.","Tu aurais déjà pu lire trois pages d'un roman.","On t'a gardé une chaise. Elle t'attend toujours.","Ce scroll ne compte pas comme du sport.","Ton pouce mérite une pause. Et un croissant.","Rien à signaler. Continue, si tu veux.","Le Wi-Fi est gratuit chez nous. Ce scroll aussi, mais il ne sert à rien.","Le serveur passe et se demande ce que tu fais.","Tu cherches le menu caché ? Il n'y en a pas.","Enfin… peut-être.","Non. Il n'y en a pas.","Fun fact : personne n'est jamais arrivé au bout.","Ta to-do list t'appelle. Ton coworking aussi.","Tu viens de quitter la zone « raisonnable ».","On commence à s'attacher, là.","Un expresso se boit en 30 secondes. Tu scrolles depuis plus longtemps.","Si tu lis ceci, tu as trop de temps libre. Viens le passer chez nous.","Le vide te salue.","Toujours rien. Comme prévu.","Petit rappel : la vraie vie a des chaises confortables.","À ce stade, tu fais partie des meubles.","Félicitations, tu as débloqué : rien du tout.","Le bibliothécaire désapprouve ce comportement.","Un livre t'attend sur l'étagère. Il est patient, lui.","Plus bas, il fait plus sombre. Et toujours aussi vide.","Tu crois vraiment qu'il y a une surprise ?","Il n'y a pas de surprise.","Bon, d'accord : la surprise, c'est le café. Chez nous. En vrai.","Ton écran commence à avoir le tournis.","Niveau 2 du vide atteint. Rien de neuf.","Scroller ne fait pas baisser l'addition.","Même le Wi-Fi a arrêté de te suivre.","Tu pourrais être en train de réserver une table. Juste une idée.","Pause. Respire. Scrolle.","Les gens normaux se sont arrêtés il y a longtemps.","Proust lui-même aurait abandonné."],
+/* surprises glissées toutes les 6 phrases, à tour de rôle */
+S=[()=>'<div class="tasse"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path class="vap" d="M24 6c-3 4 3 6 0 10"/><path class="vap" d="M36 6c-3 4 3 6 0 10"/><clipPath id="vtc"><path d="M12 24h34v14a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15z"/></clipPath><g clip-path="url(#vtc)"><rect x="12" y="24" width="34" height="29" fill="var(--jaune)" stroke="none"/></g><path d="M12 24h34v14a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15zM46 28h4a7 7 0 0 1 0 14h-5"/></svg>Ton café, en direct.<small>Il baisse à chaque mètre scrollé. Comme dans la vraie vie.</small></div>',
+  ()=>'<div class="charge">Chargement de la fin de la page…<span></span><small>99 %. Depuis 2019.</small></div>',
+  ()=>'<div class="stop">Tu peux encore faire demi-tour.<button type="button">J\'abandonne, ramenez-moi en haut</button><small>Personne ne te jugera. Sauf le bibliothécaire.</small></div>',
+  ()=>'<div class="tremble">Attention : zone de grand vide.<small>Accroche-toi à ta chaise.</small></div>'],
+A=['','zoom','penche','glisse','glisse'];
+let n=0,s=0;const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');vu.unobserve(e.target)}}),{threshold:.4});
+const ajoute=()=>{for(let k=0;k<5;k++,n++){let el;
+  if(n&&n%6===0){V.insertAdjacentHTML('beforeend',S[s++%S.length]());el=V.lastElementChild}
+  else{el=document.createElement('p');
+    /* fin de liste : on recycle au hasard */
+    el.textContent=n===L.length?"Tu as déjà tout lu. On recycle, c'est écolo.":n<L.length?L[n]:L[Math.random()*L.length|0];
+    const a=A[Math.random()*A.length|0];if(a)el.classList.add(a);if(a==='glisse')el.style.setProperty('--sens',(Math.random()<.5?-1:1)*60+'px');V.appendChild(el)}
+  vu.observe(el)}};
+const fin=document.createElement('div');fin.style.cssText='min-height:0;height:1px;opacity:1';new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
+V.addEventListener('click',e=>{if(e.target.closest('button'))scrollTo({top:0,behavior:'smooth'})});
+/* compteur en mètres (≈ 3780 px CSS par mètre) + paliers */
+const P=[[1000,"1 km. Viens plutôt marcher jusqu'au Kodas."],[324,"la tour Eiffel, à plat"],[100,"un terrain de foot entier"],[50,"une piscine olympique"],[10,"la longueur du comptoir… x3"],[3,"tu prends de l'élan"]];
+/* zones traversées pendant la descente : couleur du fond, couleur des taches, étoiles, nom en fond (une zone tous les 1,5 m, puis on reboucle) */
+const Z=[["#0b1c15","#f5c518",0,"Le comptoir"],["#2b1a0f","#e0894a",0,"Couche espresso"],["#3a0c1c","#ff5a7a",0,"Rayon romans"],["#0e1546","#5b8cff",.4,"Coworking de nuit"],["#1d0b33","#b06bff",.7,"Hors-sujet"],["#030305","#f5c518",1,"Les abysses"]],F=V.querySelector('.fond'),N=F.querySelector('i');let zi=-1;
+let t=0,ly=scrollY,lt=0,vt;const maj=()=>{t=0;const sens=Math.sign(scrollY-ly);const d=scrollY+innerHeight-V.offsetTop,m=Math.max(0,d/3780);
+  const z=Math.floor(m/1.5)%Z.length;if(z!==zi){zi=z;const[a,b,e,nom]=Z[z];V.style.setProperty('--z',a);V.style.setProperty('--acc',b);V.style.setProperty('--etoiles',e);N.classList.add('change');setTimeout(()=>{N.textContent=nom;N.classList.remove('change')},500)}
+  F.style.setProperty('--s',Math.max(0,d).toFixed(0));
+  /* icônes en parallaxe, chacune à sa vitesse, qui rebouclent par le bas */
+  const h=innerHeight*1.6;for(const g of F.querySelectorAll('svg'))g.style.transform='translateY('+(((h*(1+ +g.dataset.o)-d*g.dataset.v)%h+h)%h-innerHeight*.3)+'px) rotate('+d*g.dataset.r+'deg)';
+  /* vitesse de scroll → étirement */
+  const now=performance.now(),vit=Math.abs(scrollY-ly)/Math.max(16,now-lt);ly=scrollY;lt=now;V.style.setProperty('--vel',Math.min(.3,vit*.06).toFixed(3));clearTimeout(vt);vt=setTimeout(()=>V.style.setProperty('--vel',0),150);
+  const dedans=d>innerHeight*.6&&!!V.offsetParent;C.classList.toggle('on',dedans);/* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
+  if(sens)document.body.classList.toggle('vide',dedans&&sens>0);if(!dedans)document.body.classList.remove('vide');V.style.setProperty('--niv',Math.max(0,1-m/30).toFixed(3));
+  const p=P.find(x=>m>=x[0]);C.textContent=(m<10?m.toFixed(1):Math.floor(m))+' m · '+Z[zi][3]+(p?' · '+p[1]:'')};
+addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(maj)},{passive:true});addEventListener('hashchange',maj);maj();
+V.addEventListener('pointermove',e=>{F.style.setProperty('--mx',e.clientX+'px');F.style.setProperty('--my',e.clientY+'px')},{passive:true});
+/* tap ou clic dans le vide : petite explosion de grains de café, livres et étincelles */
+const B=['☕','📚','✨','💻','🥐','⭐'];
+V.addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||e.target.closest('button'))return;
+  for(let k=0;k<14;k++){const el=document.createElement('span');el.className='eclat';el.textContent=B[Math.random()*B.length|0];document.body.appendChild(el);
+    const a=Math.random()*Math.PI*2,r=80+Math.random()*160,x=e.clientX-13,y=e.clientY-13;
+    el.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*r}px,${y+Math.sin(a)*r+60}px) scale(1.1) rotate(${Math.random()*360-180}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>el.remove()}})}</script>
 </div>
 
 
-<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span>Mon panier · <span id="cbN"></span></span><span id="cbT"></span></button></div>
-<div class="dlg" id="cart"><div style="max-height:92vh;overflow:auto">
-  <h3>Ma commande</h3>
+<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span>Ta commande · <span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
+<div class="dlg" id="cart"><div class="papier" role="dialog" aria-label="Ta commande">
+  <span class="poignee" aria-hidden="true"></span>
+  <div class="fhd"><h3>Ta commande</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
+  <div class="fcorps">
+  <div class="mode" role="group" aria-label="Sur place ou à emporter"><button type="button" data-m="sur place">Sur place</button><button type="button" data-m="à emporter">À emporter</button></div>
+  <select id="oMode" hidden><option value="sur place">Sur place</option><option value="à emporter">À emporter</option></select>
+  <label id="oTableL" class="ftable"><input id="oTable" inputmode="numeric" maxlength="10" placeholder="N° de table" aria-label="Numéro de table"><em id="oTableQ" aria-live="polite"></em></label>
   <div id="cLines"></div>
-  <div class="tot"><span>Total</span><span id="cTot"></span></div>
-  <label>Pour<select id="oMode"><option value="sur place">Sur place</option><option value="à emporter">À emporter</option></select></label>
-  <label id="oTableL">Numéro de table (si tu es déjà là)<input id="oTable" maxlength="10" placeholder="ex. 4"></label>
-  <label>Ton prénom<input id="oNom" autocomplete="given-name" maxlength="80"></label>
-  <label>Ton numéro (WhatsApp)<input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
-  <label>Une remarque (facultatif)<input id="oNote" maxlength="300" placeholder="ex. sans sucre"></label>
-  <p class="msg" id="omsg" aria-live="polite"></p>
-  <p class="annonce" id="oClosed" hidden style="border-radius:14px;margin:0"></p>
-  <button type="button" class="btn g" id="oSend">Envoyer la commande à Kodas</button>
-  <a class="btn wa" id="oWa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Commander sur WhatsApp</a>
-  <button type="button" class="btn o" id="cClose">Continuer mes achats</button>
+  <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
+  <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro WhatsApp" aria-label="Numéro WhatsApp">
+  <input id="oNote" maxlength="300" placeholder="Une remarque ? Sans sucre, bien chaud…" aria-label="Une remarque (facultatif)">
+  </div>
+  <div class="fpied">
+    <div class="tot"><span>Total</span><span id="cTot"></span></div>
+    <p class="msg" id="omsg" aria-live="polite"></p>
+    <p class="fferme" id="oClosed" hidden></p>
+    <button type="button" class="btn g" id="oSend">Envoyer au comptoir</button>
+    <a class="btn wa" id="oWa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Commander sur WhatsApp</a>
+  </div>
 </div></div>
 <div class="dlg" id="dlg"><div>
   <h3>Code du serveur</h3>
@@ -488,31 +743,46 @@ const money=x=>fp(Math.round(x*100)/100);
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=n+' article'+(n>1?'s':'');$('cbT').textContent=money(cartTot())+' DT'};
+const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?'T'+t:''}$('cbT').textContent=money(cartTot())+' DT';$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{localStorage.setItem('kodas-fiche',r?'rangee':'')}catch(e){}};
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+CART.map(c=>`${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · table '+tb:''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  $('cLines').innerHTML=CART.map((c,i)=>`<div class="cl"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="msg">Ton panier est vide.</p>';
+  $('cLines').innerHTML=CART.map((c,i)=>`<div class="cl"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>';
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
-  $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':'Kodas est fermé en ce moment ('+OPENTXT.replace(/^Fermé ·? ?/,'').trim()+'). Tu pourras commander à l\'ouverture.';
+  {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
+  $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':(/^ouvre/.test(t)?'On r'+t:'On rouvre bientôt')+'.';
+  $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
   $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
 $('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
+$('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
+$('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classList.remove('on')});
+/* téléphone : on tire la fiche vers le bas (depuis le haut de la fiche) pour la fermer */
+{const f=$('cart').firstElementChild,fc=f.querySelector('.fcorps');let y0=null,dy=0;
+ f.addEventListener('touchstart',e=>{y0=innerWidth<768&&fc.scrollTop<=0?e.touches[0].clientY:null;dy=0;f.style.transition='none'},{passive:true});
+ f.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){e.preventDefault();f.style.transform='translateY('+dy+'px)'}else{y0=null;f.style.transform=''}},{passive:false});
+ f.addEventListener('touchend',()=>{if(y0===null)return;f.style.transition='transform .25s ease-out';
+   if(dy>100){f.style.transform='translateY(100%)';setTimeout(()=>{$('cart').classList.remove('on');f.style.transform='';f.style.transition=''},250)}
+   else f.style.transform='';y0=null})}
 $('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
 $('oSend').addEventListener('click',async()=>{
   const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
   if(!CART.length||!OPEN)return;
   if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
   const sp=$('oMode').value==='sur place';
+  /* sur place sans table : le tampon tremble une fois (« Ta table ? ») ; un 2e clic envoie quand même */
+  if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Ta table ?';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTable').focus();return}
+  delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
   const ok=await sendMsg({kind:'commande',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
   $('oSend').disabled=false;
-  if(ok){keepLast();CART=[];saveCart();drawCart();$('cLines').innerHTML='<p class="msg" style="font-size:17px;color:var(--g);font-weight:600">Merci ! Ta commande est bien arrivée chez Kodas. On la prépare.</p>';$('omsg').textContent=''}
+  if(ok){keepLast();CART=[];saveCart();drawCart();$('cLines').innerHTML='<p class="msg" style="font-size:17px;color:var(--encre);font-weight:600">C\'est parti, on prépare ta commande.</p>';$('omsg').textContent=''}
   else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
@@ -535,7 +805,7 @@ const pdjItems=D=>{const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(it[4]
   if(/suppl/i.test(g.h||'')&&/,| ou /.test(n))n.split(/,\s*|\s+ou\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,j)=>X.push({k:gi+'-'+i+'-'+j,n:s.charAt(0).toUpperCase()+s.slice(1),p,d:'Supplément',cart:'Supplément '+s.toLowerCase()}));
   else X.push({k:gi+'-'+i,n,p,d,img,cart:lab(D.M,g,n)})}));return X};
 const put=(n,p,q=1)=>{p=+p;const c=CART.find(x=>x.n===n&&x.p===p);if(c)c.q+=q;else CART.push({n,p,q});saveCart();drawCart();
-  const cb=document.querySelector('.cartbar button');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}};
+  document.querySelectorAll('.cartbar button,#fOng').forEach(cb=>{cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')})};
 const row=(n,p,d,img,ko,data)=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span>${ko||!(+p>0)?'':`<button type="button" class="add" ${data} aria-label="Ajouter ${esc(n)}">+</button>`}</div>`;
 const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
 /* dernière commande, pour la reprendre en un tap */
@@ -544,11 +814,16 @@ const keepLast=()=>{if(CART.length)try{localStorage.setItem(LAST_K,JSON.stringif
 const lastOrder=()=>{try{return JSON.parse(localStorage.getItem(LAST_K))||[]}catch(e){return []}};
 /* sur place / à emporter + table : retenus sur le téléphone, reportés dans le panier */
 const MODE_K='kodas-mode',TABLE_K='kodas-table';
+/* prénom et numéro gardés pour la prochaine commande */
+[['oNom','kodas-nom'],['oTel','kodas-tel']].forEach(([id,k])=>{try{$(id).value=localStorage.getItem(k)||''}catch(e){}$(id).addEventListener('input',()=>{try{localStorage.setItem(k,$(id).value.trim())}catch(e){}})});
 try{const m=localStorage.getItem(MODE_K),t=localStorage.getItem(TABLE_K);if(m)$('oMode').value=m;if(t)$('oTable').value=t}catch(e){}
-const drawMode=()=>{const m=$('oMode').value;document.querySelectorAll('.mode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('cTableL').hidden=m!=='sur place';if(document.activeElement!==$('cTable'))$('cTable').value=$('oTable').value};
-document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('oMode').value=b.dataset.m;try{localStorage.setItem(MODE_K,b.dataset.m)}catch(e){}drawMode();drawCart()});
-$('cTable').addEventListener('input',()=>{$('oTable').value=$('cTable').value.trim();try{localStorage.setItem(TABLE_K,$('oTable').value)}catch(e){}drawCart()});
-$('cart').addEventListener('change',drawMode);$('cart').addEventListener('input',drawMode);
+const drawMode=()=>{const m=$('oMode').value;document.querySelectorAll('.mode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
+document.querySelector('#cart .mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('oMode').value=b.dataset.m;try{localStorage.setItem(MODE_K,b.dataset.m)}catch(e){}drawMode();drawCart()});
+$('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oTable').value.trim())}catch(e){}$('oTableQ').textContent='';drawCartBar()});
+/* ordinateur : sur La carte, le panier vit dans la colonne « Ta commande » (fiche) au lieu de la fenêtre */
+{const box=$('cart').firstElementChild,mq=matchMedia('(min-width:1024px)');
+  const place=()=>{const f=mq.matches&&['#carte','#menu'].includes(location.hash);const to=f?$('fiche'):$('cart');if(box.parentNode!==to){to.appendChild(box);if(f)$('cart').classList.remove('on')}};
+  mq.addEventListener('change',place);addEventListener('hashchange',place);place()}
 /* le moment : petit-déj pendant ses horaires, sinon la pause (cafés + douceurs) */
 let CV=-1,CX=false;/* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
 /* les duos (et, après un ajout, « + un extra ? ») : dans « En ce moment » et dans la catégorie Petit-déj */
@@ -575,30 +850,36 @@ $('cMoment').addEventListener('click',onDuo);
 /* catégories regroupées comme sur une carte de café */
 const GRP=[['Boissons',/coffee|tea|th[ée]|caf|macchiato|frapp|iced|jus|smoothie|milk|mojito|boisson/i],['À manger',/petit|sucr|sal[ée]|plat|g[aâ]teau|dessert/i]];
 const grpOf=m=>{const g=GRP.find(([,re])=>re.test(m.c));return g?g[0]:'Et aussi'};
-/* icônes des catégories (trait jaune sur rond vert), choisies d'après le nom ; sinon l'initiale */
-const ICO=[[/petit/i,'M12 4c4 0 7 3 7 7 0 3-2 4-2 6s-2 3-5 3-6-2-6-5 1-3 1-5 1-6 5-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'],
-  [/& ?go\b|emporter/i,'M6 8h12l-1.5 13h-9zM5 5h14v3H5zM7.1 13h9.8'],
-  [/frapp/i,'M7 10l1.5 11h7L17 10M5.5 10h13M7 10a5 4 0 0 1 10 0M12 6l2-4'],
-  [/iced|glac/i,'M6 4h12l-1.5 17h-9zM8.5 9h3v3h-3zM12.5 12.5h3v3h-3z'],
-  [/macchiato/i,'M7 4h10l-1.5 16h-7zM7.6 10h8.8M8.2 15h7.6'],
-  [/milk|shake/i,'M7 11h10l-1.5 10h-7zM6 11h12M8 11a4 3.5 0 0 1 8 0M12 7.5l1-5h3'],
-  [/mojito/i,'M6 6h12l-1.5 15h-9zM12 15c0-3 2-5 5-5 0 3-2 5-5 5zM12 15c-1.5-1-2.5-2.5-2.5-4.5'],
-  [/jus|smoothie/i,'M7 7h10l-1.5 14h-7zM7.3 11h9.4M13 7l2-5h3'],
-  [/tea|th[ée]/i,'M4 10h12v3a6 6 0 0 1-12 0zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M11 10V7M9.5 3.5h3V7h-3z'],
-  [/coffee|caf/i,'M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5'],
-  [/sucr|g[aâ]teau|dessert|cr[êe]pe|pancake/i,'M6 12h12l-1.5 8h-9zM6 12a6 5 0 0 1 12 0M12 4v3'],
-  [/sal[ée]|sandwich|plat/i,'M3 10l9-5 9 5zM4 13h16M3 16h18M4 19h16']];
-const catIco=m=>{const f=ICO.find(([re])=>re.test(m.c));return f?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${f[1]}"/></svg>`:esc(m.c.charAt(0))};
-let CS={t:'carte',c:-1,q:''};/* onglet, catégorie ouverte (-1 = toutes), recherche */
+/* icônes des catégories : trait jaune sur rond vert + un seul aplat plein (ce qui fait le goût : jaune d'œuf, thé, glaçons, menthe…) ;
+   choisies d'après le nom de la catégorie, sinon l'initiale */
+const ICO=[[/petit/i,'M5.2 9.6c1.3-3.6 5.6-5.3 9-3.6 2.6-.4 5.1 1.6 4.8 4.4 1.3 2.4-.2 5.4-2.9 5.8-1.2 2.9-5.1 3.9-7.6 2-2.8.4-5.2-2.2-4.4-4.9-.8-1.3-.4-2.9 1.1-3.7z','M9.4 11.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0z'],
+  [/& ?go\b|emporter/i,'M7 8.5h10l-1.2 11.7a1 1 0 0 1-1 .8H9.2a1 1 0 0 1-1-.8zM6 6h12v2.5H6zM8.4 6l.7-2.2h5.8l.7 2.2','M7.6 12.3h8.8l-.36 4H7.96z'],
+  [/frapp/i,'M7.5 11l1.2 9.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8L16.5 11M6 11h12M13 7.2l1.9-4.7h2.1','M7 11a5 4.2 0 0 1 10 0z'],
+  [/iced|glac/i,'M6 4h12l-1.5 16.2a1 1 0 0 1-1 .8H8.5a1 1 0 0 1-1-.8zM14.2 4l1.6-2.5','M8.6 9.6l2.7-.8.8 2.7-2.7.8zM12.4 13.4l2.7.6-.6 2.7-2.7-.6z'],
+  [/macchiato/i,'M7 4h10l-1.4 16.2a1 1 0 0 1-1 .8H9.4a1 1 0 0 1-1-.8zM7.5 9.5h9','M7.95 11.5h8.1l-.36 4.3H8.31z'],
+  [/milk|shake/i,'M8 10.5h8l-1 7.5H9zM12 18v2.5M8.5 20.8h7M7.4 10.5c-.2-1.9 1.3-2.9 2.6-2.6.6-1.5 3.4-1.5 4 0 1.3-.3 2.8.7 2.6 2.6M12 4.3c.2-1 .9-1.7 2-2','M10.6 5.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'],
+  [/mojito/i,'M6.5 6h11l-1 14.2a1 1 0 0 1-1 .8h-7a1 1 0 0 1-1-.8zM14.6 6l2-4M9.6 16.4l3.4-3.4','M9.6 16.4c0-2.8 2.1-4.8 5-4.8 0 2.9-2.1 4.8-5 4.8z'],
+  [/jus|smoothie/i,'M6.5 8h9l-1.2 12.2a1 1 0 0 1-1 .8H8.7a1 1 0 0 1-1-.8zM11 8l1.7-6h2.3','M15 8a3 3 0 0 1 6 0z'],
+  [/tea|th[ée]/i,'M8.5 9h7l-.9 10.6a1.5 1.5 0 0 1-1.5 1.4h-2.2a1.5 1.5 0 0 1-1.5-1.4zM13 9c.2-2.6 2.4-4.3 5-4.1-.1 2.7-2.3 4.4-5 4.1zM13 9l2.4-2.4','M9.2 13.5h5.6l-.5 5.9a.8.8 0 0 1-.8.7h-3a.8.8 0 0 1-.8-.7z'],
+  [/coffee|caf/i,'M5.5 10h10v2.6a5 5 0 0 1-10 0zM15.5 11h1.3a2 2 0 0 1 0 4h-1.6M3.5 20.5h15M8.5 3.5c-.8.9.8 1.9 0 3M12 3.5c-.8.9.8 1.9 0 3','M5.8 10h9.4v1.4H5.8z'],
+  [/sucr|g[aâ]teau|dessert|cr[êe]pe|pancake/i,'M4 11c0-1.4 3.6-2.5 8-2.5s8 1.1 8 2.5-3.6 2.5-8 2.5S4 12.4 4 11zM4 11v2.6c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V11M4 13.6v2.6c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-2.6M16.5 12.8v3','M10.4 9.4l1.7-1.1 2 .9-1.7 1.1z'],
+  [/sal[ée]|sandwich|plat/i,'M3.5 11c0-3 3.8-5 8.5-5s8.5 2 8.5 5zM3.5 14c1.4 1 2.8 1 4.2 0s2.8-1 4.3 0 2.8 1 4.3 0 2.8-1 4.2 0M3.5 16.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18zM9 8.3l.6-.3M13 7.8h.7M16 8.6l.5.3','M3.8 11h16.4v1.5H3.8z']];
+const catIco=m=>{const f=ICO.find(([re])=>re.test(m.c));return f?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${f[1]}"/><path class="f" d="${f[2]}"/></svg>`:esc(m.c.charAt(0))};
+let CS={t:'carte',c:-1,q:'',s:false};/* onglet, catégorie ouverte (-1 = toutes), recherche (texte, mode ouvert) */
+const REC_K='kodas-recherches';
+const recents=()=>{try{return JSON.parse(localStorage.getItem(REC_K))||[]}catch(e){return []}};
 const rowsOf=(M,g)=>g.i.map(([n,p,d,img,ko])=>row(n,p,d,img,ko,addAttr(lab(M,g,n),p))).join('');
 const drawVue=()=>{
   document.querySelectorAll('.ctabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===CS.t));
   $('vCarte').hidden=CS.t!=='carte';$('vMoment').hidden=CS.t!=='moment';
   $('cNav').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-current',CS.t==='carte'&&+b.dataset.c===CS.c));
   let h='';const q=nrm(CS.q.trim());
-  if(q){
-    const R=[];MENU.forEach(M=>M.g.forEach(g=>g.i.forEach(([n,p,d,img,ko])=>{if(nrm(n+' '+d+' '+M.c+' '+g.h).includes(q))R.push(row(n,p,d,img,ko,addAttr(lab(M,g,n),p)))})));
-    h=`<div class="cdet"><h3>Résultats</h3>${R.join('')||'<p class="cvide">Rien trouvé. Essaie un autre mot.</p>'}</div>`;
+  if(CS.s){
+    if(q){const R=[];MENU.forEach(M=>{const r=[];M.g.forEach(g=>g.i.forEach(([n,p,d,img,ko])=>{if(nrm(n+' '+d+' '+M.c+' '+g.h).includes(q))r.push(row(n,p,d,img,ko,addAttr(lab(M,g,n),p)))}));if(r.length)R.push(`<h4>${esc(M.c)}</h4>`+r.join(''))});
+      h=`<div class="cdet">${R.join('')||`<p class="cvide">Rien pour « ${esc(CS.q.trim())} ». Essaie « café » ou « crêpe ».</p>`}</div>`}
+    else{const rec=recents(),idees=[...new Set([...SIGS.map(x=>x[0]),...MENU.filter(m=>!/petit/i.test(m.c)).map(m=>m.c)])].slice(0,7);
+      const ch=L=>`<div class="qchips">${L.map(w=>`<button type="button" data-q="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+      h=`<div class="cs0"><span class="ci">${catIco({c:'Kodas & Go'})}</span><h3>Tu cherches quoi ?</h3>${rec.length?`<p>Tes dernières recherches</p>${ch(rec)}<p>Ou une idée</p>`:'<p>Un café, un plat, une douceur… ou une idée :</p>'}${ch(idees)}</div>`}
   }else if(CS.c>=0&&MENU[CS.c]){
     const M=MENU[CS.c],D=pdjData(),pj=D&&D.M===M;
     h=`<div class="cdet"><h3>${esc(M.c)}</h3>${M.n?`<p class="bn">${esc(M.n)}</p>`:''}`
@@ -606,11 +887,14 @@ const drawVue=()=>{
           :M.g.map(g=>(g.h?`<h4>${esc(g.h)}</h4>`:'')+rowsOf(M,g)).join(''))+`</div>`;
   }else{
     const G={};MENU.forEach((m,i)=>(G[grpOf(m)]=G[grpOf(m)]||[]).push([m,i]));
-    h=[...GRP.map(g=>g[0]),'Et aussi'].filter(k=>G[k]).map(k=>`<div class="cgrp"><h3>${esc(k)}</h3><div class="cgrid">${G[k].map(([m,i])=>`<button type="button" class="tile" data-c="${i}"><span class="ci">${catIco(m)}</span><span>${esc(m.c)}</span></button>`).join('')}</div></div>`).join('');
+    h=[...GRP.map(g=>g[0]),'Et aussi'].filter(k=>G[k]).map(k=>`<div class="cgrp"><h3>${esc(k)}</h3><div class="cgrid">${G[k].map(([m,i])=>{const it=m.g.flatMap(g=>g.i),pr=it.map(x=>+x[1]).filter(x=>x>0),lo=pr.length?Math.min(...pr):0;
+      return `<button type="button" class="tile" data-c="${i}"><span class="ci">${catIco(m)}</span><span><span class="tn">${esc(m.c)}</span><small>${it.length} au choix${lo?` · dès ${fp(lo)} DT`:''}</small></span></button>`}).join('')}</div></div>`).join('');
   }
   $('vCarte').innerHTML=h;
   /* dans une catégorie (ou une recherche), le titre devient le bouton retour */
-  $('cTitre').innerHTML=q||CS.c>=0?'<button type="button" class="cret" data-back><span aria-hidden="true">←</span> Retour</button>':'La carte'};
+  /* recherche : « Rechercher » en tête de la colonne du milieu (à la place des onglets) ; le titre devient Retour, comme pour une catégorie */
+  document.querySelector('.ctop').classList.toggle('srch',CS.s);
+  $('cTitre').innerHTML=CS.s||CS.c>=0?'<button type="button" class="cret" data-back><span aria-hidden="true">←</span> Retour</button>':'La carte'};
 const drawCarte=()=>{
   drawMode();
   const L=lastOrder();$('cRep').innerHTML=L.length?`<div class="rep"><p><b>Reprendre ta dernière commande</b>${esc(L.map(c=>c.q+' × '+c.n).join(', '))}</p><button type="button">Ajouter</button></div>`:'';
@@ -624,13 +908,26 @@ $('cRep').addEventListener('click',e=>{if(e.target.closest('button'))lastOrder()
 /* ajouter (+) depuis la carte, les signatures ; duos et extras du petit-déj depuis la catégorie Petit-déj */
 ['cSigs','vCarte'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.add[data-n]');if(!b)return;put(b.dataset.n,b.dataset.p);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}));
 $('vCarte').addEventListener('click',e=>{if(e.target.closest('[data-duo],[data-x]'))return onDuo(e);
-  const t=e.target.closest('.tile');if(t){CS.c=+t.dataset.c;drawVue()}});
-$('cTitre').addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;CS.c=-1;CS.q='';$('cQ').value='';drawVue()});
-$('cNav').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;CS={t:'carte',c:+b.dataset.c,q:''};$('cQ').value='';drawVue()});
-document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CS.t=b.dataset.t;if(CS.t==='carte'&&!CS.q)CS.c=-1;drawVue()});
-$('cQ').addEventListener('input',()=>{CS.q=$('cQ').value;CS.t='carte';drawVue()});
+  const t=e.target.closest('.tile');if(t){CS.c=+t.dataset.c;drawVue();voirHaut()}
+  const w=e.target.closest('[data-q]');if(w){$('cQ').value=CS.q=w.dataset.q;drawVue();$('cQ').focus({preventScroll:true})}});
+/* si le haut de La carte (titre / Retour) est sorti de l'écran, on y remonte en douceur */
+const voirHaut=()=>{const h=document.querySelector('.ctop');if(h.getBoundingClientRect().top<0)h.scrollIntoView({behavior:RM.matches?'auto':'smooth'})};
+const ferme=()=>{CS.s=false;CS.q='';$('cQ').value='';drawVue()};
+const enHaut=()=>{if(scrollY>0)scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})};
+const ouvre=()=>{CS.s=true;CS.t='carte';drawVue();enHaut();$('cQ').focus({preventScroll:true})};
+document.querySelector('.ctop').addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(CS.s)ferme();else{CS.c=-1;drawVue()}});
+$('cSOpen').addEventListener('click',ouvre);
+/* clic ailleurs sur la page avec le champ vide : la recherche se referme (si on a tapé quelque chose, on garde les résultats) */
+document.addEventListener('click',e=>{if(CS.s&&!CS.q.trim()&&!e.target.closest('.cfield,#cSOpen,[data-q]'))ferme()});
+$('cQ').addEventListener('keydown',e=>{if(e.key==='Escape')ferme()});
+/* dernières recherches : retenues quand on valide (Entrée) ou qu'on quitte le champ */
+$('cQ').addEventListener('change',()=>{const w=$('cQ').value.trim();if(w.length<2)return;try{localStorage.setItem(REC_K,JSON.stringify([w,...recents().filter(x=>nrm(x)!==nrm(w))].slice(0,5)))}catch(e){}});
+$('cNav').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;CS={t:'carte',c:+b.dataset.c,q:'',s:false};$('cQ').value='';drawVue();voirHaut()});
+document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CS.t=b.dataset.t;CS.s=false;CS.q='';$('cQ').value='';if(CS.t==='carte')CS.c=-1;drawVue()});
+$('cQ').addEventListener('input',()=>{CS.q=$('cQ').value;drawVue();enHaut()});
+addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!$('v-carte').classList.contains('on'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();ouvre()});
 $('oWa').addEventListener('click',keepLast);
-drawCarte();
+drawCarte();document.documentElement.classList.add('pret');
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
 const MSG='Juste un message';
@@ -720,7 +1017,8 @@ const drawHours=()=>{
   const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
   $('annonce').hidden=!an;$('annonce').textContent=an||'';
 };
-const etat=()=>{$('cEtat').textContent=OPENTXT};drawHours();etat();setInterval(()=>{drawHours();etat();drawMoment()},60000);
+const etat=()=>{const D=pdjData();
+  document.querySelector('.ctabs [data-t="moment"]').classList.toggle('vif',!!(D&&D.to&&pdjOpen(D)))};drawHours();etat();setInterval(()=>{drawHours();etat();drawMoment()},60000);
 
 /* ---- Données en direct depuis Supabase (si configuré) ---- */
 const apply=D=>{
@@ -767,6 +1065,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 const V=['accueil','carte','reserver','fidelite','infos'];
 const route=()=>{
   const h=location.hash.slice(1)==='menu'?'carte':location.hash.slice(1);const v=V.includes(h)?h:'accueil';
+  document.documentElement.dataset.v=v;
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);
@@ -788,9 +1087,8 @@ fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()
 const h=document.querySelector('.hero');let n=0,t=0;h.addEventListener('pointerup',()=>{const now=Date.now();n=now-t<450?n+1:1;t=now;if(n===3){n=0;h.classList.toggle('voir-grille')}})}</script>
 <script>{/* header sur la photo tant que le hero est visible (accueil) */
 const H=document.querySelector('header'),hero=document.querySelector('.hero'),an=document.getElementById('annonce');let t=0;
-const css=CSS.supports('animation-timeline:scroll()');
 const run=()=>{t=0;const home=!!hero.offsetParent&&an.hidden,bas=hero.offsetHeight-H.offsetHeight;document.body.classList.toggle('photo',home&&scrollY<bas);
-  if(!css)H.style.transform=home?'translateY('+Math.max(0,bas-scrollY)+'px)':''};
+};
 addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(run)},{passive:true});addEventListener('hashchange',run);addEventListener('resize',run);
 new MutationObserver(run).observe(an,{attributes:true});run()}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>

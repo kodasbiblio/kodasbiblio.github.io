@@ -6,7 +6,7 @@
   --vert:#163026;   /* le fond du logo */
 
   color-scheme:light dark;
-  --titre:"Bricolage Grotesque",system-ui,sans-serif;
+  --titre:system-ui,-apple-system,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif; /* essai : polices du système partout (avant : Bricolage Grotesque) */
   --texte:system-ui,-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
 
   /* dérivés : ne pas toucher */
