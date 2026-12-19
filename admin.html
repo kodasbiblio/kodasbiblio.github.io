@@ -348,6 +348,13 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
   <section class="pad" id="t-reglages" hidden>
     <button class="back" data-home>← Réglages</button>
+    <div class="card">
+      <h3>Le café aujourd'hui</h3>
+      <label class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></label>
+      <label for="cm">Message de fermeture</label><input id="cm" placeholder="Fermé exceptionnellement aujourd'hui">
+      <label for="ann">Annonce en haut de l'app (vide = rien)</label><textarea id="ann" placeholder="ex. Ce soir : Barça – Real sur grand écran à 21h"></textarea>
+      <button class="btn" data-save>Enregistrer</button>
+    </div>
     <div class="card" id="heroCard">
       <h3>Grande photo de l'accueil</h3>
       <label>Titre<input id="hT"></label>
@@ -691,13 +698,15 @@ $('saveHours').addEventListener('click',async()=>{
 /* ---------- Réglages ---------- */
 let heroObj={};
 function drawSet(){
+  $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
   $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
   $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';
   heroObj={photo_url:S.hero_photo||null};
   $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
 }
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
-  const row={id:1,hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
+  const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
+    hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
     reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
   try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
 }));
