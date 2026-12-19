@@ -158,7 +158,11 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
 @media(hover:hover){.go:hover{color:var(--jaune)}}
 @media(prefers-reduced-motion:no-preference){.go svg{animation:gob 2.4s ease-in-out infinite}@keyframes gob{50%{translate:0 3px}}}
 .rideau{position:relative;z-index:1;padding-bottom:40px;background:var(--entete);color:var(--sur-entete);border-bottom:1px solid var(--trait-entete);scroll-margin-top:var(--hh,60px)}
-.social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--jaune);color:var(--vert)} /* jaune du Λ : se détache du vert du menu et de la galerie */
+/* le jaune reste collé, la carte Google (pied) puis le vide montent par-dessus, comme le menu sur la photo du hero.
+   display:contents : le jaune colle dans .app (qui contient aussi le pied et le vide), pas seulement dans l'accueil */
+html[data-v=accueil] #v-accueil{display:contents}
+.pied,#vide{position:relative;z-index:1}
+.social{position:sticky;top:0;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--jaune);color:var(--vert)} /* jaune du Λ : se détache du vert du menu et de la galerie */
 .social .kick{margin:0;color:color-mix(in oklab,var(--vert) 75%,var(--jaune));font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
 .social h2{margin:0;font:800 clamp(34px,5vw,60px)/1.1 var(--titre)}
 .social p{margin:0;max-width:40ch;text-wrap:balance;color:color-mix(in oklab,var(--vert) 85%,var(--jaune));font-size:18px}
@@ -1683,7 +1687,9 @@ const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.dir='auto';return}if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}else if(el.dir==='auto')el.removeAttribute('dir')});
 fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
 <script>{/* la barre « Ta commande » est en bas de l'écran : on regarde si le bloc jaune passe sous elle (bande des 12 % du bas de l'écran) */
-const so=document.querySelector('.social');if(so&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.body.classList.toggle('surjaune',e.isIntersecting),{rootMargin:'-88% 0px 0px 0px'}).observe(so)}</script>
+const so=document.querySelector('.social'),pi=document.querySelector('.pied');if(so&&pi&&'IntersectionObserver' in window){
+/* le jaune reste collé sous le pied qui monte : jaune sous la barre seulement tant que le pied n'a pas atteint la bande */
+const io=new IntersectionObserver(()=>{const y=innerHeight*.88,a=so.getBoundingClientRect();document.body.classList.toggle('surjaune',a.top<innerHeight&&a.bottom>y&&pi.getBoundingClientRect().top>y)},{rootMargin:'-88% 0px 0px 0px'});io.observe(so);io.observe(pi)}}</script>
 <script>document.getElementById('go').addEventListener('click',()=>document.querySelector('.rideau').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))</script>
 <script>{/* 3 taps ou clics rapides sur la photo du hero : affiche/masque la grille du grillage */
 const h=document.querySelector('.hero');let n=0,t=0;h.addEventListener('pointerup',()=>{const now=Date.now();n=now-t<450?n+1:1;t=now;if(n===3){n=0;h.classList.toggle('voir-grille')}})}</script>
