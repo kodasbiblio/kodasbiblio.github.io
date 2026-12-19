@@ -17,3 +17,20 @@ begin
   end if;
 end $$;
 insert into public.admins (email) values ('admin@kodas.app') on conflict do nothing;
+
+-- Changer son identifiant/email sans mail de confirmation (les @kodas.app ne sont pas de vraies boîtes).
+-- Réservé aux admins, sur leur propre compte ; la ligne de public.admins suit.
+create or replace function public.change_login(new_email text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare old text := lower(auth.jwt() ->> 'email'); ne text := lower(trim(new_email));
+begin
+  if not public.is_admin() then raise exception 'Réservé aux admins'; end if;
+  if ne !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Identifiant invalide'; end if;
+  if ne = old then return; end if;
+  if exists (select 1 from auth.users where lower(email) = ne) then raise exception 'Identifiant déjà pris'; end if;
+  update auth.users set email = ne, email_confirmed_at = now(), updated_at = now() where id = auth.uid();
+  update auth.identities set identity_data = identity_data || jsonb_build_object('email', ne) where user_id = auth.uid() and provider = 'email';
+  update public.admins set email = ne where lower(email) = old;
+end $$;
+revoke execute on function public.change_login(text) from public, anon;
+grant execute on function public.change_login(text) to authenticated;

@@ -281,16 +281,17 @@ function closeEq(){S.open=null;markSel();$('tDet')?.remove();$('eqSheet').classL
 /* menu du compte : « Modifier » ouvre le prénom sur place, avec Annuler */
 function editName(){
   const names=ls.get('names',[]),f=$('acName'),em0=$('acEm').textContent.trim();
-  f.innerHTML=`${names.length?`<div class="acnames">${names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<label>Prénom<input id="acNm" value="${esc(S.me)}" autocomplete="off"></label><label>Email<input id="acE" type="email" value="${esc(em0)}" autocomplete="email"></label><label>Nouveau mot de passe<input id="acP" type="password" minlength="8" placeholder="Laisser vide pour garder l'actuel" autocomplete="new-password"></label><div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
+  f.innerHTML=`${names.length?`<div class="acnames">${names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<label>Prénom<input id="acNm" value="${esc(S.me)}" autocomplete="off"></label><label>Identifiant ou email<input id="acE" value="${esc(em0.replace(/@kodas\.app$/,''))}" autocomplete="username" autocapitalize="none"></label><label>Nouveau mot de passe<input id="acP" type="password" minlength="8" placeholder="Laisser vide pour garder l'actuel" autocomplete="new-password"></label><div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
   f.hidden=false;$('acNm').focus();
   const close=()=>{f.hidden=true;f.innerHTML=''};
   const setName=n=>{S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;$('acAv').textContent=n[0].toUpperCase()};
   f.onsubmit=async e=>{e.preventDefault();
-    const n=$('acNm').value.trim(),em=$('acE').value.trim(),pw=$('acP').value;
+    const n=$('acNm').value.trim(),em=(v=>v&&!v.includes('@')?v+'@kodas.app':v)($('acE').value.trim().toLowerCase()),pw=$('acP').value;
     if(!n){$('acNm').focus();toast('Écris ton prénom');return}
-    const up={};if(em&&em!==em0)up.email=em;if(pw)up.password=pw;
-    if(Object.keys(up).length){const {error}=await sb.auth.updateUser(up);if(error){toast('Erreur : '+error.message);return}}
-    setName(n);close();toast(up.email?'Confirme le nouvel email avec le lien reçu':up.password?'Mot de passe changé':'Enregistré')};
+    const ch=em&&em!==em0.toLowerCase();
+    if(ch){const {error}=await sb.rpc('change_login',{new_email:em});if(error){toast('Erreur : '+error.message);return}await sb.auth.refreshSession();$('acEm').textContent=em}
+    if(pw){const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Erreur : '+error.message);return}}
+    setName(n);close();toast('Enregistré')};
   $('acNo').onclick=close;
   f.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>{$('acNm').value=x.dataset.name});
 }
