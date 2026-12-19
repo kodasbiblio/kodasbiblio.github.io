@@ -24,7 +24,7 @@ const store={
 };
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
 async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
-const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
+const sync=(t,c)=>{$('eqDot').style.background=c;$('eqDot').title=t};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY)TODAY=d
   try{await Promise.all([loadStock(),loadMsgs()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
