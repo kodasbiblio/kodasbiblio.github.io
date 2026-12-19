@@ -233,7 +233,6 @@ function bind(){
     if(b.hasAttribute('data-fold')){const f=document.documentElement.classList.toggle('fold');ls.set('fold',f);nav();return}
     setTab(b.dataset.tab)});
   $('eqWho').addEventListener('click',editName);
-  $('acBack').addEventListener('click',()=>$('acNo')?.click());
   $('pushSw')?.addEventListener('change',e=>e.target.checked?enablePush():disablePush());
   const root=$('eq');
   root.addEventListener('click',async e=>{

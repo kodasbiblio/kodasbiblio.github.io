@@ -39,7 +39,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .acct>a,.acct>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:inherit;font:500 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
 .acct>[hidden]{display:none}
 .acname{padding:4px 8px 8px}
-.acback,.actt{display:none}.acct .ach>.acback{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;border:0;background:var(--cr);color:var(--ink);cursor:pointer}.acct .ach>.acback svg{color:var(--ink)}.actt{flex:1;font-size:16px}
+.acback,.actt{display:none}.acct .ach>.acback{align-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;border:0;background:var(--cr);color:var(--ink);cursor:pointer}.acct .ach>.acback svg{color:var(--ink)}.actt{flex:1;font-size:16px}
 .acct:has(#acName:not([hidden])) :is(.av,.acid){display:none}.acct:has(#acName:not([hidden])) :is(.acback,.actt){display:flex}.acct:has(#acName:not([hidden]))>:not(.ach,#acName){display:none}
 .acname input{width:100%;box-sizing:border-box}.acname label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
 .acnames{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.acnames button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:600 14px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
@@ -463,6 +463,7 @@ $('acct').addEventListener('toggle',()=>$('acAv').textContent=($('eqWho').textCo
 {const H=document.documentElement,T=$('acTh');T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;
 T.addEventListener('change',e=>{const v=e.target.value;if(v)H.dataset.theme=v;else delete H.dataset.theme;try{localStorage.setItem('kodas-admin-theme',v)}catch(er){}})}
 $('acct').addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('#eqWho,#acName,#acBack'))$('acct').hidePopover()});
+$('acBack').addEventListener('click',()=>{const f=$('acName');f.hidden=true;f.innerHTML=''});
 $('out').addEventListener('click',async()=>{localStorage.removeItem('kodas-role');await sb.auth.signOut();location.reload()});
 
 async function start(){
