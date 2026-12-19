@@ -1624,10 +1624,10 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 $('jour').min=iso(now);if(!$('jour').value)$('jour').value=iso(now);
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const isMsg=()=>!document.querySelector('input[name=type]:checked');
-const text=()=>{
+const text=send=>{
   const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
   const mot=$('mot').value.trim(),nom=$('nom').value.trim()||'…',tel=$('tel').value.trim();
-  if(isMsg())return `Bonjour Kodas ! ${mot||'…'}\n${nom}${tel?' · '+tel:''}`;
+  if(isMsg())return `Bonjour Kodas ! ${mot||'…'}`+(send?'':`\n${nom}${tel?' · '+tel:''}`);
   const [y,m,d]=($('jour').value||iso(now)).split('-').map(Number);
   const dt=new Date(y,m-1,d);
   return `Bonjour Kodas ! Réservation pour : ${t.toLowerCase()}\nPrénom : ${nom}${tel?'\nTél : '+tel:''}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
@@ -1647,7 +1647,7 @@ $('send').addEventListener('click',async()=>{
   const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
   const data=msg?{}:{type:t,jour:$('jour').value,heure:$('heure').value,personnes:$('pers').value,note:mot};
   $('send').disabled=true;$('rmsg').textContent='Envoi…';
-  const ok=await sendMsg({kind:msg?'message':'reservation',name:nom,phone:tel,body:text(),data});
+  const ok=await sendMsg({kind:msg?'message':'reservation',name:nom,phone:tel,body:text(1),data});
   $('send').disabled=false;
   if(ok){$('mot').value='';prev()}
   $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Réessaie.';
