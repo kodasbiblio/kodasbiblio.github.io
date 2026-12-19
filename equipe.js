@@ -188,6 +188,7 @@ function sheet(){
   const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.table)}</h2><button id="closeS" aria-label="Fermer">Fermer</button></div>
+  <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
   <input id="onote" placeholder="Note (sans sucre, à emporter…)" value="${esc(c.note||'')}">
@@ -238,6 +239,7 @@ function bind(){
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
     if(d.table!==undefined){openTable(d.table);return}
+    if(b.id==='whoS'){askName(()=>sheet());return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
     if(d.add){const mi=menu().find(i=>i.id===d.add);const ex=S.cart.items.find(i=>i.id===mi.id);ex?ex.qty++:S.cart.items.push({id:mi.id,name:mi.name,price:+mi.price,qty:1});S.cart.note=$('onote').value;sheet();return}
