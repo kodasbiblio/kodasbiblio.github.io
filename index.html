@@ -383,7 +383,8 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .pdj i{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:var(--jaune);color:var(--vert);font-style:normal;font-size:20px;transition:background-color .2s,translate .2s}
 @media(hover:hover){.pdj:hover i{background:color-mix(in oklab,var(--jaune) 82%,white);translate:4px 0}}
 .pdj:focus-visible{outline:3px solid var(--jaune);outline-offset:4px;border-radius:12px}
-@media(min-width:768px){.pdj{padding:40px 24px 0}}
+.psep{width:calc(100% - 32px);max-width:928px;margin:24px auto 0;border:0;border-top:1px solid var(--trait-entete)}
+@media(min-width:768px){.pdj{padding:40px 24px 0}.psep{width:calc(100% - 48px);max-width:912px;margin-top:40px}}
 .btn.galbtn{width:auto;margin:20px 16px 0;min-height:48px;border-radius:99px;font-size:15px} /* comme « Y aller » / « Laisser un avis » */
 .galerie{max-width:960px;margin-inline:auto;padding:40px 0 0}
 .galerie h2{margin:0 16px 16px;font-size:clamp(28px,5vw,44px);font-weight:800}
@@ -841,6 +842,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     <div class="hero-txt"><div class="sep"><button type="button" class="ico" data-i="0" aria-label="Café"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></button><button type="button" class="ico" data-i="1" aria-label="Livres"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></button><button type="button" class="ico" data-i="2" aria-label="Coworking"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9H5zM3 18h18"/></svg></button></div><h1><span id="heroT">Café, livres</span> <b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p><button type="button" class="go" id="go">Commencer<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
   <div class="rideau">
   <a class="pdj" href="#petit-dej"><span><small>Petit-déj · 9h30 – 14h</small>Compose ton duo dès 4,5 DT</span><i aria-hidden="true">→</i></a>
+  <hr class="psep">
   <section class="galerie" aria-labelledby="galT">
     <h2 id="galT">Chez Kodas, en vrai</h2>
     <div class="gal">
