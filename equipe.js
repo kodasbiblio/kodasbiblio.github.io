@@ -64,7 +64,7 @@ const openOrders=()=>S.orders.filter(o=>o.status==='open');
 function stats(list){
   const paid=list.filter(o=>o.status==='paid');
   const ca=paid.filter(o=>o.method!=='offert').reduce((a,o)=>a+sum(o),0);
-  const by={especes:0,carte:0,offert:0};paid.forEach(o=>by[o.method]=(by[o.method]||0)+sum(o));
+  const by={especes:0,offert:0};paid.forEach(o=>by[o.method]=(by[o.method]||0)+sum(o));
   const it={};paid.forEach(o=>o.items.forEach(i=>{it[i.name]=it[i.name]||{q:0,v:0};it[i.name].q+=i.qty;it[i.name].v+=i.qty*i.price}));
   const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v);
   return {paid,ca,by,top,n:paid.length,avg:paid.length?ca/Math.max(1,paid.filter(o=>o.method!=='offert').length):0};
@@ -88,7 +88,6 @@ V.caisse=()=>{
   <div class="kpis"><div class="kpi big"><span>Chiffre d'affaires</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Commandes</span><b>${st.n}</b></div><div class="kpi"><span>Ticket moyen</span><b>${fmt(st.avg)}</b></div></div>
   <div class="card"><h3 style="margin-top:0">Par paiement</h3>
    <div class="row"><span class="grow">Espèces</span><b>${fmt(st.by.especes)}</b></div>
-   <div class="row"><span class="grow">Carte / TPE</span><b>${fmt(st.by.carte)}</b></div>
    <div class="row"><span class="grow">Offert <small>non compté dans le CA</small></span><b>${fmt(st.by.offert)}</b></div></div>
   ${d?`<div class="card"><h3 style="margin-top:0">Tiroir espèces</h3>
    <div class="grid2"><div><label class="note" for="fond">Fond de caisse (DT)</label><input id="fond" inputmode="decimal" value="${+d.fond||0}"></div><div><label class="note">Dépenses du jour</label><div style="padding:10px 0;font-weight:600">${fmt(dep)}</div></div></div>
@@ -97,7 +96,7 @@ V.caisse=()=>{
    <button id="addDep" style="margin-top:8px;width:100%">Ajouter la dépense</button>
    <div class="total"><span>Espèces attendues</span><span>${fmt((+d.fond||0)+st.by.especes-dep)}</span></div></div>`:''}
   <div class="card"><h3 style="margin-top:0">Meilleures ventes</h3>${st.top.length?`<div class="bars">${st.top.slice(0,8).map(([n,v])=>`<div class="b"><div class="track"><div class="fill" style="width:${Math.max(4,v.v/max*100)}%"></div><span class="lbl">${esc(n)} × ${v.q}</span></div><span class="v">${fmt(v.v)}</span></div>`).join('')}</div>`:'<p class="note">Aucune vente encaissée pour ce jour.</p>'}</div>
-  <div class="card"><h3 style="margin-top:0">Commandes encaissées</h3>${st.paid.sort((a,b)=>b.paidAt-a.paidAt).map(o=>`<div class="row"><div class="grow">${esc(o.table)}<small>${new Date(o.paidAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${o.method==='carte'?'Carte':o.method==='offert'?'Offert':'Espèces'}${o.paidBy?' · '+esc(o.paidBy):''}</small></div><b>${fmt(sum(o))}</b></div>`).join('')||'<p class="note">Rien pour l\'instant.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Commandes encaissées</h3>${st.paid.sort((a,b)=>b.paidAt-a.paidAt).map(o=>`<div class="row"><div class="grow">${esc(o.table)}<small>${new Date(o.paidAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${o.method==='offert'?' · Offert':o.method==='especes'?' · Espèces':''}${o.paidBy?' · '+esc(o.paidBy):''}</small></div><b>${fmt(sum(o))}</b></div>`).join('')||'<p class="note">Rien pour l\'instant.</p>'}</div>
   <button class="acc" id="copyZ" style="width:100%">Copier le résumé de la journée</button>`;
 };
 V.stock=()=>{
@@ -292,7 +291,7 @@ function askName(after){
 }
 async function copyZ(){
   const list=S.caisseDay===TODAY?S.orders:(S.caisseOrders||[]);const st=stats(list);
-  const txt=`KODAS · Caisse du ${S.caisseDay}\nCA : ${fmt(st.ca)} (${st.n} commandes, ticket moyen ${fmt(st.avg)})\nEspèces : ${fmt(st.by.especes)} · Carte : ${fmt(st.by.carte)} · Offert : ${fmt(st.by.offert)}\nTop : ${st.top.slice(0,5).map(([n,v])=>n+' ×'+v.q).join(', ')}`;
+  const txt=`KODAS · Caisse du ${S.caisseDay}\nCA : ${fmt(st.ca)} (${st.n} commandes, ticket moyen ${fmt(st.avg)})\nEspèces : ${fmt(st.by.especes)} · Offert : ${fmt(st.by.offert)}\nTop : ${st.top.slice(0,5).map(([n,v])=>n+' ×'+v.q).join(', ')}`;
   try{await navigator.clipboard.writeText(txt);toast('Résumé copié')}catch{toast('Copie impossible ici')}
 }
 
