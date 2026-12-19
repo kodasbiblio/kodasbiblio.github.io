@@ -437,7 +437,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
 /* « Comme d'hab ? » : un petit ticket crème comme la fiche commande, lignes de carte de café (nom ··· prix +) */
 .hab{display:grid;gap:2px;margin:14px 16px 32px;padding:14px 16px 16px;border-radius:14px;background:var(--creme);color:var(--vert);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-.hhd{margin:0 0 2px;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in oklab,var(--vert) 62%,var(--creme))}
+.hhd{display:flex;align-items:center;justify-content:space-between;margin:0 0 2px;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in oklab,var(--vert) 62%,var(--creme))}
 .hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:600 16px var(--texte);text-align:left;cursor:pointer}
 .hl i{flex:1;min-width:16px;border-bottom:2px dotted color-mix(in oklab,var(--vert) 28%,var(--creme));translate:0 5px} /* tout centré sur le cercle ; pointillés redescendus au pied des lettres */
 .hl b{font:500 14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
@@ -467,6 +467,8 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
 html.suivant :is(.papier .mode,.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
+.hx{width:32px;height:32px;margin:-8px -8px -8px 0;padding:6px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.hx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(hover:hover){.hx:hover{background:color-mix(in oklab,currentColor 12%,transparent)}}
 #cLines .hab{margin:14px 0 0;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:1px dashed var(--trait);color:var(--encre)}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
@@ -1413,14 +1415,18 @@ const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||[]}catch(e)
 const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
 const habits=()=>{const C={};hist().forEach(o=>[...new Map(o.map(c=>[c.n,c])).values()].forEach(c=>{(C[c.n]=C[c.n]||{...c,k:0}).k++}));
   return Object.values(C).filter(c=>c.k>=2).sort((a,b)=>b.k-a.k).slice(0,4)};
-const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?</p>${H.map((c,i)=>`<button type="button" class="hl" data-h="${i}" aria-label="Ajouter ${esc(c.n)}, ${fp(c.p)} DT"><span>${esc(c.n)}</span><i></i><b>${fp(c.p)} DT</b><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg></button>`).join('')}`
+/* « Comme d'hab ? » se ferme (×) ; il revient seulement si les habitudes changent */
+const HABX_K='kodas-hab-off',habKey=H=>H.map(c=>c.n).join('|');
+const habVis=()=>{const H=habits();try{return H.length&&localStorage.getItem(HABX_K)===habKey(H)?[]:H}catch(e){return H}};
+const habOff=()=>{try{localStorage.setItem(HABX_K,habKey(habits()))}catch(e){}drawCart();$('cRep').innerHTML=''};
+const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?<button type="button" class="hx" data-hx aria-label="Masquer « Comme d'hab ? »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></p>${H.map((c,i)=>`<button type="button" class="hl" data-h="${i}" aria-label="Ajouter ${esc(c.n)}, ${fp(c.p)} DT"><span>${esc(c.n)}</span><i></i><b>${fp(c.p)} DT</b><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg></button>`).join('')}`
   +(H.length>1?`<button type="button" class="hall" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'} · ${money(H.reduce((a,c)=>a+ +c.p,0))} DT</button>`:'')+'</div>';
 const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
   const sv=suivi(),recu=!!sv&&!cartN();document.documentElement.classList.toggle('suivant',recu);
-  $('cLines').innerHTML=(recu?suiviHtml(sv):sv?`<p class="smini">Commande envoyée : <b>${TAMP[sv.st]}</b></p>`:'')+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):'')));
+  $('cLines').innerHTML=(recu?suiviHtml(sv):sv?`<p class="smini">Commande envoyée : <b>${TAMP[sv.st]}</b></p>`:'')+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1430,7 +1436,7 @@ const drawCart=()=>{
   $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
   drawCartBar();
 };
-$('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h){onHab(b);return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
+$('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-hx')){habOff();return}if(b.dataset.h){onHab(b);return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
 $('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
@@ -1592,14 +1598,14 @@ const drawVue=()=>{
   $('cTitre').innerHTML=CS.s||CS.c>=0?'<button type="button" class="cret" data-back><span aria-hidden="true">←</span> Retour</button>':'La carte'};
 const drawCarte=()=>{
   drawMode();
-  {const H=habits();$('cRep').innerHTML=H.length?habHtml(H):''}
+  {const H=habVis();$('cRep').innerHTML=H.length?habHtml(H):''}
   drawMoment();
   $('cOffres').innerHTML=OFFERS.length?`<h3>Les offres du moment</h3>`+OFFERS.map(o=>`<div class="offre">${o.k?`<small>${esc(o.k)}</small>`:''}<b>${esc(o.t)}${o.p?`<span>${esc(o.p)}</span>`:''}</b>${o.s?`<p>${esc(o.s)}</p>`:''}</div>`).join(''):'';
   $('cSigs').innerHTML=SIGS.length?`<h3>Nos signatures</h3>`+SIGS.map(([n,p,d,img,from])=>from?row(n,'',d,img,0,'').replace('<span> DT</span>',`<span>dès ${fp(p)} DT</span>`):row(n,p,d,img,0,addAttr(n,p))).join(''):'';
   const G={};MENU.forEach((m,i)=>(G[grpOf(m)]=G[grpOf(m)]||[]).push([m,i]));
   $('cNav').innerHTML=[...GRP.map(g=>g[0]),'Et aussi'].filter(k=>G[k]).map(k=>`<h3>${esc(k)}</h3>`+G[k].map(([m,i])=>`<button type="button" data-c="${i}">${esc(m.c)}</button>`).join('')).join('');
   drawVue()};
-$('cRep').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)onHab(b)});
+$('cRep').addEventListener('click',e=>{if(e.target.closest('[data-hx]')){habOff();return}const b=e.target.closest('[data-h]');if(b)onHab(b)});
 /* ajouter (+) depuis la carte, les signatures ; duos et extras du petit-déj depuis la catégorie Petit-déj */
 /* toucher la ligne d'un produit = toucher son + (carte, signatures, recherche, petit-déj) */
 $('v-carte').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const it=e.target.closest('.item');const b=it&&it.querySelector('.add');if(b)b.click()});
