@@ -11,7 +11,7 @@ const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('kodas-'+k,JSON.stringify(v))}catch{}}};
 
 let sb, CTX, toast;
-const S={tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),me:ls.get('me',''),stock:{},open:null};
+const S={tDel:{},msgs:[],msgF:'new',tab:(t=>t==='gestion'?'tables':t)(ls.get('tab','tables')),me:ls.get('me',''),stock:{},open:null};
 const tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const writeErr=e=>{toast('Pas enregistré : '+(e?.message||'réessaie'));console.warn(e)};
@@ -42,8 +42,8 @@ function live(){
 }
 
 // ---------- nav ----------
-const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',carte:'<path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/>',offres:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const TABS=[['tables','Tables'],['messages','Messages'],['carte','La carte'],['offres','Offres'],['stock','Stock'],['gestion','Réglages']];
+const IC={horaires:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',infos:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',reglages:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/>',messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',carte:'<path d="M5 3v18M5 8h4V3M15 3c-2 0-3 3-3 6s1 4 3 4v8M15 3c2 0 3 3 3 6s-1 4-3 4"/>',offres:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const TABS=[['tables','Tables'],['messages','Messages'],['carte','La carte'],['offres','Offres'],['stock','Stock'],['horaires','Horaires'],['infos','Page Infos'],['reglages',"Accueil de l'app"]];
 const shown=()=>S.msgs;
 const msgs=()=>shown().filter(m=>m.kind!=='commande'); // onglet Messages : seulement ce qui vient de #reserver (réservations, messages)
 const unread=()=>msgs().filter(m=>m.status==='new').length;
@@ -287,10 +287,10 @@ function askName(after){
 }
 
 return {
-  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!TABS.some(([k])=>k===S.tab))S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
-  pre(){CTX={};$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
+  pre(){CTX={};const g=!V[S.tab];$('eq').hidden=g;$('gestion').hidden=!g;render()},
   refresh:()=>render(),close:closeEq,go:t=>setTab(t)
 };
 })();

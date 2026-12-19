@@ -233,8 +233,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .app{padding:0 0 24px 220px}.eq{padding-bottom:24px}
   .bnav{inset:0 auto 0 0;width:220px;display:flex!important;flex-direction:column;gap:4px;padding:16px 12px;border-top:0;border-right:1px solid var(--line)}
   .bnav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;font-size:15px}
-  .bnav button[data-tab=gestion]{margin-top:auto}
-  :is(.bnav button[data-tab=carte],.bnav button[data-tab=stock]){margin-top:13px}:is(.bnav button[data-tab=carte],.bnav button[data-tab=stock])::before{content:'';position:absolute;top:-9px;left:14px;right:14px;border-top:1px solid var(--line)}
+  :is(.bnav button[data-tab=carte],.bnav button[data-tab=stock],.bnav button[data-tab=horaires]){margin-top:13px}:is(.bnav button[data-tab=carte],.bnav button[data-tab=stock],.bnav button[data-tab=horaires])::before{content:'';position:absolute;top:-9px;left:14px;right:14px;border-top:1px solid var(--line)}
   .bnav .bdg{position:static;margin-left:auto;order:2}
   /* menu réduit : icônes seules (choix retenu) */
   .bnav .fold{display:flex!important;order:-1;margin-bottom:8px;color:var(--mut)}
@@ -310,12 +309,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
  <div id="gestion" hidden>
   <section class="pad" id="t-home">
     <h2 style="margin:8px 0 4px">Réglages</h2>
-    <p class="sec">Rarement</p>
-    <div class="list">
-      <button data-t="horaires"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horaires</button>
-      <button data-t="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Page Infos</button>
-      <button data-t="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>Accueil de l'app<small>Fermeture, annonce, grande photo, réservations, Instagram, tables</small></button>
-    </div>
   </section>
 
   <section class="pad" id="t-menu" hidden>
@@ -333,13 +326,11 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   </section>
 
   <section class="pad" id="t-horaires" hidden>
-    <button class="back" data-home>← Réglages</button>
     <div class="card" id="hours"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn" id="saveHours">Enregistrer les horaires</button>
   </section>
 
   <section class="pad" id="t-reglages" hidden>
-    <button class="back" data-home>← Réglages</button>
     <div class="card">
       <h3>Le café aujourd'hui</h3>
       <label class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></label>
@@ -366,7 +357,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 
   <section class="pad" id="t-infos" hidden>
-    <button class="back" data-home>← Réglages</button>
     <p class="msg">Les blocs de la page « Infos » de l'app (les horaires sont dans l'onglet Horaires).</p>
     <div class="card" id="infos"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addInfo">+ Ajouter un bloc</button>
@@ -442,7 +432,7 @@ async function start(){
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       setTables:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
-      onTab:t=>{const g=['gestion','carte','offres'].includes(t);$('eq').hidden=g;$('gestion').hidden=!g;if(g)page(t==='carte'?'menu':t==='offres'?'offres':'home');firstTab=false}});}
+      onTab:t=>{const g=['gestion','carte','offres','horaires','infos','reglages'].includes(t);$('eq').hidden=g;$('gestion').hidden=!g;if(g)page(t==='carte'?'menu':t==='gestion'?'home':t);firstTab=false}});}
   await loadAll();
 }
 let eqStarted=false,adminLoaded=false;
