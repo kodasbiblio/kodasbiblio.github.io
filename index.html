@@ -675,7 +675,7 @@ html:has(#cart.on){overflow:hidden}
   #cart>.papier{padding-top:12px}
   #cart .poignee{display:block;justify-self:center;width:40px;height:5px;margin:0 0 4px;border-radius:3px;background:color-mix(in oklab,var(--vert) 30%,var(--creme))}
 }
-#cart>.papier{width:100%;max-width:560px;max-height:90svh;border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#cart>.papier{width:100%;max-width:560px;max-height:90svh;min-height:min(70svh,560px);border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(min-width:768px) and (max-width:1023px){
   #cart{align-items:stretch;justify-content:flex-end}
   #cart>.papier{width:380px;max-width:none;max-height:none;height:100%;border-radius:0}
@@ -685,7 +685,7 @@ html:has(#cart.on){overflow:hidden}
   #cart{align-items:center}
   #cart>.papier{border-radius:6px;padding-bottom:20px}
   .fiche{display:block;position:sticky;top:calc(var(--stick) + 16px);align-self:start}
-  .fiche>.papier{max-height:calc(100vh - var(--stick) - 24px);gap:10px;border-radius:4px}
+  .fiche>.papier{max-height:calc(100vh - var(--stick) - 24px);min-height:min(560px,calc(100vh - var(--stick) - 24px));gap:10px;border-radius:4px}
   .fiche .fcorps{overscroll-behavior:auto} /* colonne à côté de la carte : en bout de liste, la molette continue sur la page */
   .fiche .fclose{display:none}
   /* fiche rangée : la grille prend la place, il reste un onglet papier au bord droit */
