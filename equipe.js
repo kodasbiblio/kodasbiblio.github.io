@@ -73,17 +73,27 @@ const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
 
 // ---------- vues ----------
 const V={};
-/* commandes de l'app encore à accepter ou en préparation : visibles aussi dans Tables (pas seulement dans Messages) */
+/* commandes de l'app encore à accepter ou en préparation : elles colorent la tuile de leur table */
 const appOrders=()=>S.msgs.filter(m=>m.kind==='commande'&&['sent','preparing'].includes(m.order_status)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-const pendingFor=t=>appOrders().find(m=>m.order_status==='sent'&&knownTable(m.data||{})===t);
-const appCard=m=>{const d=m.data||{};return `<div class="acard"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(knownTable(d)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
+const appTable=m=>{const d=m.data||{};return d.order_id&&S.orders.find(o=>o.id===d.order_id)?.table||knownTable(d)}; // acceptée : la table choisie ; sinon celle tapée par le client
+const appFor=t=>{const A=appOrders().filter(m=>appTable(m)===t);return A.find(m=>m.order_status==='sent')||A[0]};
+const first=n=>String(n||'Client').split(' ')[0];
+const appCard=m=>{const d=m.data||{};return `<div class="acard"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(appTable(m)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
   <p class="note">${(d.items||[]).map(i=>esc(i.q+' × '+i.n)).join(', ')}${d.note?' · '+esc(d.note):''}</p>${ordAct(m)}</div>`};
+const GO='<span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>';
+/* état d'une tuile, par ordre d'urgence : à accepter (jaune) → en préparation (crème, le papier du ticket) → à encaisser (vert) → libre */
+const tileHtml=(t,op)=>{const o=op.find(o=>o.table===t),a=appFor(t),k=a?.order_status,sel=t===S.open?' sel':'',n=o?o.items.reduce((x,i)=>x+i.qty,0):0;
+  const [cls,lab,amt]=k==='sent'?['st-acc','À accepter · '+esc(first(a.name)),fmt(a.data?.total)]:k==='preparing'?['st-prep','En préparation',o?fmt(sum(o)):'']:o?['busy',`${n} article${n>1?'s':''} · ${ago(o.createdAt)}`,fmt(sum(o))]:['','Libre',''];
+  return `<button class="tbl ${cls}${sel}" data-table="${esc(t)}">${GO}<span class="n">${esc(t)}</span>${amt?`<span class="amt">${amt}</span>`:''}<span class="s">${lab}</span></button>`};
+/* commande de l'app sans table reconnue (à emporter…) : sa propre tuile jaune ; la toucher fait choisir la table en acceptant */
+const orphanHtml=m=>{const d=m.data||{};return `<button class="tbl st-acc" data-macc="${m.id}">${GO}<span class="n">${d.mode==='sur place'?'Sur place':'À emporter'}</span><span class="amt">${fmt(d.total)}</span><span class="s">À accepter · ${esc(first(m.name))}</span></button>`};
 V.tables=()=>{
-  const op=openOrders(),st=stats(S.orders),ao=S.tEdit?[]:appOrders();
+  const op=openOrders(),st=stats(S.orders),T=[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))];
+  const orph=appOrders().filter(m=>m.order_status==='sent'&&!T.includes(appTable(m)));
   return `<div class="vhd"><h2>Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
-  ${ao.length?`<section class="appq"><h3>Commandes de l'app <span class="note">${ao.filter(m=>m.order_status==='sent').length} à accepter</span></h3><div class="alist">${ao.map(appCard).join('')}</div></section>`:''}
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${pendingFor(t)?'<em class="anew">+ commande à accepter</em>':`${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}`}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="s">${pendingFor(t)?'<em class="anew">Commande à accepter</em>':'Libre'}</span></button>`}).join('')}</div>`;
+  ${S.tEdit?'':'<p class="legend"><span><i class="l-free"></i>Libre</span><span><i class="l-acc"></i>À accepter</span><span><i class="l-prep"></i>En préparation</span><span><i class="l-busy"></i>À encaisser</span></p>'}
+  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':orph.map(orphanHtml).join('')+T.map(t=>tileHtml(t,op)).join('')}</div>`;
 };
 /* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
 const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
@@ -243,7 +253,7 @@ function sheet(){
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))],ed=CTX.setTables&&tables().includes(c.table),inCart=id=>c.items.find(i=>i.id===id)?.qty||0;
   /* ticket crème (comme la fiche commande du site) : lignes « nom ··· prix », bord perforé ; la carte à côté (ordinateur) ou en dessous (téléphone) */
   (T||$('eqSheetIn')).innerHTML=`<div class="tk-head">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
-  ${pendingFor(c.table)?`<div class="tk-app">${appCard(pendingFor(c.table))}</div>`:''}
+  ${appFor(c.table)?`<div class="tk-app">${appCard(appFor(c.table))}</div>`:''}
   <section class="tk" aria-label="Commande de ${esc(c.table)}">
     <p class="tk-eye">Commande${c.items.length?` · ${c.items.reduce((a,i)=>a+i.qty,0)} article${c.items.reduce((a,i)=>a+i.qty,0)>1?'s':''}`:''}</p>
     ${c.items.length?c.items.map((i,k)=>`<div class="tl"><span class="tn">${esc(i.name)}</span><i></i><span class="tp">${fmt(i.price*i.qty)}</span><span class="tq"><button data-q="${k}" data-d="-1" aria-label="Un ${esc(i.name)} de moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Un ${esc(i.name)} de plus">+</button></span></div>`).join(''):'<p class="tk-empty">Touche un produit de la carte pour l\'ajouter.</p>'}
