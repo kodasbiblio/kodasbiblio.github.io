@@ -11,7 +11,7 @@ const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('kodas-'+k,JSON.stringify(v))}catch{}}};
 
 let sb, CTX, toast;
-const S={tDel:{},msgs:[],msgF:'new',tab:(t=>t==='gestion'?'tables':t)(ls.get('tab','tables')),me:ls.get('me',''),stock:{},open:null};
+const S={tDel:{},mDel:{},msgs:[],msgF:'new',tab:(t=>t==='gestion'?'tables':t)(ls.get('tab','tables')),me:ls.get('me',''),stock:{},open:null};
 const tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const writeErr=e=>{toast('Pas enregistré : '+(e?.message||'réessaie'));console.warn(e)};
@@ -81,14 +81,17 @@ V.tables=()=>{
 /* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
 const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
 const tTile=t=>{const p=S.tDel[t],n=`<span class="n">${esc(t)}</span>`;
-  return p?`<div class="tbl del" data-name="${esc(t)}" style="--d:${left(p)-DEL_MS}ms">${n}<button class="tundo" data-tundo="${esc(t)}">Annuler <b>${Math.ceil(left(p)/1000)}s</b></button></div>`
+  return p?`<div class="tbl del" data-name="${esc(t)}" style="--d:${left(p)-DEL_MS}ms">${n}<button class="tundo" data-tundo="${esc(t)}">Annuler <b data-at="${p.at}">${Math.ceil(left(p)/1000)}s</b></button></div>`
   :`<div class="tbl" data-name="${esc(t)}"><span class="n" data-tren="${esc(t)}" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer">${esc(t)}</span><div class="tact"><span class="tmove" data-tmove title="Glisser pour déplacer" aria-label="Déplacer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><button class="tview" data-table="${esc(t)}" aria-label="Ouvrir ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="tbin" data-tdel="${esc(t)}" aria-label="Supprimer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div></div>`};
 function delTable(t){
   if(tables().filter(x=>!S.tDel[x]).length<2){toast('Garde au moins une table');return}
   S.tDel[t]={at:Date.now()+DEL_MS,id:setTimeout(()=>{delete S.tDel[t];CTX.setTables(tables().filter(x=>x!==t)).then(render,writeErr)},DEL_MS)};
-  if(!S.tTick)S.tTick=setInterval(()=>{if(!Object.keys(S.tDel).length){clearInterval(S.tTick);S.tTick=0;return}
-    document.querySelectorAll('[data-tundo]').forEach(b=>{const p=S.tDel[b.dataset.tundo];if(p)b.querySelector('b').textContent=Math.ceil(left(p)/1000)+'s'})},200);
-  render()}
+  tick();render()}
+/* compte à rebours des « Annuler Xs » (tables et messages) */
+const tick=()=>{if(!S.tTick)S.tTick=setInterval(()=>{if(!Object.keys(S.tDel).length&&!Object.keys(S.mDel).length){clearInterval(S.tTick);S.tTick=0;return}
+  document.querySelectorAll('b[data-at]').forEach(b=>b.textContent=Math.ceil(left({at:+b.dataset.at})/1000)+'s')},200)};
+/* message : « Supprimer » → « Annuler 5s » avec fond qui se vide, puis suppression */
+function delMsg(id){S.mDel[id]={at:Date.now()+DEL_MS,id:setTimeout(async()=>{delete S.mDel[id];try{await chk(sb.from('messages').delete().eq('id',id));S.msgs=S.msgs.filter(m=>m.id!=id);badge()}catch(er){writeErr(er)}render()},DEL_MS)};tick();render()}
 V.stock=()=>{
   const l=stockList();const low=lowStock();
   return `<div class="vhd"><h2>Stock</h2></div>
@@ -107,14 +110,14 @@ const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'
   :`<p class="note">${st==='ready'?'✓ Prête, le client est prévenu':'Refusée, le client est prévenu'}</p>`};
 V.messages=()=>{
   const M=msgs(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
-  const card=m=>{const items=`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
-    return `<div class="card mcard ${m.status}">
+  const card=m=>{const p=S.mDel[m.id],items=`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
+    return `<div class="card mcard ${m.status}${p?' del" style="--d:'+(left(p)-DEL_MS)+'ms':''}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
-      <div class="btns">${m.phone?`<a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
+      ${p?`<button class="tundo" data-mundo="${m.id}">Annuler <b data-at="${p.at}">${Math.ceil(left(p)/1000)}s</b></button>`:`<div class="btns">${m.phone?`<a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
-      <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
+      <button class="dan" data-mdel="${m.id}">Supprimer</button></div>`}</div>`};
   return `<div class="vhd"><h2>Messages</h2></div>
   <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${M.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${M.length})</button></div>
   ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations et messages envoyés depuis « Réserver » arrivent ici.</p>'}`;
@@ -257,7 +260,8 @@ function bind(){
     if(d.mready){setMsg(d.mready,{order_status:'ready',status:'done'});toast('Le client voit « Prête »');return}
     if(d.mref){refuseDlg(S.msgs.find(x=>x.id==d.mref));return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
-    if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
+    if(d.mdel){delMsg(d.mdel);return}
+    if(d.mundo){clearTimeout(S.mDel[d.mundo]?.id);delete S.mDel[d.mundo];render();return}
   });
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
