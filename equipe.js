@@ -280,7 +280,7 @@ function bind(){
 function closeEq(){S.open=null;markSel();$('tDet')?.remove();$('eqSheet').classList.remove('on','full')}
 /* menu du compte : « Modifier » ouvre le prénom sur place, avec Annuler */
 function editName(){
-  const names=ls.get('names',[]),f=$('acName'),em0=$('acEm').textContent.trim();
+  const names=ls.get('names',[]),f=$('acName'),em0=$('acEm').dataset.em||'';
   f.innerHTML=`${names.length?`<div class="acnames">${names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<label>Prénom<input id="acNm" value="${esc(S.me)}" autocomplete="off"></label><label>Identifiant ou email<input id="acE" value="${esc(em0.replace(/@kodas\.app$/,''))}" autocomplete="username" autocapitalize="none"></label><label>Nouveau mot de passe<input id="acP" type="password" minlength="8" placeholder="Laisser vide pour garder l'actuel" autocomplete="new-password"></label><div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
   f.hidden=false;$('acNm').focus();
   const close=()=>{f.hidden=true;f.innerHTML=''};
@@ -289,7 +289,7 @@ function editName(){
     const n=$('acNm').value.trim(),em=(v=>v&&!v.includes('@')?v+'@kodas.app':v)($('acE').value.trim().toLowerCase()),pw=$('acP').value;
     if(!n){$('acNm').focus();toast('Écris ton prénom');return}
     const ch=em&&em!==em0.toLowerCase();
-    if(ch){const {error}=await sb.rpc('change_login',{new_email:em});if(error){toast('Erreur : '+error.message);return}await sb.auth.refreshSession();$('acEm').textContent=em}
+    if(ch){const {error}=await sb.rpc('change_login',{new_email:em});if(error){toast('Erreur : '+error.message);return}await sb.auth.refreshSession();window.KodasSetLogin(em)}
     if(pw){const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Erreur : '+error.message);return}}
     setName(n);close();toast('Enregistré')};
   $('acNo').onclick=close;

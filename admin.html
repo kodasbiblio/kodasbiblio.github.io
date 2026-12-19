@@ -415,6 +415,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ph=p=>!p?'':/^(https?:|img\/)/.test(p)?p:'img/'+p;
 const fp=p=>String(+p).replace('.',',');
+window.KodasSetLogin=em=>{$('acEm').dataset.em=em;$('acEm').textContent=em.replace(/@kodas\.app$/,'')}; // identifiant affiché sans @kodas.app
 const show=v=>['setup','login','newpw','noadmin','app'].forEach(x=>$('v-'+x).hidden=x!==v);
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)};
 
@@ -461,7 +462,7 @@ async function start(){
   if(recovering)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session){show('login');$('acBtn').hidden=true;return}
-  $('acBtn').hidden=false;$('acEm').textContent=session.user.email||'';
+  $('acBtn').hidden=false;window.KodasSetLogin(session.user.email||'');
   /* rôle retenu sur l'appareil : l'admin s'affiche tout de suite (menu compris) au lieu d'attendre le réseau,
      puis on vérifie en arrière-plan ; s'il a changé, on recharge */
   const role=async()=>{const {data:ok}=await sb.rpc('is_admin');return ok?'admin':''};
