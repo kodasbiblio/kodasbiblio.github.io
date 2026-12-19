@@ -236,7 +236,20 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#vide .fond b,#vide .flotte svg,#vide .z3::after,#vide .z5::after,#vide .tasse .vap{animation:none}}
 /* séparateur : trait — tasse · livre · ordi — trait */
 .sep{display:flex;align-items:center;gap:30px;max-width:760px;margin:0 0 36px}
-.sep svg:first-of-type{margin-left:36px}.sep svg:last-of-type{margin-right:36px}
+.hero-txt .sep{gap:10px}.sep .ico:first-of-type{margin-left:46px}.sep .ico:last-of-type{margin-right:46px}
+/* icônes du hero : un tap = une petite phrase tamponnée en dessous (au-dessus, la citation la cacherait), elle change à chaque tap */
+.sep{position:relative}
+.ico{display:grid;place-items:center;flex:none;min-width:56px;min-height:56px;padding:10px;border:0;background:none;color:inherit;transition:color .2s,scale .2s}
+.ico svg{display:block}
+@media(hover:hover){.ico:hover{color:var(--jaune)}}
+.ico:active{scale:.9}
+.tampon{position:absolute;left:50%;top:calc(100% + 14px);width:max-content;max-width:min(34ch,calc(100vw - 48px));margin:0;padding:7px 14px;
+  border:2px solid var(--jaune);border-radius:4px;background:var(--vert);color:var(--jaune);font:800 15px/1.3 var(--titre);text-wrap:balance;
+  translate:-50% 0;rotate:-3deg;opacity:0;pointer-events:none;transition:opacity .3s}
+.tampon.on{opacity:1}
+@media(min-width:768px){.tampon{font-size:17px;padding:8px 16px}}
+@media(prefers-reduced-motion:no-preference){.tampon.on{animation:tamponne .35s cubic-bezier(.3,1.6,.5,1)}}
+@keyframes tamponne{from{scale:1.35;rotate:-9deg;opacity:0}}
 .sep{filter:drop-shadow(0 0 5px var(--vert-nuit)) drop-shadow(0 1px 2px var(--vert-nuit))}
 .sep::before,.sep::after{content:"";flex:1;height:1.5px;background:currentColor;opacity:.9}
 .sep svg{width:36px;height:36px;flex:none;stroke-width:2}
@@ -638,7 +651,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="hero"><picture><img id="heroImg" src="img/hero.webp" alt="La salle de Kodas : mur peint, livres et petit-déjeuner tunisien" fetchpriority="high"></picture>
         <p class="citation" lang="ar" dir="rtl">هنا الفن حتى لا تقتلنا الحقيقة</p>
     <div class="tiers" aria-hidden="true"></div>
-    <div class="hero-txt"><div class="sep" role="img" aria-label="Café, biblio, coworking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9H5zM3 18h18"/></svg></div><h1><span id="heroT">Café, livres</span> <b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
+    <div class="hero-txt"><div class="sep"><button type="button" class="ico" data-i="0" aria-label="Café"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></button><button type="button" class="ico" data-i="1" aria-label="Livres"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></button><button type="button" class="ico" data-i="2" aria-label="Coworking"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9H5zM3 18h18"/></svg></button><p class="tampon" id="tampon" aria-live="polite"></p></div><h1><span id="heroT">Café, livres</span> <b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <section class="social" aria-labelledby="socialT">
     <p class="kick">Suis-nous</p>
     <h2 id="socialT">Kodas, aussi dans ton fil</h2>
@@ -1308,6 +1321,15 @@ const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'|
 fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
 <script>{/* 3 taps ou clics rapides sur la photo du hero : affiche/masque la grille du grillage */
 const h=document.querySelector('.hero');let n=0,t=0;h.addEventListener('pointerup',()=>{const now=Date.now();n=now-t<450?n+1:1;t=now;if(n===3){n=0;h.classList.toggle('voir-grille')}})}</script>
+<script>{/* icônes du hero : chaque tap tamponne la phrase suivante de l'icône */
+const P=[["Un café, deux pages, trois heures.","Ici, personne ne compte tes cafés.","Le meilleur marque-page, c'est une tasse."],
+["Un chapitre de plus ? Personne ne te presse.","Nos livres se lisent sur place, café à la main.","Prends un livre sur l'étagère, la table est à toi."],
+["Le wifi est gratuit, les idées sont à toi.","Ton bureau du jour t'attend.","Bosse ici, ça sent meilleur qu'au bureau."]];
+const T=document.getElementById('tampon'),n=[0,0,0];let t=0;
+document.querySelectorAll('.ico').forEach(b=>{
+  b.addEventListener('pointerup',e=>e.stopPropagation()); /* pas compté dans le triple tap de la grille */
+  b.addEventListener('click',()=>{const i=+b.dataset.i;T.textContent=P[i][n[i]++%P[i].length];
+    T.classList.remove('on');void T.offsetWidth;T.classList.add('on');clearTimeout(t);t=setTimeout(()=>T.classList.remove('on'),2600)})})}</script>
 <script>{/* header sur la photo tant que le hero est visible (accueil) */
 const H=document.querySelector('header'),hero=document.querySelector('.hero'),an=document.getElementById('annonce');let t=0;
 const run=()=>{t=0;const home=!!hero.offsetParent&&an.hidden,bas=hero.offsetHeight-H.offsetHeight;document.body.classList.toggle('photo',home&&scrollY<bas);
