@@ -53,10 +53,10 @@ function live(){
 
 // ---------- nav ----------
 const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',caisse:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h4M7 16h10"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee','Journée'],['gestion','Gestion']];
+const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee',"Aujourd'hui"],['stock','Stock'],['gestion','Réglages']];
 const unread=()=>S.msgs.filter(m=>m.status==='new').length;
-function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas équipe';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
-function nav(){const TT=TABS.filter(([k])=>!(CTX.staffOnly&&k==='gestion'));$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${k==='messages'&&unread()?`<i class="bdg">${unread()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
+function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
+function nav(){const TT=TABS.filter(([k])=>CTX.staffOnly?k!=='gestion':k!=='stock'),on=k=>S.tab===k||(k==='gestion'&&S.tab==='stock'&&!CTX.staffOnly);$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${k==='messages'&&unread()?`<i class="bdg">${unread()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('')}
 
 // ---------- calculs ----------
 const sum=o=>o.items.reduce((a,i)=>a+i.price*i.qty,0);
@@ -102,7 +102,7 @@ V.caisse=()=>{
 };
 V.stock=()=>{
   const l=stockList();const low=lowStock();
-  return `<h2>Stock</h2>
+  return `${CTX.staffOnly?'':'<button class="back" data-go="gestion">← Réglages</button>'}<h2>Stock</h2>
   ${low.length?`<div class="card" style="border-color:var(--red)"><b class="low">À racheter : </b>${low.map(s=>esc(s.name)).join(', ')}</div>`:''}
   <div class="card">${l.map(s=>`<div class="row"><div class="grow">${esc(s.name)}<small>${typeof s.qty==='number'?(s.qty<=s.min?'<span class="low">Bas</span> · ':'')+'alerte à '+s.min+' '+esc(s.unit):'Pas encore compté'} · <a href="#" data-stedit="${esc(s.id)}" style="color:inherit">modifier</a></small></div>
    <div class="qty"><button data-st="${esc(s.id)}" data-d="-1" aria-label="Moins">−</button><input style="width:64px;text-align:center;padding:8px 4px" inputmode="decimal" data-stv="${esc(s.id)}" value="${typeof s.qty==='number'?s.qty:''}" placeholder="?" aria-label="Quantité ${esc(s.name)}"><button data-st="${esc(s.id)}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="note">Aucun article.</p>'}</div>
@@ -174,7 +174,7 @@ async function enablePush(){
 }
 V.journee=()=>{
   const d=dayData(),st=stats(S.orders),op=openOrders(),low=lowStock();const done=d.tasks.filter(t=>t.done).length;
-  return `<h2>Journée</h2>
+  return `<h2>Aujourd'hui</h2><div id="todaySlot"></div>
   <div class="kpis"><div class="kpi big"><span>Encaissé</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>Checklist</span><b>${done}/${d.tasks.length}</b></div></div>
   ${low.length?`<div class="card"><b class="low">Stock bas :</b> ${low.map(s=>esc(s.name)+' ('+s.qty+')').join(', ')}</div>`:''}
   <div class="card"><h3 style="margin-top:0">Checklist de l'équipe</h3>${d.tasks.map((t,i)=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.t)}${t.by?` <small class="note">· ${esc(t.by)}</small>`:''}</span></label>`).join('')}
@@ -222,7 +222,7 @@ function stockSheet(id){
 function render(){
   nav();if(S.tab==='gestion')return;
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
-  $('eqView').innerHTML=V[S.tab]();
+  $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
 }
 function setTab(t){S.tab=t;CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
@@ -236,6 +236,7 @@ function bind(){
     const ml=e.target.closest('[data-mread]');if(ml){const m=S.msgs.find(x=>x.id==ml.dataset.mread);if(m&&m.status==='new')setMsg(m.id,{status:'read'});return}
     const sl=e.target.closest('[data-stedit]');if(sl){e.preventDefault();stockSheet(sl.dataset.stedit);return}
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
+    if(d.go){setTab(d.go);return}
     if(d.table!==undefined){if(!S.me){askName(()=>openTable(d.table));return}openTable(d.table);return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
@@ -288,6 +289,6 @@ async function copyZ(){
 return {
   start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
-  refresh:render
+  refresh:render,go:t=>setTab(t)
 };
 })();

@@ -1358,8 +1358,7 @@ const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{local
    une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande.
    ponytail: deux clics sur WhatsApp comptent deux commandes ; un id de commande si ça fausse trop */
 const HIST_K='kodas-historique';
-const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||FAUX}catch(e){return []}};
-const FAUX=[[{n:'Direct latté',p:3.5},{n:'Café turc',p:4}],[{n:'Direct latté',p:3.5},{n:'Café turc',p:4}]];/* TEMPORAIRE : faux historique pour voir « Comme d'hab ? », à retirer */
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||[]}catch(e){return []}};
 const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
 const habits=()=>{const C={};hist().forEach(o=>[...new Map(o.map(c=>[c.n,c])).values()].forEach(c=>{(C[c.n]=C[c.n]||{...c,k:0}).k++}));
   return Object.values(C).filter(c=>c.k>=2).sort((a,b)=>b.k-a.k).slice(0,4)};
