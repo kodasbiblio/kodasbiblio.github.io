@@ -195,6 +195,13 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
   .eq .tdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"head tk" "carte tk" "carte pay" "carte .";gap:0 28px;align-items:start}
   .eq .tdet .tk-head{grid-area:head}.eq .tdet .tk{grid-area:tk;margin-top:0}.eq .tdet .tk-carte{grid-area:carte}.eq .tdet #payBar{grid-area:pay;margin-top:12px!important}
 }
+.eq .appq{margin-bottom:14px}.eq .appq h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:16px}
+.eq .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.eq .acard{background:var(--card);border:2px solid var(--y);border-radius:16px;padding:12px 14px} /* commande de l'app : bord jaune = à traiter */
+.eq .acard .ahd{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin:0}.eq .acard .ahd small{margin-inline-start:auto;color:var(--mut);font-size:12px}
+.eq .acard .note{margin:4px 0 10px}.eq .acard .btns{margin-bottom:0!important}
+.eq .tk-app{margin-top:12px}
+.eq .anew{font-style:normal;font-weight:700;color:var(--y)}.eq .tbl:not(.busy) .anew{color:light-dark(#8a6d00,var(--y))}
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .sheet.full #payBar{position:sticky;bottom:0;z-index:3;margin:auto -16px 0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)} /* barre Enregistrer / Encaisser collée en bas de l'écran */.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */

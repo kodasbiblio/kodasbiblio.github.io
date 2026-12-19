@@ -73,11 +73,17 @@ const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
 
 // ---------- vues ----------
 const V={};
+/* commandes de l'app encore à accepter ou en préparation : visibles aussi dans Tables (pas seulement dans Messages) */
+const appOrders=()=>S.msgs.filter(m=>m.kind==='commande'&&['sent','preparing'].includes(m.order_status)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+const pendingFor=t=>appOrders().find(m=>m.order_status==='sent'&&knownTable(m.data||{})===t);
+const appCard=m=>{const d=m.data||{};return `<div class="acard"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(knownTable(d)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
+  <p class="note">${(d.items||[]).map(i=>esc(i.q+' × '+i.n)).join(', ')}${d.note?' · '+esc(d.note):''}</p>${ordAct(m)}</div>`};
 V.tables=()=>{
-  const op=openOrders(),st=stats(S.orders);
+  const op=openOrders(),st=stats(S.orders),ao=S.tEdit?[]:appOrders();
   return `<div class="vhd"><h2>Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
+  ${ao.length?`<section class="appq"><h3>Commandes de l'app <span class="note">${ao.filter(m=>m.order_status==='sent').length} à accepter</span></h3><div class="alist">${ao.map(appCard).join('')}</div></section>`:''}
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
+  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${pendingFor(t)?'<em class="anew">+ commande à accepter</em>':`${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}`}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="s">${pendingFor(t)?'<em class="anew">Commande à accepter</em>':'Libre'}</span></button>`}).join('')}</div>`;
 };
 /* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
 const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
@@ -157,7 +163,7 @@ function caisseSheet(m){
   $('eqSheet').classList.add('on');
   $('mcNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('mcOk').onclick=async()=>{
-    try{await addToTable(m,$('mcT').value);$('eqSheet').classList.remove('on');toast('Acceptée · ajoutée à '+$('mcT').value);render()}catch(e){writeErr(e)}
+    try{await addToTable(m,$('mcT').value);$('eqSheet').classList.remove('on');if(S.open===$('mcT').value)openTable(S.open);toast('Acceptée · ajoutée à '+$('mcT').value);render()}catch(e){writeErr(e)}
   };
 }
 /* commande de l'app → articles sur la table (ouverte ou nouvelle) */
@@ -237,6 +243,7 @@ function sheet(){
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))],ed=CTX.setTables&&tables().includes(c.table),inCart=id=>c.items.find(i=>i.id===id)?.qty||0;
   /* ticket crème (comme la fiche commande du site) : lignes « nom ··· prix », bord perforé ; la carte à côté (ordinateur) ou en dessous (téléphone) */
   (T||$('eqSheetIn')).innerHTML=`<div class="tk-head">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
+  ${pendingFor(c.table)?`<div class="tk-app">${appCard(pendingFor(c.table))}</div>`:''}
   <section class="tk" aria-label="Commande de ${esc(c.table)}">
     <p class="tk-eye">Commande${c.items.length?` · ${c.items.reduce((a,i)=>a+i.qty,0)} article${c.items.reduce((a,i)=>a+i.qty,0)>1?'s':''}`:''}</p>
     ${c.items.length?c.items.map((i,k)=>`<div class="tl"><span class="tn">${esc(i.name)}</span><i></i><span class="tp">${fmt(i.price*i.qty)}</span><span class="tq"><button data-q="${k}" data-d="-1" aria-label="Un ${esc(i.name)} de moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Un ${esc(i.name)} de plus">+</button></span></div>`).join(''):'<p class="tk-empty">Touche un produit de la carte pour l\'ajouter.</p>'}
@@ -339,7 +346,7 @@ function bind(){
     if(b.id==='copyZ'){copyZ();return}
     if(d.mf){S.msgF=d.mf;render();return}
     if(d.macc){const m=S.msgs.find(x=>x.id==d.macc);if(!m)return;const t=knownTable(m.data||{});if(!t){caisseSheet(m);return} // table inconnue ou à emporter : on choisit
-      b.disabled=true;try{await addToTable(m,t);toast('Acceptée · ajoutée à '+t);render()}catch(er){b.disabled=false;writeErr(er)}return}
+      b.disabled=true;try{await addToTable(m,t);toast('Acceptée · ajoutée à '+t);if(S.open===t)openTable(t);render()}catch(er){b.disabled=false;writeErr(er)}return}
     if(d.mready){setMsg(d.mready,{order_status:'ready',status:'done'});toast('Le client voit « Prête »');return}
     if(d.mref){if(confirm('Refuser cette commande ? Le client verra un message lui proposant de passer au comptoir.'))setMsg(d.mref,{order_status:'refused',status:'done'});return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
