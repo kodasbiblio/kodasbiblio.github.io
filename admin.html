@@ -61,7 +61,8 @@ header button{background:none;border:1px solid #ffffff55;color:#fff;border-radiu
 .price{font-weight:700;white-space:nowrap}
 .sec{font:700 13px Montserrat;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 0}
 #gestion label,#sheet label,.login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
+/* 16px minimum : en dessous, l'iPhone zoome sur le champ touché et reste zoomé (les champs héritaient des 14px de leur label) */
+input,select,textarea{font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
 textarea{min-height:70px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:500;margin:12px 0}
 .sw input{width:22px;height:22px;flex:none;accent-color:var(--g)}
