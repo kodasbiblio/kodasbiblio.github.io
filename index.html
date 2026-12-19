@@ -458,7 +458,7 @@ html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#cart .fpied){display:none!impo
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
 /* 2 vues : produits → Suivant → table, prénom, numéro, remarque */
 html:not(.etape2) :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#oSend),html.etape2 :is(#cLines,#oNext){display:none!important}
-.fsend{display:flex;gap:8px}.fsend #oSend{flex:1}.fback{flex:none;display:grid;place-items:center;width:52px;min-height:48px;padding:0;border:1.5px solid var(--trait);border-radius:12px;background:transparent;color:var(--encre);cursor:pointer}.fback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fsend{display:flex;gap:8px}.fsend #oSend{flex:1}.fsend .fback{flex:none;width:48px;height:48px;padding:0;border-radius:50%;cursor:pointer}.fback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.suivant :is(.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
 .hx{width:32px;height:32px;margin:-8px -8px -8px 0;padding:6px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.hx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .hx{color:color-mix(in oklab,var(--vert) 62%,var(--creme));transition:color .2s}.hx:hover{color:var(--vert)} /* comme « Ranger la fiche » : juste l'encre qui fonce */
@@ -1268,7 +1268,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
     <div class="tot"><span>Total</span><span id="cTot"></span></div>
     <p class="msg" id="omsg" aria-live="polite"></p>
     <button type="button" class="btn g" id="oNext">Suivant</button>
-    <div class="fsend"><button type="button" class="fback" id="oBack" aria-label="Retour à la commande" title="Retour à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="btn g" id="oSend">Envoyer au comptoir</button></div>
+    <div class="fsend"><button type="button" class="btn o fback" id="oBack" aria-label="Retour à la commande" title="Retour à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="btn g" id="oSend">Envoyer au comptoir</button></div>
   </div>
 </div></div>
 
