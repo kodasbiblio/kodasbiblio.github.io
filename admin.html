@@ -104,7 +104,7 @@ textarea{min-height:70px}
 .btn.busy{color:transparent;position:relative;pointer-events:none}.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 :is(input.bad,.login input:user-invalid){border-color:var(--red)!important;outline-color:var(--red)}
-#lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}#lmsg.ok{color:var(--gt)}
+#lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}
 .login label:has(input.bad,input:user-invalid){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
@@ -305,6 +305,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <button class="btn" id="lbtn">Se connecter</button>
   </form>
   <button class="btn o" id="forgot">Mot de passe oublié</button>
+  <div id="lsent" hidden><p>📩 Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.</p><button class="btn o" id="lback">← Retour à la connexion</button></div>
 </div>
 
 <div id="v-newpw" class="login" hidden>
@@ -426,10 +427,17 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textCon
   if(error){$('lmsg').textContent='Identifiant ou mot de passe incorrect.';lbad(true);$('pw').select();return}
   $('lmsg').textContent='';start();
 });
-$('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
+$('forgot').addEventListener('click',async()=>{const v=$('em').value.trim().toLowerCase();$('lmsg').classList.remove('ok');
+  if(!v){$('lmsg').textContent='Écris ton identifiant ou ton email d\'abord.';lbad(false);$('em').classList.add('bad');$('em').focus();return}
+  const em=v.includes('@')?v:v+'@kodas.app';
+  if(em.endsWith('@kodas.app')){$('lmsg').textContent='Ce compte n\'a pas d\'email : demande à un admin de changer ton mot de passe.';return}
+  const b=$('forgot');b.disabled=true;b.classList.add('busy');
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
-  $('lmsg').classList.toggle('ok',!error);$('lmsg').textContent=error?'Erreur : '+error.message:'Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.';
+  b.disabled=false;b.classList.remove('busy');
+  if(error){$('lmsg').textContent='Erreur : '+error.message;return}
+  $('lmsg').textContent='';$('lf').hidden=$('forgot').hidden=true;$('lsent').hidden=false;
 });
+$('lback').addEventListener('click',()=>{$('lf').hidden=$('forgot').hidden=false;$('lsent').hidden=true});
 $('npf').addEventListener('submit',async e=>{e.preventDefault();
   const {error}=await sb.auth.updateUser({password:$('npw').value});
   if(error){$('npmsg').textContent='Erreur : '+error.message;return}
