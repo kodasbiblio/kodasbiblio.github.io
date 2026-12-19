@@ -885,9 +885,10 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
       <nav id="cNav" aria-label="Catégories"></nav>
     </div>
     <div class="cmain" id="cMain">
-      <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">En ce moment</button></div>
+      <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">Petit-déj</button><button type="button" role="tab" data-t="offres" aria-selected="false">Offres</button></div>
       <div id="vCarte"></div>
-      <div id="vMoment" hidden><div id="cRep"></div><div class="bl" id="cMoment"></div><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
+      <div id="vMoment" hidden><div id="cRep"></div><div class="bl" id="cMoment"></div></div>
+      <div id="vOffres" hidden><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
     </div>
     <aside class="fiche" id="fiche" aria-label="Ta commande"><button type="button" class="fong" id="fOng" aria-label="Sortir la fiche de commande">Ta commande<span id="fOngN"></span></button></aside>
   </div>
@@ -1363,13 +1364,8 @@ const duosHtml=(D,ex)=>D.dg.i.map(([n,p,d,img,ko],i)=>{const V=dVars(n);
       return row(n,p,String(d||'').split('.')[0],img,ko,`data-duo="${i}"`)+(i===CV&&V?`<div class="vars"><p>${esc(V.q)}</p>${V.o.map(v=>`<button type="button" data-duo="${i}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')}).join('')
   +(ex&&CX?(()=>{const X=pdjItems(D);return X.length?`<div class="vars"><p>+ un extra ?</p>${X.map(x=>`<button type="button" data-x="${esc(x.k)}">${esc(x.n)} · ${fp(x.p)} DT</button>`).join('')}</div>`:''})():'');
 const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
-  if(am){
-    h=`<h3>Petit-déj</h3><p class="bn">Un duo boisson + plat. Servi jusqu'à ${hh(D.to)}.</p>`+duosHtml(D,true);
-  }else{
-    const pick=re=>MENU.filter(m=>re.test(m.c)).flatMap(m=>m.g.flatMap(g=>g.i.filter(x=>!x[4]).map(x=>[m,g,x]))).slice(0,3);
-    const L=[...pick(/^(coffee|tea|caf)/i),...pick(/sucr|& go|g[aâ]teau|dessert/i)];
-    h=`<h3>La pause</h3><p class="bn">Un café, une douceur, et on s'y remet.${D&&D.from?` Petit-déj de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+L.map(([m,g,[n,p,d,img,ko]])=>row(n,p,d,img,ko,addAttr(lab(m,g,n),p))).join('');
-  }
+  if(!D)h=`<p class="bn">Le petit-déj revient bientôt.</p>`;
+  else h=`<h3>Petit-déj</h3><p class="bn">Un duo boisson + plat. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,true);
   $('cMoment').innerHTML=h};
 const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.n){put(b.dataset.n,b.dataset.p);return}
@@ -1403,7 +1399,7 @@ const recents=()=>{try{return JSON.parse(localStorage.getItem(REC_K))||[]}catch(
 const rowsOf=(M,g)=>g.i.map(([n,p,d,img,ko])=>row(n,p,d,img,ko,addAttr(lab(M,g,n),p))).join('');
 const drawVue=()=>{
   document.querySelectorAll('.ctabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===CS.t));
-  $('vCarte').hidden=CS.t!=='carte';$('vMoment').hidden=CS.t!=='moment';
+  $('vCarte').hidden=CS.t!=='carte';$('vMoment').hidden=CS.t!=='moment';$('vOffres').hidden=CS.t!=='offres';
   $('cNav').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-current',CS.t==='carte'&&+b.dataset.c===CS.c));
   let h='';const q=nrm(CS.q.trim());
   if(CS.s){
