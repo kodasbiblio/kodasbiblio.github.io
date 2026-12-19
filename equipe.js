@@ -268,7 +268,7 @@ function sheet(){
     <div class="chips">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${catIco(k)}${esc(k)}</button>`).join('')}</div>
     <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>{const q=inCart(i.id);return `<button class="item${i.available===false?' off':''}" data-add="${esc(i.id)}"><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span>${q?`<em class="iq" aria-label="${q} dans la commande">${q}</em>`:''}</button>`}).join('')}</div>
   </section>
-  <div class="btns" id="payBar">${barHtml(c)}</div>`;
+  ${appFor(c.table)?.order_status==='sent'?'':`<div class="btns" id="payBar">${barHtml(c)}</div>`}`; // commande à accepter : seulement Accepter / Refuser, pas Enregistrer / Encaisser
   if(!T)sh.classList.add('on','full');
 }
 INL.addEventListener('change',()=>{if(S.open)sheet()});
@@ -367,7 +367,7 @@ function bind(){
   });
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
-  root.addEventListener('input',e=>{if(e.target.id==='onote'&&S.cart&&$('saveO')?.isConnected!==dirty({...S.cart,note:e.target.value})&&!$('payBar').querySelector('[data-pay]')){S.cart.note=e.target.value;$('payBar').innerHTML=barHtml(S.cart);return}
+  root.addEventListener('input',e=>{if(e.target.id==='onote'&&S.cart&&!!$('saveO')!==dirty({...S.cart,note:e.target.value})&&$('payBar')&&!$('payBar').querySelector('[data-pay]')){S.cart.note=e.target.value;$('payBar').innerHTML=barHtml(S.cart);return}
     if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
   const isName=t=>t.id==='tName'||t.dataset?.tren!==undefined; // titre du panneau ou nom d'une tuile en mode édition
   root.addEventListener('keydown',e=>{if(isName(e.target)&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
