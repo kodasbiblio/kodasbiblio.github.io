@@ -448,7 +448,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .hl:active .hp,.hall:active{background:var(--vert);color:var(--creme)}
 .hab :focus-visible{outline:2px solid var(--vert);outline-offset:3px;border-radius:6px}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
-.suivi{display:grid;gap:14px;padding:6px 0 4px}
+.suivi{display:grid;gap:14px;padding:6px 0 4px}.suivi+.suivi{margin-top:10px;padding-top:18px;border-top:2px solid var(--trait)}
 /* le tampon : encre qui change avec l'étape, un peu de travers, re-tamponné à chaque changement */
 .stamp{justify-self:start;margin:4px 0 0;padding:6px 14px;border:3px solid currentColor;border-radius:6px;rotate:-4deg;font:800 22px/1.1 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}
 .s-preparing .stamp{color:var(--encre)}
@@ -1371,25 +1371,31 @@ const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return 
 const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}catch(e){return false}};
 /* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
 const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
-const suivi=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return v&&Date.now()-v.at<6*36e5?v:null}catch(e){return null}};
-const setSuivi=v=>{try{v?localStorage.setItem(SUIVI_K,JSON.stringify(v)):localStorage.removeItem(SUIVI_K)}catch(e){}drawCart()};
+/* plusieurs commandes à la fois : une liste (la plus récente d'abord), chacune avec son jeton */
+const suivis=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return (Array.isArray(v)?v:v?[v]:[]).filter(x=>Date.now()-x.at<6*36e5)}catch(e){return []}};
+const saveSuivis=L=>{try{L.length?localStorage.setItem(SUIVI_K,JSON.stringify(L)):localStorage.removeItem(SUIVI_K)}catch(e){}drawCart()};
+const addSuivi=v=>saveSuivis([v,...suivis()]);
+const updSuivi=(t,p)=>saveSuivis(suivis().map(x=>x.t===t?{...x,...p}:x));
+const dropSuivi=t=>saveSuivis(suivis().filter(x=>x.t!==t));
+const hAt=at=>{const d=new Date(at);return d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}; // 17h02, comme les horaires du site
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
 /* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
 const TAMP={sent:'Envoyée',preparing:'En préparation',ready:'Prête',refused:'À voir au comptoir'};
 const suiviTxt=v=>({sent:'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
   ready:'Ta commande est prête, passe la récupérer au comptoir.', // self-service : sur place aussi, on vient la chercher
   refused:'On ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
-let lastSt;
-const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v.st),neuf=lastSt!==undefined&&lastSt!==v.st;lastSt=v.st;
+const lastSt={};
+const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v.st),neuf=lastSt[v.t]!==undefined&&lastSt[v.t]!==v.st;lastSt[v.t]=v.st;
   return `<div class="suivi s-${v.st}" role="status" aria-live="polite">
   <p class="stamp${neuf?' neuf':''}">${TAMP[v.st]||''}</p>
   ${v.st==='refused'&&v.msg?`<blockquote class="smsg"><p>${esc(v.msg)}</p><cite>Le comptoir</cite></blockquote>`:''}
   <p class="stxt">${suiviTxt(v)}</p>
   ${v.st==='refused'?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
-  ${v.items?.length?`<div class="srecap"><p class="shd">Ta commande${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
-  ${fin?'<button type="button" class="btn g" id="sOk">Nouvelle commande</button>':'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule.</p>'}</div>`};
-const suiviTick=async()=>{const v=suivi();if(!v||document.hidden||FINI.includes(v.st)&&!(v.st==='refused'&&v.msg===undefined))return; // refusée sans mot récupéré : on redemande une fois
-  try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)return;const j=await r.json(),st=j?.st;if(st&&(st!==v.st||st==='refused'&&v.msg===undefined)){setSuivi({...v,st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
+  ${v.items?.length?`<div class="srecap"><p class="shd">Commande de ${hAt(v.at)}${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
+  ${fin?`<button type="button" class="sok" data-sok="${v.t}">Masquer</button>`:''}</div>`};
+const suiviTick=async()=>{if(document.hidden)return;
+  for(const v of suivis().filter(x=>!FINI.includes(x.st)||x.st==='refused'&&x.msg===undefined)) // refusée sans mot récupéré : on redemande une fois
+    try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)continue;const j=await r.json(),st=j?.st;if(st&&(st!==v.st||st==='refused'&&v.msg===undefined)){updSuivi(v.t,{st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 
@@ -1403,7 +1409,7 @@ const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN(),sv=!n&&suivi();$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?TAMP[sv.st]||'':n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?(sv.total?money(sv.total)+' DT':''):money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const drawCartBar=()=>{const n=cartN(),L=n?[]:suivis(),sv=L.find(x=>x.st==='ready')||L[0];$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?(L.length>1&&sv.st!=='ready'?L.length+' commandes':TAMP[sv.st]||''):n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?(L.length>1?'':sv.total?money(sv.total)+' DT':''):money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
 {const T=$('theme'),H=document.documentElement,pos=()=>{const l=T.querySelector(':checked').parentNode;if(!l.offsetWidth)return;T.style.setProperty('--x',l.offsetLeft+'px');T.style.setProperty('--w',l.offsetWidth+'px')};
 T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new ResizeObserver(pos).observe(T.querySelector('span'));
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
@@ -1427,8 +1433,9 @@ const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  const sv=suivi(),recu=!!sv&&!cartN();document.documentElement.classList.toggle('suivant',recu);
-  $('cLines').innerHTML=(recu?suiviHtml(sv):sv?`<p class="smini">Commande envoyée : <b>${TAMP[sv.st]}</b></p>`:'')+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
+  const SV=suivis(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
+  $('cLines').innerHTML=(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
+    :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1464,12 +1471,12 @@ $('oSend').addEventListener('click',async()=>{
   const ok=await sendMsg({kind:'commande',track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
   $('oSend').disabled=false;
   if(ok){const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
-    keepLast();CART=[];saveCart();$('omsg').textContent='';setSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
+    keepLast();CART=[];saveCart();$('omsg').textContent='';addSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
   else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
 drawCart();
-$('cLines').addEventListener('click',e=>{if(e.target.id==='sOk')setSuivi(null)});
+$('cLines').addEventListener('click',e=>{const b=e.target.closest('[data-sok]');if(b)dropSuivi(b.dataset.sok)});
 setInterval(suiviTick,10000);suiviTick();addEventListener('visibilitychange',suiviTick);
 /* ---- La carte : moment (petit-déj le matin, pause l'après-midi), offres, signatures, toute la carte ---- */
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
