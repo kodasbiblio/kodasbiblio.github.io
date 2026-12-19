@@ -112,9 +112,7 @@ textarea{min-height:70px}
 @media(prefers-reduced-motion:reduce){.sheet.on,.sheet>div{animation:none}}
 .sheet [id$=Save],.eq .sheet .btns{position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px -6px #0006}
 .eq .sheet .btns{bottom:0;padding:10px 0;background:var(--bg);box-shadow:none}
-/* barre Enregistrer / Encaisser toujours en bas du panneau, même si la commande est courte */
-.eq .sheet .in{display:flex;flex-direction:column;min-height:100%}#eqSheetIn{flex:1;display:flex;flex-direction:column}#eqSheetIn>*{flex:none}#payBar{margin-top:auto!important}
-#payBar button{flex:1 1 auto;white-space:nowrap}#payBar .acc,#payBar [data-pay=offert]{border:1.5px solid var(--ink)} /* une ligne par bouton (passe dessous si trop étroit) ; Encaisser bien détouré */
+.eq .sheet .in{display:flex;flex-direction:column;min-height:100%}#eqSheetIn{flex:1;display:flex;flex-direction:column}#eqSheetIn>*{flex:none}
 .pic{display:flex;gap:12px;align-items:center}.pic img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--card)}
 .hrow{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .hrow:first-child{border-top:0}.hrow input[type=time]{padding:8px}
@@ -169,32 +167,10 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 /* ---- détail d'une table : en-tête, ticket crème (signature, comme la fiche commande du site), carte, barre de paiement ---- */
 .eq{--creme:#f2e8d5;--encre:#163026}
 .eq .tk-head{display:flex;align-items:center;gap:4px;min-height:44px}.eq .tk-head h2{margin:0;line-height:1.2} .eq .tk-head .tren{margin-inline-start:auto} /* crayon aligné à droite, centré sur la ligne du nom */
-.eq .tk{position:relative;margin:14px 0 4px;padding:14px 16px 16px;border-radius:14px;background:var(--creme);color:var(--encre)}
-.eq .tk-eye{margin:0 0 6px;font:700 11px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in oklab,var(--encre) 60%,var(--creme))}
-.eq .tl{display:flex;align-items:center;gap:8px;min-height:46px}
-.eq .tl .tn{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere} /* nom long : sur 2 lignes plutôt que coupé */
-.eq .tl i{flex:1 1 0;min-width:0;border-bottom:2px dotted color-mix(in oklab,var(--encre) 28%,var(--creme));translate:0 5px}
-.eq .tl .tp{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}.eq .tq{flex:none}.eq .tk-tot b{white-space:nowrap} /* « 14 DT » jamais coupé en deux lignes ; sans place, les pointillés disparaissent au lieu d'un bout de « .... » */
 .eq .tq{display:flex;align-items:center;gap:2px;margin-inline-start:4px}
 .eq .tq button{width:36px;min-height:36px;padding:0;border-radius:50%;background:color-mix(in oklab,var(--encre) 9%,var(--creme));color:var(--encre);font-size:18px;line-height:1}
 .eq .tq b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
 @media(hover:hover){.eq .tq button:hover{background:var(--encre);color:var(--creme)}}
-.eq .tk-empty{margin:6px 0 10px;color:color-mix(in oklab,var(--encre) 65%,var(--creme))}
-.eq .tk #onote{margin-top:8px;min-height:40px;padding:8px 0;border:0;border-bottom:1px dashed color-mix(in oklab,var(--encre) 35%,var(--creme));border-radius:0;background:none;color:var(--encre)}
-.eq .tk #onote::placeholder{color:color-mix(in oklab,var(--encre) 50%,var(--creme))}
-.eq .tk-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px solid var(--encre)}
-.eq .tk-tot span{font:700 12px system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase}.eq .tk-tot b{font-size:26px;font-variant-numeric:tabular-nums}
-.eq .tk .note{color:color-mix(in oklab,var(--encre) 65%,var(--creme))}.eq .tk .btns{position:static;padding:0;background:none}
-.eq .tk-cancel{display:block;margin:10px 0 0 auto;min-height:36px;padding:0 4px;background:none;color:var(--red);font-size:13px;text-decoration:underline}
-.eq .tk-carte{padding-bottom:16px} /* de l'air entre le dernier produit et la barre Enregistrer / Encaisser */.eq .tk-carte .chips{margin-top:10px}.eq .tk-carte .chips button{display:inline-flex;align-items:center;gap:6px}
-.eq .tk-carte .chips svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eq .tk-carte .chips svg .f{fill:currentColor;stroke:none;opacity:.28}
-.eq .item{position:relative}.eq .item.off{opacity:.5}
-.eq .iq{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--y);color:#1b1b1b;font:700 12px/22px system-ui,sans-serif;font-style:normal;text-align:center} /* déjà dans la commande */
-.eq .tdet #payBar{margin-top:16px!important}
-@media(min-width:1024px){ /* ordinateur : la carte à gauche, le ticket et la barre de paiement à droite */
-  .eq .tdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"head tk" "carte tk" "carte pay" "carte .";gap:0 28px;align-items:start}
-  .eq .tdet .tk-head{grid-area:head}.eq .tdet .tk{grid-area:tk;margin-top:0}.eq .tdet .tk-carte{grid-area:carte}.eq .tdet #payBar{grid-area:pay;margin-top:12px!important}
-}
 .eq .acard{background:var(--card);border:2px solid var(--y);border-radius:16px;padding:12px 14px} /* commande de l'app : bord jaune = à traiter */
 .eq .acard .ahd{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin:0}.eq .acard .ahd small{margin-inline-start:auto;color:var(--mut);font-size:12px}
 .eq .acard .note{margin:4px 0 10px}.eq .acard .btns{margin-bottom:0!important}
@@ -207,23 +183,15 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 @media(prefers-reduced-motion:no-preference){.eq .tbl.st-acc{animation:accPulse 1.8s ease-in-out infinite}}@keyframes accPulse{50%{box-shadow:0 0 0 6px color-mix(in oklab,var(--y) 35%,transparent)}} /* le seul état qui appelle */
 .eq .tbl.st-prep{background:light-dark(#e3efe7,#1f3a2c);border-color:light-dark(#b9d6c4,#2c6b4f);color:var(--ink)}.eq .tbl.st-prep .s{color:var(--gt);font-weight:600}.eq .tbl.st-prep .amt{color:var(--gt);font-weight:700;font-size:18px} /* en préparation : vert tendre, entre libre et à encaisser */
 .eq .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-4px 0 12px;font-size:12px;color:var(--mut)}.eq .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-.eq .legend .l-free{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.eq .legend .l-acc{background:var(--y)}.eq .legend .l-prep{background:light-dark(#e3efe7,#1f3a2c);box-shadow:inset 0 0 0 1px light-dark(#b9d6c4,#2c6b4f)}.eq .legend .l-busy{background:var(--g)}
-.eq .thist{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
-.eq .thist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--gt)}
-.eq .hday{display:flex;justify-content:space-between;margin:12px 0 4px;font:700 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.eq .hday b{color:var(--ink)}
-.eq .hord{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.eq .hord .ht{flex:none;width:44px;color:var(--mut);font-variant-numeric:tabular-nums}
-.eq .hord .grow{flex:1}.eq .hord small{display:block;color:var(--mut);font-size:12px}.eq .hord b{flex:none;white-space:nowrap}
-@media(min-width:1024px){.eq .tdet .thist{grid-column:1/-1}}
+.eq .legend .l-free{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.eq .legend .l-acc{background:var(--y)}.eq .legend .l-prep{background:light-dark(#e3efe7,#1f3a2c);box-shadow:inset 0 0 0 1px light-dark(#b9d6c4,#2c6b4f)}
 .eq .rdlg{width:min(440px,calc(100vw - 32px));padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px -20px #0008}
 .eq .rdlg::backdrop{background:#0007}.eq .rdlg h2{margin:0 0 4px}.eq .rdlg textarea{margin:6px 0 4px;resize:vertical}.eq .rdlg .btns{margin-top:14px}
 .eq .rdlg .rno{background:var(--soft)}.eq .rdlg .rfill{background:var(--red);border-color:var(--red);color:#fff}
 @media(prefers-reduced-motion:no-preference){.eq .rdlg[open]{animation:tdIn .2s ease}}
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
-.eq .sheet.full #payBar{position:sticky;bottom:0;z-index:3;margin:auto -16px 0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)} /* barre Enregistrer / Encaisser collée en bas de l'écran */.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */
 .eq .x.back{padding:0 6px;margin-inline-start:-6px}.eq .x.back svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .eq .tbl.sel{outline:2px solid var(--gt);outline-offset:3px} /* table dont le panneau est ouvert */
-.eq .tbl.busy{background:var(--g);color:#fff;border-color:var(--g)}.tbl.busy .s{color:#d6e8de}.tbl.busy .amt{color:var(--y);font-weight:700;font-size:18px}
 .eq .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .eq .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .eq .row .grow{flex:1}.row small{color:var(--mut);display:block;font-size:13px}
@@ -232,9 +200,6 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .eq .chips button{flex:none;background:var(--card);border:1px solid var(--line)}
 .eq .chips button.on{background:var(--y);color:#1b1b1b;border-color:var(--y)}
-.eq .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
-.eq .item{background:var(--card);border:1px solid var(--line);text-align:start;padding:10px 12px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
-.eq .item span{font-size:13px;color:var(--mut)}.item:active{background:var(--y);color:#1b1b1b}
 .eq .pri{background:var(--g);color:#fff}.acc{background:var(--y);color:#1b1b1b;font-weight:600}.dan{background:transparent;color:var(--red);border:1px solid var(--red)}
 .eq .btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1 1 120px}
 .eq .total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding-top:10px}
@@ -298,7 +263,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .hidebars .bnav{transform:none}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
   .eq main{max-width:1400px;padding:24px 32px}#gestion{max-width:1400px}
-  /* cartes en colonnes (Messages, Caisse, Aujourd'hui, Stock) ; titres, chiffres et filtres sur toute la largeur */
+  /* cartes en colonnes (Messages, Aujourd'hui, Stock) ; titres, chiffres et filtres sur toute la largeur */
   #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
   #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
   #t-reglages:not([hidden]),#t-equipe:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
@@ -423,7 +388,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <button class="back" data-home>← Réglages</button>
     <div class="card">
       <h3>Comptes de l'équipe</h3>
-      <p class="msg">Un employé voit Tables, Messages, Caisse, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
+      <p class="msg">Un employé voit Tables, Messages, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
       <div id="staffList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
       <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
       <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
@@ -522,7 +487,7 @@ async function start(){
   show('app');
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
-    window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+    window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       setTables:staff?null:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
@@ -530,14 +495,6 @@ async function start(){
   await loadAll();if(!staff)loadStaff();
 }
 let eqStarted=false,adminLoaded=false;const TD=$('today');
-/* Menu pour l'équipe : catégories visibles ou réservées à l'équipe, articles visibles */
-function staffMenu(){
-  const cats=C.filter(c=>c.visible||c.staff_only),cn={};cats.forEach(c=>cn[c.id]=c.name);
-  const its=I.filter(i=>i.visible&&cn[i.category_id]);
-  const g={},gc={};its.forEach(i=>{g[i.name]=(g[i.name]||0)+1;const k=i.category_id+'|'+i.name;gc[k]=(gc[k]||0)+1});
-  const label=i=>g[i.name]===1?i.name:gc[i.category_id+'|'+i.name]===1?cn[i.category_id]+' '+i.name:(i.section?i.section+' ':'')+i.name;
-  return its.map(i=>({id:String(i.id),cat:cn[i.category_id],name:label(i),short:i.name,price:+i.price,stock:i.stock_id||null,available:i.available}));
-}
 
 /* ---------- Données ---------- */
 let C=[],I=[],O=[],H=[],N=[],S={},cur=null;
@@ -657,7 +614,6 @@ function itemSheet(it){
   <label>Catégorie<select id="fC">${C.map(c=>`<option value="${esc(c.id)}" ${c.id===o.category_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label>Sous-titre dans la catégorie (facultatif)<input id="fS" list="secs" value="${esc(o.section)}"><datalist id="secs">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
   ${picField(o.photo_url)}
-  <label>Baisse le stock à l'encaissement (facultatif)<select id="fSt"><option value="">Aucun</option>${Object.entries(window.KodasEquipe?.stock?.()||{}).map(([k,v])=>`<option value="${esc(k)}" ${k===o.stock_id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
   <label class="sw"><input type="checkbox" id="fA" ${o.available?'checked':''}><span>Disponible (sinon « Épuisé »)</span></label>
   <label class="sw"><input type="checkbox" id="fV" ${o.visible?'checked':''}><span>Visible dans l'app</span></label>
   <label class="sw"><input type="checkbox" id="fSig" ${o.signature_position!=null?'checked':''}><span>★ Dans « Nos signatures » (accueil)</span></label>
@@ -680,7 +636,7 @@ function itemSheet(it){
     const sig=$('fSig').checked;
     const maxSig=Math.max(0,...I.map(i=>i.signature_position||0));
     const row={name,price,description:$('fD').value.trim()||null,category_id:$('fC').value,section:$('fS').value.trim()||null,
-      photo_url:o.photo_url||null,stock_id:$('fSt').value||null,available:$('fA').checked,visible:$('fV').checked,
+      photo_url:o.photo_url||null,available:$('fA').checked,visible:$('fV').checked,
       signature_position:sig?(o.signature_position??maxSig+10):null,signature_title:sig?($('fST').value.trim()||null):null,
       signature_text:sig?($('fSX').value.trim()||null):null,signature_from:sig&&$('fSF').checked};
     if(row.category_id!==o.category_id||!o.id)row.position=Math.max(0,...I.filter(i=>i.category_id===row.category_id).map(i=>i.position))+10;
@@ -705,13 +661,12 @@ function catSheet(c){
   <label>Nom<input id="cN" value="${esc(o.name)}"></label>
   <label>Petite phrase (facultatif)<input id="cNo" value="${esc(o.note)}"></label>
   <label class="sw"><input type="checkbox" id="cV" ${o.visible?'checked':''}><span>Visible dans l'app client</span></label>
-  <label class="sw"><input type="checkbox" id="cSO" ${o.staff_only?'checked':''}><span>Seulement pour l'équipe (caisse), pas dans l'app client</span></label>
   <p class="msg err" id="cMsg"></p>
   <button class="btn" id="cSave">Enregistrer</button><button class="btn o" id="cCancel">Annuler</button>
   ${c?'<button class="btn r" id="cDel">Supprimer la catégorie et ses articles</button>':''}`);
   $('cCancel').onclick=closeSheet;
   $('cSave').onclick=async()=>{const name=$('cN').value.trim();if(!name){$('cMsg').textContent='Il faut un nom.';return}
-    const row={name,note:$('cNo').value.trim()||null,visible:$('cV').checked,staff_only:$('cSO').checked};
+    const row={name,note:$('cNo').value.trim()||null,visible:$('cV').checked};
     try{
       if(c)await q(sb.from('categories').update(row).eq('id',c.id));
       else{let id=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat';
