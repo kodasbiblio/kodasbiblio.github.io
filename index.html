@@ -532,9 +532,13 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .cret:hover{color:var(--lien)}.cret:hover span{transform:translateX(-4px)}
 .cdet>h3{padding:0 16px;font-size:32px;font-weight:800}
 .cdet>.bn,.bl>.bn,.pdjv>.bn{margin:2px 16px 8px;color:var(--doux);font-size:14px}
-.pdj2{animation:pin .3s cubic-bezier(.2,.8,.2,1)}.pdjr{animation:pout .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes pin{from{opacity:0;translate:28px 0}}@keyframes pout{from{opacity:0;translate:-28px 0}}
-@media(prefers-reduced-motion:reduce){.pdj2,.pdjr{animation:none}}
+/* Petit-déj, duos ↔ extras (glisse() en JS) : l'ancien écran sort d'un côté pendant que le nouveau entre de l'autre, rogné à sa zone */
+html[data-glisse] #cMoment{view-transition-name:pdj}
+::view-transition-group(pdj){overflow:clip;animation-duration:.4s}
+::view-transition-old(pdj),::view-transition-new(pdj){animation:.4s cubic-bezier(.2,.8,.2,1) both}
+html[data-glisse=avant]::view-transition-old(pdj){animation-name:gsortG}html[data-glisse=avant]::view-transition-new(pdj){animation-name:gentreD}
+html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[data-glisse=retour]::view-transition-new(pdj){animation-name:gentreG}
+@keyframes gsortG{to{translate:-100% 0}}@keyframes gentreD{from{translate:100% 0}}@keyframes gsortD{to{translate:100% 0}}@keyframes gentreG{from{translate:-100% 0}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
 .pback:hover{color:var(--lien)}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
 .btn.pfin{width:auto;margin:20px 16px 0}
@@ -1402,7 +1406,7 @@ $('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oT
   const place=()=>{const f=mq.matches&&['#carte','#menu'].includes(location.hash);const to=f?$('fiche'):$('cart');if(box.parentNode!==to){to.appendChild(box);if(f)$('cart').classList.remove('on')}};
   mq.addEventListener('change',place);addEventListener('hashchange',place);place()}
 /* le moment : petit-déj pendant ses horaires, sinon la pause (cafés + douceurs) */
-let CV=-1,CX=false,CXn='',PS=1,PA='';/* PA : glissement à jouer au prochain dessin, seulement en passant duos ↔ extras (pas en changeant d'onglet ni au rafraîchissement de la minute) *//* PS : écran de l'onglet Petit-déj (1 duos, 2 extras) *//* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
+let CV=-1,CX=false,CXn='',PS=1;/* PS : écran de l'onglet Petit-déj (1 duos, 2 extras) *//* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
 /* les duos (et, après un ajout, « + un extra ? ») : dans « En ce moment » et dans la catégorie Petit-déj */
 /* variantes « Sucré · chocolat » : regroupées sous « Sucré » / « Salé », la pilule ne garde que « chocolat » */
 const varsGrp=(o,at)=>{const G=[];o.forEach(v=>{const [k,r]=v.includes(' · ')?v.split(' · '):['',v];let g=G.find(g=>g.k===k);if(!g)G.push(g={k,v:[]});g.v.push([v,r])});
@@ -1415,14 +1419,18 @@ const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
   else{const X=pdjItems(D),dir=PS===2&&X.length?'pdj2':'pdj1';
     /* 2 écrans : 1. les duos ; après un duo, 2. les extras (avec Retour) */
     h=dir==='pdj2'
-      ?`<div class="pdjv${PA}"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
+      ?`<div class="pdjv"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
         +`<h3>${esc((D.xs[0]&&D.xs[0].h)||'Ajoute tes extras').replace(/^\d+\.\s*/,'')}</h3>${CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
         +X.map(x=>row(x.n,x.p,x.d,x.img,0,`data-x="${esc(x.k)}"`)).join('')
         +`<button type="button" class="btn pfin" data-retour>C'est tout</button></div>`
-      :`<div class="pdjv${PA}"><h3>Petit-déj</h3><p class="bn">Choisis ton duo boisson + plat, puis tes extras. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,false)+`</div>`;}
-  $('cMoment').innerHTML=h;PA=''};
+      :`<div class="pdjv"><h3>Petit-déj</h3><p class="bn">Choisis ton duo boisson + plat, puis tes extras. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,false)+`</div>`;}
+  $('cMoment').innerHTML=h};
+/* duos → extras : l'écran part à gauche, le suivant arrive de droite (comme une page qu'on tourne) ; Retour : l'inverse.
+   View Transitions (comme le thème) ; sans elles ou en mouvement réduit, on change d'écran directement */
+const glisse=(sens,fn)=>{if(RM.matches||!document.startViewTransition)return fn();const r=document.documentElement;r.dataset.glisse=sens;
+  document.startViewTransition(fn).finished.finally(()=>delete r.dataset.glisse)};
 const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-retour')){PS=1;CX=false;PA=' pdjr';drawMoment();voirHaut();return}
+  if(b.hasAttribute('data-retour')){glisse('retour',()=>{PS=1;CX=false;drawMoment();voirHaut()});return}
   if(b.dataset.n){put(b.dataset.n,b.dataset.p);return}
   const D=pdjData();if(!D)return;
   if(b.dataset.x){const x=pdjItems(D).find(x=>x.k===b.dataset.x);if(x){put(x.cart,x.p);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}return}
@@ -1430,10 +1438,8 @@ const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
   if(V&&!b.dataset.v){CV=CV===i?-1:i;CX=false;drawMoment();drawVue();return}
   put(lab(D.M,D.dg,it[0])+(b.dataset.v?' ('+b.dataset.v.toLowerCase()+')':''),it[1]);CV=-1;CX=true;CXn=it[0];drawMoment();drawVue();
   /* onglet Petit-déj : on passe à l'écran des extras */
-  if(CS.t==='moment'){PS=2;PA=' pdj2';drawMoment();voirHaut()}};
+  if(CS.t==='moment')glisse('avant',()=>{PS=2;drawMoment();voirHaut()})};
 $('cMoment').addEventListener('click',onDuo);
-/* glissement joué une fois : sinon il rejoue quand l'onglet Petit-déj réapparaît (display:none → block relance les animations) */
-$('cMoment').addEventListener('animationend',e=>e.target.classList.remove('pdj2','pdjr'));
 /* catégories regroupées comme sur une carte de café */
 const GRP=[['Boissons',/coffee|tea|th[ée]|caf|macchiato|frapp|iced|jus|smoothie|milk|mojito|boisson/i],['À manger',/petit|sucr|sal[ée]|plat|g[aâ]teau|dessert/i]];
 const grpOf=m=>{const g=GRP.find(([,re])=>re.test(m.c));return g?g[0]:'Et aussi'};
