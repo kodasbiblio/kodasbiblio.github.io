@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .acct .acout{color:var(--red);margin-top:4px}.acct .acout svg{color:var(--red)}
 @media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
-header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));min-height:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;/* hauteur fixe : l'icône compte (40px) qui apparaît ne la change plus */position:sticky;top:0;z-index:5}
 .logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
 header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
@@ -375,6 +375,11 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 <script src="config.js"></script>
 <script src="equipe.js"></script>
+<script>/* l'admin attend la bibliothèque Supabase (chargée depuis internet) : si on était déjà connecté sur cet appareil,
+   on affiche tout de suite le menu, l'onglet et la page de Réglages retenus, avec des loaders ; start() prend le relais */
+try{const r=localStorage.getItem('kodas-role'),tok=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));
+  if(r&&tok){document.getElementById('v-app').hidden=false;document.getElementById('acBtn').hidden=false;KodasEquipe.pre(r==='staff');
+    const pg=localStorage.getItem('kodas-page');if(pg&&document.getElementById('t-'+pg))document.querySelectorAll('#gestion>section').forEach(x=>x.hidden=x.id!=='t-'+pg)}}catch(e){}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 <script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').hidden=false});document.getElementById('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;document.getElementById('inst').hidden=true});addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true);</script>
 <script type="module">

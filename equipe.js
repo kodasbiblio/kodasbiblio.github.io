@@ -301,6 +301,8 @@ async function copyZ(){
 return {
   start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
+  /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
+  pre(staffOnly){CTX={staffOnly};if(staffOnly&&S.tab==='gestion')S.tab='tables';$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
   refresh:render,close:closeEq,go:t=>setTab(t)
 };
 })();
