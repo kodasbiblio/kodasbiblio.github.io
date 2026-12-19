@@ -139,12 +139,12 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
 @media(hover:hover){.go:hover{color:var(--jaune)}}
 @media(prefers-reduced-motion:no-preference){.go svg{animation:gob 2.4s ease-in-out infinite}@keyframes gob{50%{translate:0 3px}}}
 .rideau{position:relative;z-index:1;padding-bottom:40px;background:var(--entete);color:var(--sur-entete);border-bottom:1px solid var(--trait-entete);scroll-margin-top:var(--hh,60px)}
-.social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--vert);color:var(--sur-vert)}
-.social .kick{margin:0;color:var(--jaune);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
+.social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--jaune);color:var(--vert)} /* jaune du Λ : se détache du vert du menu et de la galerie */
+.social .kick{margin:0;color:color-mix(in oklab,var(--vert) 75%,var(--jaune));font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
 .social h2{margin:0;font:800 clamp(34px,5vw,60px)/1.1 var(--titre)}
-.social p{margin:0;max-width:40ch;text-wrap:balance;color:var(--sur-vert-doux);font-size:18px}
+.social p{margin:0;max-width:40ch;text-wrap:balance;color:color-mix(in oklab,var(--vert) 85%,var(--jaune));font-size:18px}
 .social .rs{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:8px}
-.social .rs a{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--sur-vert)}
+.social .rs a{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--vert)}
 .social .rs svg{width:44px;height:44px;flex:none}
 /* le vide : défilement infini sous le pied de page de l'accueil. On y descend à travers 6 zones (couleur, typo, effets).
    Perf : le décor ne bouge qu'en transform/opacity (pas de flou ni de mélange), les phrases hors écran ne sont pas rendues (content-visibility),
