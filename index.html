@@ -488,7 +488,13 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   .ctop.srch{padding:0}
   #v-carte:has(.ctop.srch) .cwrap{padding-top:8px;gap:0}
 }
-.ctabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--jaune)}
+/* soulignement jaune : un seul trait qui glisse d'un onglet à l'autre (position mise en JS : --x, --w) ; le contenu arrive en fondu */
+.ctabs{position:relative}
+.cind{position:absolute;left:0;bottom:-1px;width:var(--w,0);height:3px;border-radius:3px;background:var(--jaune);translate:var(--x,0) 0;transition:translate .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
+.ctabs button{transition:color .25s}
+#vCarte:not([hidden]),#vMoment:not([hidden]),#vOffres:not([hidden]){animation:tabin .3s ease}
+@keyframes tabin{from{opacity:0;translate:0 6px}}
+@media(prefers-reduced-motion:reduce){.cind{transition:none}#vCarte,#vMoment,#vOffres{animation:none!important}}
 .cgrp{margin:0 16px 28px}
 .cgrp>h3{margin-bottom:18px;font-size:28px;font-weight:800}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px 24px}
@@ -886,7 +892,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
       <nav id="cNav" aria-label="Catégories"></nav>
     </div>
     <div class="cmain" id="cMain">
-      <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">Petit-déj</button><button type="button" role="tab" data-t="offres" aria-selected="false">Offres</button></div>
+      <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">Petit-déj</button><button type="button" role="tab" data-t="offres" aria-selected="false">Offres</button><i class="cind" aria-hidden="true"></i></div>
       <div id="vCarte"></div>
       <div id="vMoment" hidden><div id="cRep"></div><div class="bl" id="cMoment"></div></div>
       <div id="vOffres" hidden><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
@@ -1398,8 +1404,11 @@ let CS={t:'carte',c:-1,q:'',s:false};/* onglet, catégorie ouverte (-1 = toutes)
 const REC_K='kodas-recherches';
 const recents=()=>{try{return JSON.parse(localStorage.getItem(REC_K))||[]}catch(e){return []}};
 const rowsOf=(M,g)=>g.i.map(([n,p,d,img,ko])=>row(n,p,d,img,ko,addAttr(lab(M,g,n),p))).join('');
+/* place le trait jaune sous l'onglet choisi (recalculé aussi quand la barre change de taille : polices, rotation, page affichée) */
+const placeInd=()=>{const b=document.querySelector('.ctabs [aria-selected=true]'),t=document.querySelector('.ctabs');if(!b||!t.offsetWidth)return;t.style.setProperty('--x',b.offsetLeft+'px');t.style.setProperty('--w',b.offsetWidth+'px')};
+new ResizeObserver(placeInd).observe(document.querySelector('.ctabs'));
 const drawVue=()=>{
-  document.querySelectorAll('.ctabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===CS.t));
+  document.querySelectorAll('.ctabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===CS.t));placeInd();
   $('vCarte').hidden=CS.t!=='carte';$('vMoment').hidden=CS.t!=='moment';$('vOffres').hidden=CS.t!=='offres';
   $('cNav').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-current',CS.t==='carte'&&+b.dataset.c===CS.c));
   let h='';const q=nrm(CS.q.trim());
