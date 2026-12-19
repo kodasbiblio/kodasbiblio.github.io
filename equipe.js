@@ -68,6 +68,7 @@ const GO='<span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24
 /* état d'une tuile : à accepter (jaune) → en préparation (crème) → libre */
 const tileHtml=t=>{const a=appFor(t),k=a?.order_status,sel=t===S.open?' sel':'';
   const [cls,lab,amt]=k==='sent'?['st-acc','À accepter · '+esc(first(a.name)),fmt(a.data?.total)]:k==='preparing'?['st-prep','En préparation',fmt(a.data?.total)]:['','Libre',''];
+  if(!a)return `<div class="tbl"><span class="n">${esc(t)}</span><span class="s">Libre</span></div>`; // vide : rien à ouvrir
   return `<button class="tbl ${cls}${sel}" data-table="${esc(t)}">${GO}<span class="n">${esc(t)}</span>${amt?`<span class="amt">${amt}</span>`:''}<span class="s">${lab}</span></button>`};
 /* commande de l'app sans table reconnue (à emporter…) : sa propre tuile jaune ; la toucher fait choisir la table en acceptant */
 const orphanHtml=m=>{const d=m.data||{};return `<button class="tbl st-acc" data-macc="${m.id}">${GO}<span class="n">${d.mode==='sur place'?'Sur place':'À emporter'}</span><span class="amt">${fmt(d.total)}</span><span class="s">À accepter · ${esc(first(m.name))}</span></button>`};
