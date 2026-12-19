@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 .etat:empty{display:none}
 .hdroite{display:flex;align-items:center;gap:8px}
 .hloc{display:grid;place-items:center;width:40px;height:40px;flex:none;color:var(--sur-entete-doux);transition:color .2s}
-.hloc:hover{color:var(--jaune)}
+.hloc:hover{color:light-dark(var(--sur-entete),var(--jaune))} /* comme les onglets du header : encre en clair, jaune en sombre */
 .hloc:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 .hloc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pied{scroll-margin-top:var(--hh,60px)}
