@@ -199,6 +199,10 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .acard .ahd{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin:0}.eq .acard .ahd small{margin-inline-start:auto;color:var(--mut);font-size:12px}
 .eq .acard .note{margin:4px 0 10px}.eq .acard .btns{margin-bottom:0!important}
 .eq .tk-app{margin-top:12px}
+.eq .aready{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-bottom:8px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:16px}
+.eq .aready svg{width:22px;height:22px;fill:none;stroke:var(--y);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.eq .aready:hover{filter:brightness(1.15)}}.eq .aready:active{transform:scale(.98)}
+.eq .acard .acc{background:var(--y);color:#1b1b1b;font-weight:700} /* Accepter : jaune comme prévu (le style général des boutons l'écrasait) */
 .eq .tbl.st-acc{background:var(--y);border-color:var(--y);color:#1b1b1b}.eq .tbl.st-acc .s{color:#1b1b1bb3;font-weight:600}.eq .tbl.st-acc .amt{color:#1b1b1b;font-weight:700;font-size:18px}
 @media(prefers-reduced-motion:no-preference){.eq .tbl.st-acc{animation:accPulse 1.8s ease-in-out infinite}}@keyframes accPulse{50%{box-shadow:0 0 0 6px color-mix(in oklab,var(--y) 35%,transparent)}} /* le seul état qui appelle */
 .eq .tbl.st-prep{background:light-dark(#e3efe7,#1f3a2c);border-color:light-dark(#b9d6c4,#2c6b4f);color:var(--ink)}.eq .tbl.st-prep .s{color:var(--gt);font-weight:600}.eq .tbl.st-prep .amt{color:var(--gt);font-weight:700;font-size:18px} /* en préparation : vert tendre, entre libre et à encaisser */

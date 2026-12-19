@@ -144,7 +144,7 @@ const pushState=()=>!('Notification' in window)||!('serviceWorker' in navigator)
 /* commande de l'app : Accepter / Refuser, puis Prête ; le client voit chaque étape sur son téléphone */
 const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'sent');
   return st==='sent'?`<div class="btns" style="margin-bottom:8px"><button class="acc" data-macc="${m.id}">Accepter</button><button class="dan" data-mref="${m.id}">Refuser</button></div>`
-  :st==='preparing'?`<p class="note">En préparation${d.order_id?' · ajoutée à la caisse':''}</p><button class="acc" data-mready="${m.id}" style="width:100%;margin-bottom:8px">Prête ✓</button>`
+  :st==='preparing'?`<p class="note">En préparation${d.order_id?' · ajoutée à la caisse':''}</p><button class="aready" data-mready="${m.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Commande prête</button>`
   :`<p class="note">${st==='ready'?'✓ Prête, le client est prévenu':'Refusée, le client est prévenu'}</p>`};
 V.messages=()=>{
   const ps=pushState();
