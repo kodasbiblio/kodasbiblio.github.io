@@ -283,7 +283,8 @@ function bind(){
     if(d.go){setTab(d.go);return}
     if(d.table!==undefined){openTable(d.table);return}
     if(b.id==='tEdit'){S.tEdit=!S.tEdit;render();return}
-    if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;CTX.setTables([...tables(),'Table '+k]).then(render,writeErr);return}
+    if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;const n='Table '+k;CTX.setTables([...tables(),n]).then(()=>{render();
+      const el=[...document.querySelectorAll('.tables.editing [data-tren]')].find(x=>x.dataset.tren===n);if(el){el.focus();getSelection().selectAllChildren(el)}},writeErr);return} // nouvelle table : nom sélectionné, prêt à être retapé
     if(d.tdel){delTable(d.tdel);return}
     if(d.tundo){clearTimeout(S.tDel[d.tundo]?.id);delete S.tDel[d.tundo];render();return}
     if(b.id==='tRen'){const h=$('tName');h.focus();const sel=getSelection();sel.selectAllChildren(h);sel.collapseToEnd();return}
