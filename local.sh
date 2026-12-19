@@ -7,7 +7,7 @@ PORT="${PORT:-8000}"
 DIR=.local            # pid + log du serveur (ignoré par git)
 PID="$DIR/server.pid"
 SITE=https://kodasbiblio.github.io/
-VERCEL_SITE=https://kodas-theta.vercel.app/
+VERCEL_SITE=https://kodasbiblio.vercel.app/
 VERCEL_TOKEN_FILE=~/.vercel-kodas  # jeton du compte Vercel du proprio, hors du dépôt
 SUPABASE_REF=aijtfzcvsulmllxejdza
 
@@ -21,11 +21,17 @@ running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
 lan_ip() { ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true; }
 
 show_urls() {
-  echo "✓ http://localhost:$PORT  (admin : http://localhost:$PORT/admin.html)"
   ip="$(lan_ip)"
-  [ -n "$ip" ] && echo "✓ Mobile (même wifi) : http://${ip}:$PORT"
-  echo "✓ Prod : ${SITE}  (admin : ${SITE}admin.html)"
-  echo "✓ Vercel : ${VERCEL_SITE}  (admin : ${VERCEL_SITE}admin.html)"
+  echo "Local"
+  echo "  Site   : http://localhost:$PORT"
+  echo "  Admin  : http://localhost:$PORT/admin.html"
+  [ -n "$ip" ] && echo "  Mobile : http://${ip}:$PORT  (même wifi)"
+  echo "GitHub Pages"
+  echo "  Site   : ${SITE}"
+  echo "  Admin  : ${SITE}admin.html"
+  echo "Vercel"
+  echo "  Site   : ${VERCEL_SITE}"
+  echo "  Admin  : ${VERCEL_SITE}admin.html"
   return 0
 }
 
