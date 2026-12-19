@@ -628,6 +628,8 @@ textarea{min-height:80px;resize:vertical}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 22px;border:1.5px solid transparent;border-radius:99px;background:var(--jaune);color:var(--vert);font-weight:600;text-decoration:none}
 /* .g = primaire comme .btn ; .o et .wa = secondaire (contour) */
 .btn.o,.btn.wa{background:transparent;border-color:var(--trait);color:var(--encre)}
+/* dans la fiche papier : primaire à l'encre (comme « Sur place » choisi), pas en jaune */
+.papier .btn:not(.o):not(.wa){background:var(--encre);color:#e6dbbd}
 /* survol commun : la couleur s'éclaircit, contour jaune pour les boutons vides, petit enfoncement au clic */
 .btn,.pied .pact a,.rep button,.mode button,.vars button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
 .btn:focus-visible,.rep button:focus-visible,.mode button:focus-visible,.vars button:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
@@ -636,6 +638,7 @@ textarea{min-height:80px;resize:vertical}
   .btn.o:hover,.btn.wa:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
   /* dans la fiche papier : survol à l'encre, pas en jaune */
   .papier .mode button:hover,.papier .btn.o:hover,.papier .btn.wa:hover{border-color:var(--encre)}
+  .papier .btn:not(.o):not(.wa):hover{background:color-mix(in oklab,var(--encre) 85%,white)}
   .papier .mode button:not([aria-pressed=true]):hover{background:color-mix(in oklab,var(--encre) 8%,transparent)}
 }
 .btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
