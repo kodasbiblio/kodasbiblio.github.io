@@ -63,7 +63,7 @@ const appTable=m=>{const d=m.data||{};return d.at||knownTable(d)}; // acceptée 
 const appFor=t=>{const A=appOrders().filter(m=>appTable(m)===t);return A.find(m=>m.order_status==='sent')||A[0]};
 const first=n=>String(n||'Client').split(' ')[0];
 const appCard=m=>{const d=m.data||{};return `<div class="acard"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(appTable(m)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
-  <ul class="alist">${(d.items||[]).map(i=>{const u=CTX.pic?.(i.n);return `<li>${u?`<img class="apic" src="${esc(u)}" alt="" loading="lazy">`:'<span class="apic"></span>'}<b>${esc(i.q)} ×</b> ${esc(i.n)}</li>`}).join('')}</ul>${d.note?`<p class="note">${esc(d.note)}</p>`:''}${ordAct(m)}</div>`};
+  <ul class="alist">${(d.items||[]).map(i=>{const u=CTX.pic?.(i.n);return `<li>${u?`<img class="apic" src="${esc(u)}" alt="" loading="lazy">`:''}<b>${esc(i.q)} ×</b> ${esc(i.n)}</li>`}).join('')}</ul>${d.note?`<p class="note">${esc(d.note)}</p>`:''}${ordAct(m)}</div>`};
 const GO='<span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>';
 /* état d'une tuile : à accepter (jaune) → en préparation (crème) → libre */
 const tileHtml=t=>{const a=appFor(t),k=a?.order_status,sel=t===S.open?' sel':'';
