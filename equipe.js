@@ -197,9 +197,9 @@ function sheet(){
   <input id="onote" placeholder="Note (sans sucre, à emporter…)" value="${esc(c.note||'')}">
   <div class="chips" style="margin-top:12px">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${esc(k)}</button>`).join('')}</div>
   <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>`<button class="item" data-add="${esc(i.id)}" ${i.available===false?'style="opacity:.5"':''}><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span></button>`).join('')}</div>
-  <div class="btns" id="payBar" style="margin-top:14px">${barHtml(c)}</div>
   <div id="payBox"></div>
-  ${openOrders().some(o=>o.id===c.id)?'<button class="dan" id="cancelO" style="width:100%;margin-top:10px">Annuler la commande</button>':''}`;
+  ${openOrders().some(o=>o.id===c.id)?'<button class="dan" id="cancelO" style="width:100%;margin-top:10px">Annuler la commande</button>':''}
+  <div class="btns" id="payBar" style="margin-top:14px">${barHtml(c)}</div>`;
   sh.classList.add('on');
 }
 async function pay(method){
