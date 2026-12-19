@@ -634,6 +634,9 @@ textarea{min-height:80px;resize:vertical}
 @media(hover:hover){
   .btn:hover,.pied .pavis:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}
   .btn.o:hover,.btn.wa:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
+  /* dans la fiche papier : survol à l'encre, pas en jaune */
+  .papier .mode button:hover,.papier .btn.o:hover,.papier .btn.wa:hover{border-color:var(--encre)}
+  .papier .mode button:not([aria-pressed=true]):hover{background:color-mix(in oklab,var(--encre) 8%,transparent)}
 }
 .btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.btn:active,.pied .pact a:active,.rep button:active{transform:none}}
