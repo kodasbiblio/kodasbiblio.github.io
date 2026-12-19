@@ -143,13 +143,13 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .eq .tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:96px;padding:12px;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
 .eq .tbl .n{font-weight:600;font-size:17px}.tbl .s{font-size:13px;color:var(--mut)}
-#tName{border-radius:8px;padding:0 4px;margin-inline-start:-4px!important;outline:0;cursor:text}#tName:hover:not(:focus){background:var(--soft)} /* nom de table modifiable */
+#tName{border-radius:8px;padding:0 4px;margin-inline-start:-4px!important;outline:0;cursor:text}/* nom de table modifiable */
 .eq .tables.editing .tbl{position:relative;overflow:hidden}
 .eq .tact{display:flex;justify-content:space-between;align-items:center;margin:8px -6px -6px}
 .eq .tact :is(.tmove,.tbin){width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:none;border:0;padding:0;color:var(--mut)}
 .eq .tact .tmove{cursor:grab;touch-action:none}.eq .tact .tbin{color:var(--red)}
 .eq .tact svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.eq .tbl.ghost{opacity:.35}.eq .tbl.drag{opacity:1!important;scale:1.05;rotate:-1.5deg;box-shadow:0 14px 30px -10px #0006} /* tuile qui suit le doigt */
+.eq .tbl.ghost{opacity:.35}.eq .tbl.drag{opacity:1!important;transition:none!important;box-shadow:0 14px 30px -10px #0006} /* tuile qui suit le doigt */
 .eq .sheet .tren{padding:0 10px}.eq .tren svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eq .tedit{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
 .eq .tedit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
