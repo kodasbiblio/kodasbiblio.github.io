@@ -658,7 +658,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 /* table : tamponnée, un peu de travers */
 .papier .ftable{display:grid;gap:2px}
 .papier .ftable.hide{display:none}
-.papier .ftable.tferme{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.ftable.tferme .tchips{padding:0}.ftable.tferme .tchg{margin-inline-start:auto}
+/* ligne du label fixe : « Ta table [3] … Modifier/Cacher » ; la grille s'ouvre dessous */
+.papier .ftable{grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px}.ftable>.tchips,.ftable>em{grid-column:1/-1}.ftable.tferme>.tchips{grid-column:2;grid-row:1;padding:0}#oTableTg{grid-column:3;grid-row:1}
 .papier .ftable em{font-style:normal;font-size:13px;font-weight:600;color:#a4472f}
 .papier .ftable em:empty{display:none}
 /* table : on touche son numéro parmi les tables du café (Réglages admin), au lieu de le taper */
@@ -667,7 +668,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .tchips button{min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--trait);border-radius:12px;background:transparent;color:var(--encre);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s,border-color .15s}
 .tchips button[aria-checked=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
 @media(hover:hover){.tchips button:hover{border-color:var(--encre)}}
-.tchips .tcur{align-self:center;font-size:18px;font-variant-numeric:tabular-nums}.tchips .tchg{min-width:0;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500;color:var(--doux)}
+.tchips .tcur{align-self:center;font-size:18px;font-variant-numeric:tabular-nums}.ftable .tchg{min-height:32px;border:0;padding:0 4px;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;font-weight:500;color:var(--doux);cursor:pointer}
 .tchips button:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
 .papier .cl{border-color:var(--trait)}
 /* chiffres tapés à la machine : prix, quantités, total, table */
@@ -1263,7 +1264,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div class="ftabs" role="group" aria-label="Ta commande"><button type="button" data-ft="cours">En cours</button><button type="button" data-ft="his">Historique</button></div>
   <div class="fcorps">
   <select id="oMode" hidden><option value="sur place">Sur place</option></select>
-  <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
+  <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><button type="button" class="tchg" id="oTableTg" hidden></button><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
   <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro" aria-label="Numéro">
@@ -1461,9 +1462,11 @@ const drawTables=()=>{const T=tablesList(),v=$('oTable').value.trim(),hit=T.find
   const nom=t=>esc(t.replace(/^table\s*/i,'')||t);
   /* table déjà connue : une seule ligne « 3 · Changer » ; la grille ne s'ouvre que pour choisir */
   $('oTableL').classList.toggle('tferme',!!hit&&!tOpen);
-  if(hit&&!tOpen){$('oTables').innerHTML=`<b class="tcur">${nom(hit)}</b><button type="button" class="tchg" data-tchg>Modifier</button>`;return}
+  $('oTableTg').hidden=!hit;$('oTableTg').textContent=tOpen?'Cacher':'Modifier';
+  if(hit&&!tOpen){$('oTables').innerHTML=`<b class="tcur">${nom(hit)}</b>`;return}
   $('oTables').innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t===hit}" data-t="${esc(t)}" aria-label="${esc(t)}">${nom(t)}</button>`).join('')};
-$('oTables').addEventListener('click',e=>{if(e.target.closest('[data-tchg]')){tOpen=true;drawTables();$('oTables').querySelector('[aria-checked=true]')?.focus();return}
+$('oTableTg').addEventListener('click',()=>{tOpen=!tOpen;drawTables();if(tOpen)$('oTables').querySelector('[aria-checked=true]')?.focus()});
+$('oTables').addEventListener('click',e=>{
   const b=e.target.closest('[data-t]');if(!b)return;tOpen=false;$('oTable').value=b.dataset.t;try{localStorage.setItem(TABLE_K,b.dataset.t)}catch(e){}
   $('oTableQ').textContent='';drawTables();drawCartBar()});
 /* ordinateur : sur La carte, le panier vit dans la colonne « Ta commande » (fiche) au lieu de la fenêtre */
