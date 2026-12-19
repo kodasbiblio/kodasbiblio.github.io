@@ -136,7 +136,7 @@ html:not([data-v=accueil]) .generique{display:none}
 .generique dt{text-align:right;font:500 13px/1.5 var(--texte);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .generique dd{margin:0;text-align:left;font:700 18px/1.4 var(--titre)}
 @media(max-width:600px){.generique dl{grid-template-columns:1fr;gap:6px}.generique dt,.generique dd{text-align:center}.generique dd{margin-bottom:28px}}
-.generique .note{max-width:34ch;margin:18vh auto 0;font:400 15px/1.6 var(--texte);color:rgba(255,255,255,.55)}
+.generique .mention{max-width:34ch;margin:18vh auto 0;font:400 15px/1.6 var(--texte);color:rgba(255,255,255,.55)}
 .generique .post{margin:40vh auto 0;font:700 clamp(22px,3.4vw,34px)/1.3 var(--titre);color:#fff}
 .generique .post small{display:block;margin-top:10px;font:500 15px/1.4 var(--texte);color:rgba(255,255,255,.55)}
 @media(max-width:767px){#vide{padding:0 44px}#vide .fond{margin:0 -44px -100vh}}
@@ -871,7 +871,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 <footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav><a class="pavis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span>Laisse-nous un avis sur Google</a></footer>
-<section class="generique" aria-label="Générique de fin">
+<div class="generique" role="region" aria-label="Générique de fin">
   <p><small>Un film de</small>Kodas</p>
   <dl>
     <dt>Réalisation</dt><dd>Sadok (Kodas, à l'endroit)</dd>
@@ -883,9 +883,9 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     <dt>Cascades</dt><dd>Ton pouce</dd>
     <dt>Le croissant</dt><dd>Mangé pendant le tournage</dd>
   </dl>
-  <p class="note">Aucun pouce n'a été maltraité pendant le tournage. Pour l'instant.<br>© Kodas. Tous droits réservés, sauf celui d'arrêter de scroller.</p>
+  <p class="mention">Aucun pouce n'a été maltraité pendant le tournage. Pour l'instant.<br>© Kodas. Tous droits réservés, sauf celui d'arrêter de scroller.</p>
   <p class="post">Les vrais restent après le générique.<small>Scène post-générique ↓</small></p>
-</section>
+</div>
 <div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><span class="flotte" style="--x:5%;--t:56px;--r:90s" data-v=".35" data-o="0"><svg viewBox="0 0 24 24"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></span><span class="flotte" style="--x:84%;--t:64px;--r:120s" data-v=".22" data-o=".4"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></span><span class="flotte" style="--x:74%;--t:44px;--r:70s" data-v=".5" data-o=".7"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H5zM3 18h18"/></svg></span><span class="flotte" style="--x:14%;--t:30px;--r:40s" data-v=".6" data-o=".55"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><span class="flotte" style="--x:90%;--t:34px;--r:50s" data-v=".42" data-o=".15"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/></svg></span><span class="flotte" style="--x:28%;--t:22px;--r:30s" data-v=".75" data-o=".85"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span class="flotte" style="--x:64%;--t:18px;--r:25s" data-v=".9" data-o=".3"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><span class="flotte" style="--x:46%;--t:80px;--r:160s" data-v=".12" data-o=".95"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/></svg></span><div class="halo"></div></div></div>
 <div id="nuit" aria-hidden="true"></div>
 <div id="compteur" aria-hidden="true"><i></i><b></b><span></span></div>
