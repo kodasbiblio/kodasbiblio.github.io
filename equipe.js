@@ -115,7 +115,7 @@ V.messages=()=>{
       <div class="btns">${m.phone?`<a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
-  return `<h2>Messages des clients</h2>
+  return `<h2>Messages</h2>
   <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow" style="flex:1">${ps==='on'?'🔔 Notifications activées sur cet appareil.':ps==='denied'?'Notifications bloquées : autorise-les dans les réglages du navigateur (cadenas à côté de l\'adresse).':ps==='none'?'Ce navigateur ne gère pas les notifications. Sur iPhone : ajoute d\'abord l\'app à l\'écran d\'accueil.':'Reçois une notification pour chaque message et chaque commande.'}</span>${ps==='off'?'<button class="acc" id="pushOn">Activer les notifications</button>':ps==='on'?'<button id="pushOn">Réactiver</button>':''}</div>
   <div class="chips" style="margin-bottom:10px"><button data-mf="new" class="${S.msgF==='new'?'on':''}">À traiter (${M.filter(m=>m.status!=='done').length})</button><button data-mf="all" class="${S.msgF==='all'?'on':''}">Tous (${M.length})</button></div>
   ${list.length?list.map(card).join(''):'<p class="note">Aucun message pour le moment. Les réservations et messages envoyés depuis « Réserver » arrivent ici.</p>'}`;
