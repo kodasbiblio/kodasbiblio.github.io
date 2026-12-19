@@ -746,19 +746,19 @@ textarea{min-height:80px;resize:vertical}
 .chips input:checked+label{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
 .chips input:focus-visible+label{outline:3px solid var(--jaune);outline-offset:2px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 22px;border:1.5px solid transparent;border-radius:99px;background:var(--jaune);color:var(--vert);font-weight:600;text-decoration:none}
-/* .g = primaire comme .btn ; .o et .wa = secondaire (contour) */
-.btn.o,.btn.wa{background:transparent;border-color:var(--trait);color:var(--encre)}
+/* .g = primaire comme .btn ; .o = secondaire (contour) */
+.btn.o{background:transparent;border-color:var(--trait);color:var(--encre)}
 /* dans la fiche papier : primaire à l'encre (comme « Sur place » choisi), pas en jaune */
-.papier .btn:not(.o):not(.wa){background:var(--encre);color:var(--creme)}
+.papier .btn:not(.o){background:var(--encre);color:var(--creme)}
 /* survol commun : la couleur s'éclaircit, contour jaune pour les boutons vides, petit enfoncement au clic */
 .btn,.pied .pact a,.rep button,.mode button,.vars button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
 .btn:focus-visible,.rep button:focus-visible,.mode button:focus-visible,.vars button:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 @media(hover:hover){
   .btn:hover,.pied .pavis:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}
-  .btn.o:hover,.btn.wa:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
+  .btn.o:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
   /* dans la fiche papier : survol à l'encre, pas en jaune */
-  .papier .mode button:hover,.papier .btn.o:hover,.papier .btn.wa:hover{border-color:var(--encre)}
-  .papier .btn:not(.o):not(.wa):hover{background:color-mix(in oklab,var(--encre) 85%,white)}
+  .papier .mode button:hover,.papier .btn.o:hover{border-color:var(--encre)}
+  .papier .btn:not(.o):hover{background:color-mix(in oklab,var(--encre) 85%,white)}
   .papier .mode button:not([aria-pressed=true]):hover{background:color-mix(in oklab,var(--encre) 8%,transparent)}
 }
 .btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
@@ -838,7 +838,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 #v-infos [data-i=match]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4zM12 3v4.5M21 10.4l-5 0M16 15l2.8 3.6M8 15l-2.8 3.6M3 10.4h5'/%3E%3C/svg%3E")}
 #v-infos [data-i=livre]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14'/%3E%3C/svg%3E")}
 #v-infos [data-i=horloge]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
-#v-infos [data-i=wa]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.5A8.5 8.5 0 1 1 20.5 12z'/%3E%3C/svg%3E")}
 #v-infos [data-i=ig]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='5'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M17 7h.01'/%3E%3C/svg%3E")}
 #v-infos [data-i=avis]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z'/%3E%3C/svg%3E")}
 #v-infos [data-i=tel]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E")}
@@ -1005,14 +1004,14 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 <section id="v-reserver">
   <div class="pad">
     <h2>Réserver ou nous écrire</h2>
-    <p class="rintro">Ton message arrive directement chez Kodas. On te répond sur ton numéro (WhatsApp ou appel).</p>
+    <p class="rintro">Ton message arrive directement chez Kodas. On te répond sur ton numéro.</p>
     <form id="f" class="rgrid">
       <div class="rchamps">
         <div><h3 class="rk">C'est pour <small>(facultatif)</small></h3>
           <div class="chips" id="types"></div></div>
         <div class="r2">
           <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" enterkeyhint="next" placeholder="ex. Yasmine" maxlength="80" required></label>
-          <label class="rf"><span>Ton numéro (WhatsApp)</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
+          <label class="rf"><span>Ton numéro</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
         </div>
         <div class="r3" id="resa">
           <label class="rf rj"><span>Jour</span><input id="jour" type="date" required></label>
@@ -1025,7 +1024,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
         <p class="fhead">Aperçu de ton message</p>
         <div class="prev" id="prev"></div>
         <button type="button" class="btn g" id="send">Envoyer à Kodas</button>
-        <a class="btn wa" id="wa" href="https://wa.me/21654116928" target="_blank" rel="noopener">ou l'envoyer sur WhatsApp</a>
         <p class="msg" id="rmsg" aria-live="polite"></p>
       </aside>
     </form>
@@ -1059,7 +1057,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
       </div>
       <div><h3 class="rk">Nous joindre</h3>
       <div class="icontact">
-        <a href="https://wa.me/21654116928" target="_blank" rel="noopener" data-i="wa"><span><b>WhatsApp</b><small>+216 54 116 928</small></span></a>
         <a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener" data-i="ig"><span><b>Instagram</b><small id="igTxt">@kodas_biblio</small></span></a>
         <a href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener" data-i="avis"><span><b>Ton avis compte</b><small>Laisser un avis sur Google</small></span></a>
       </div></div>
@@ -1314,7 +1311,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
-  <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro WhatsApp" aria-label="Numéro WhatsApp">
+  <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro" aria-label="Numéro">
   <input id="oNote" maxlength="300" placeholder="Une remarque ? Sans sucre, bien chaud…" aria-label="Une remarque (facultatif)">
   </div>
   <div class="fpied">
@@ -1322,7 +1319,6 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
     <p class="msg" id="omsg" aria-live="polite"></p>
     <p class="fferme" id="oClosed" hidden></p>
     <button type="button" class="btn g" id="oSend">Envoyer au comptoir</button>
-    <a class="btn wa" id="oWa" href="https://wa.me/21654116928" target="_blank" rel="noopener">Commander sur WhatsApp</a>
   </div>
 </div></div>
 <div class="dlg" id="dlg"><div>
@@ -1368,7 +1364,6 @@ let MENU=[
 let SIGS=[['Omelette toasts club','8','Notre plat signature','omelette.webp',1],['Hot chocolate','5','Chaud, onctueux, gourmand','hotchoc.webp'],['Duo tunisien','5.5','Café + mlewi, de 9h30 à 14h','mlewi.webp']];
 const fp=p=>String(p).replace('.',',');
 const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
-const WA='21654116928';
 let OPEN=true,OPENTXT='';
 let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
 const closedDow=()=>HRS.filter(h=>!h[1]).map(h=>h[0]);
@@ -1382,16 +1377,15 @@ const saveSuivis=L=>{try{L.length?localStorage.setItem(SUIVI_K,JSON.stringify(L)
 const addSuivi=v=>saveSuivis([v,...suivis()]);
 const updSuivi=(t,p)=>saveSuivis(suivis().map(x=>x.t===t?{...x,...p}:x));
 const dropSuivi=t=>updSuivi(t,{hid:true}); // « Masquer » : quitte le haut de la fiche, reste dans « Mes commandes du jour »
-const recus=()=>suivis().filter(x=>!x.hid&&!waLost(x)&&Date.now()-x.at<6*36e5);
+const recus=()=>suivis().filter(x=>!x.hid&&Date.now()-x.at<6*36e5);
 let mescOpen=false;
-const mesHtml=L=>L.length?`<details class="mesc" ${mescOpen?'open':''}><summary>Mes commandes du jour (${L.length})</summary>${L.map(v=>`<div class="mc"><p class="mch"><b>${hAt(v.at)}</b>${v.tb?' · '+esc(v.tb):''}<span class="mst s-${v.st}">${waLost(v)?'Non reçue':TAMP[v.st]||''}</span></p>
+const mesHtml=L=>L.length?`<details class="mesc" ${mescOpen?'open':''}><summary>Mes commandes du jour (${L.length})</summary>${L.map(v=>`<div class="mc"><p class="mch"><b>${hAt(v.at)}</b>${v.tb?' · '+esc(v.tb):''}<span class="mst s-${v.st}">${TAMP[v.st]||''}</span></p>
   ${v.items?.length?`<p class="mci">${v.items.map(c=>esc(c.q+' × '+c.n)).join(', ')}</p>`:''}<p class="mcf"><b>${v.total?money(v.total)+' DT':''}</b>${v.items?.length?`<button type="button" class="sok" data-again="${v.t}">Recommander</button>`:''}</p></div>`).join('')}</details>`:'';
 const hAt=at=>{const d=new Date(at);return d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}; // 17h02, comme les horaires du site
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
 /* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
 const TAMP={sent:'Envoyée',preparing:'En préparation',ready:'Prête',refused:'À voir au comptoir'};
-const waLost=v=>v.wa&&v.st==='sent'&&Date.now()-v.at>WA_MS; // WhatsApp jamais reçu par le comptoir
-const suiviTxt=v=>({sent:v.wa?'Envoie le message WhatsApp qui vient de s\'ouvrir. Dès que le comptoir le reçoit, ta commande avance ici.':'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
+const suiviTxt=v=>({sent:'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
   ready:'Ta commande est prête, passe la récupérer au comptoir.', // self-service : sur place aussi, on vient la chercher
   refused:'On ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
 const lastSt={};
@@ -1404,7 +1398,7 @@ const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v
   ${v.items?.length?`<div class="srecap"><p class="shd">Commande de ${hAt(v.at)}${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
   ${fin?`<button type="button" class="sok" data-sok="${v.t}">Masquer</button>`:''}</div>`};
 const suiviTick=async()=>{if(document.hidden)return;
-  for(const v of suivis().filter(x=>(!FINI.includes(x.st)||x.st==='refused'&&x.msg===undefined)&&!(x.wa&&x.st==='sent'&&Date.now()-x.at>2*36e5))) // refusée sans mot récupéré : on redemande une fois
+  for(const v of suivis().filter(x=>(!FINI.includes(x.st)||x.st==='refused'&&x.msg===undefined))) // refusée sans mot récupéré : on redemande une fois
     try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)continue;const j=await r.json(),st=j?.st;if(st&&(st!==v.st||st==='refused'&&v.msg===undefined)){updSuivi(v.t,{st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -1426,8 +1420,7 @@ T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.th
   if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)go();else document.startViewTransition(go)})}
 const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{localStorage.setItem('kodas-fiche',r?'rangee':'')}catch(e){}};
 /* « Comme d'hab ? » : le téléphone garde les 5 dernières commandes envoyées (noms + prix, sans compte) ;
-   une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande.
-   ponytail: deux clics sur WhatsApp comptent deux commandes ; un id de commande si ça fausse trop */
+   une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande. */
 const HIST_K='kodas-historique';
 const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||[]}catch(e){return []}};
 const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
@@ -1440,11 +1433,6 @@ const habOff=()=>{try{localStorage.setItem(HABX_K,habKey(habits()))}catch(e){}dr
 const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?<button type="button" class="hx" data-hx aria-label="Masquer « Comme d'hab ? »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></p>${H.map((c,i)=>`<button type="button" class="hl" data-h="${i}" aria-label="Ajouter ${esc(c.n)}, ${fp(c.p)} DT"><span>${esc(c.n)}</span><i></i><b>${fp(c.p)} DT</b><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg></button>`).join('')}`
   +(H.length>1?`<button type="button" class="hall" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'} · ${money(H.reduce((a,c)=>a+ +c.p,0))} DT</button>`:'')+'</div>';
 const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
-/* commande WhatsApp : une référence courte en fin de message (« Réf. K7F3 ») ; le site l'enregistre en attente, invisible pour l'équipe
-   tant qu'elle n'a pas collé le message reçu dans l'admin. Sans message dans les 15 min, elle s'efface côté client. */
-const newRef=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
-let WAREF=newRef();
-const WA_MS=15*6e4;
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
@@ -1453,11 +1441,10 @@ const drawCart=()=>{
     :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(cartN()?'':mesHtml(ALL))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
-  $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText()+'\nRéf. '+WAREF);
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
   $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':(/^ouvre/.test(t)?'On r'+t:'On rouvre bientôt')+'.';
   $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
-  $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
+  $('oSend').disabled=!OPEN;
   drawCartBar();
 };
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-hx')){habOff();return}if(b.dataset.h){onHab(b);return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
@@ -1487,7 +1474,7 @@ $('oSend').addEventListener('click',async()=>{
   $('oSend').disabled=false;
   if(ok){const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
     keepLast();CART=[];saveCart();$('omsg').textContent='';addSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
-  else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
+  else $('omsg').textContent='Envoi impossible pour le moment. Réessaie.';
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
 drawCart();
@@ -1655,13 +1642,6 @@ $('cNav').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CS.t=b.dataset.t;CS.s=false;CS.q='';$('cQ').value='';if(CS.t==='carte')CS.c=-1;drawVue()});
 $('cQ').addEventListener('input',()=>{CS.q=$('cQ').value;drawVue();enHaut()});
 addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!$('v-carte').classList.contains('on'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();ouvre()});
-$('oWa').addEventListener('click',()=>{if(!cartN())return;keepLast();
-  const sp=$('oMode').value==='sur place',track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)),ref=WAREF;
-  const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
-  sendMsg({kind:'commande',track,order_status:'sent',name:$('oNom').value.trim()||null,phone:$('oTel').value.trim()||null,body:orderText()+'\nRéf. '+ref,
-    data:{items:rec.items.map(c=>({n:c.n,p:c.p,q:c.q})),total:rec.total,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim(),wa:true,ref}});
-  setTimeout(()=>{CART=[];saveCart();WAREF=newRef();addSuivi({t:track,at:Date.now(),st:'sent',sp,wa:true,...rec})}); // après l'ouverture de WhatsApp (le lien garde le texte de la commande)
-});
 drawCarte();document.documentElement.classList.add('pret');
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
@@ -1687,7 +1667,7 @@ const text=()=>{
 const prev=()=>{
   const msg=isMsg();$('resa').classList.toggle('hide',msg);$('persL').classList.toggle('hide',msg);
   $('motL').textContent=msg?'Ton message':'Un mot pour nous (facultatif)';
-  $('prev').textContent=text();$('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(text());
+  $('prev').textContent=text();
   const [y,m,d]=($('jour').value||'').split('-').map(Number);
   $('rmsg').textContent=(!msg&&y&&closedDow().includes(new Date(y,m-1,d).getDay()))?'Attention : Kodas est fermé ce jour-là.':'';
 };
@@ -1702,7 +1682,7 @@ $('send').addEventListener('click',async()=>{
   const ok=await sendMsg({kind:msg?'message':'reservation',name:nom,phone:tel,body:text(),data});
   $('send').disabled=false;
   if(ok){$('mot').value='';prev()}
-  $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
+  $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Réessaie.';
 });
 $('f').addEventListener('submit',e=>e.preventDefault());
 

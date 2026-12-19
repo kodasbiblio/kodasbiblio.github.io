@@ -43,7 +43,7 @@ function live(){
   sb.channel('equipe').on('postgres_changes',{event:'*',schema:'public',table:'orders'},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'stock'},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'days'},soon)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{if(waWait(p.new)){soon();return}ding();toast('Nouveau : '+(KIND[p.new?.kind]||'message')+' de '+(p.new?.name||'client'));soon()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ding();toast('Nouveau : '+(KIND[p.new?.kind]||'message')+' de '+(p.new?.name||'client'));soon()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},soon)
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},soon)
     .subscribe(s=>{if(s==='SUBSCRIBED')sync('En direct','#f4c430')});
@@ -54,8 +54,7 @@ function live(){
 // ---------- nav ----------
 const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',caisse:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h4M7 16h10"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const TABS=[['tables','Tables'],['messages','Messages'],['caisse','Caisse'],['stock','Stock'],['journee',"Aujourd'hui"],['stock','Stock'],['gestion','Réglages']];
-function waWait(m){return !!(m?.data?.wa&&!m.data.ok)} // commande WhatsApp pas encore collée dans l'admin : invisible
-const shown=()=>S.msgs.filter(m=>!waWait(m));
+const shown=()=>S.msgs;
 const unread=()=>shown().filter(m=>m.status==='new').length;
 const toAccept=()=>shown().filter(m=>m.kind==='commande'&&m.order_status==='sent').length; // pastille sur Tables : commandes de l'app à accepter
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
@@ -93,7 +92,7 @@ const orphanHtml=m=>{const d=m.data||{};return `<button class="tbl st-acc" data-
 V.tables=()=>{
   const op=openOrders(),st=stats(S.orders),T=[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))];
   const orph=appOrders().filter(m=>m.order_status==='sent'&&!T.includes(appTable(m)));
-  return `<div class="vhd"><h2>Tables</h2>${S.tEdit?'':'<button class="tedit" id="waPaste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2z"/></svg>WhatsApp</button>'}${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
+  return `<div class="vhd"><h2>Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
   ${S.tEdit?'':'<p class="legend"><span><i class="l-free"></i>Libre</span><span><i class="l-acc"></i>À accepter</span><span><i class="l-prep"></i>En préparation</span><span><i class="l-busy"></i>À encaisser</span></p>'}
   <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':orph.map(orphanHtml).join('')+T.map(t=>tileHtml(t,op)).join('')}</div>`;
@@ -140,7 +139,6 @@ V.stock=()=>{
   <div class="card"><h3 style="margin-top:0">Ajouter un article</h3><div class="grid2"><input id="nsN" placeholder="Nom (ex. Sucre)"><input id="nsU" placeholder="Unité (kg, pièces…)"></div><button id="nsAdd" style="width:100%;margin-top:8px">Ajouter</button></div>`;
 };
 const KIND={reservation:'Réservation',message:'Message',commande:'Commande'};
-const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='216'+d;return d};
 const when=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/60000);return m<60?ago(+d):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const pushState=()=>!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)?'none':Notification.permission==='granted'&&ls.get('push',false)?'on':Notification.permission==='denied'?'denied':'off';
 /* commande de l'app : Accepter / Refuser, puis Prête ; le client voit chaque étape sur son téléphone */
@@ -151,14 +149,14 @@ const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'
 V.messages=()=>{
   const ps=pushState();
   const M=shown(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
-  const card=m=>{const d=m.data||{},wa=waNum(m.phone),first=(m.name||'').split(' ')[0];
+  const card=m=>{const d=m.data||{};
     const items=m.kind==='commande'&&Array.isArray(d.items)?`<div class="card" style="background:var(--soft);border:0;margin:8px 0">${d.items.map(i=>`<div class="row"><span class="grow">${esc(i.q)} × ${esc(i.n)}</span><b>${fmt((+i.p||0)*(+i.q||0))}</b></div>`).join('')}<div class="total"><span>Total</span><span>${fmt(d.total)}</span></div><p class="note">${esc(d.mode||'')}${d.table?' · table '+esc(d.table):''}${d.note?' · '+esc(d.note):''}</p></div>`:`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
     return `<div class="card mcard ${m.status}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
       ${m.kind==='commande'?ordAct(m):''}
-      <div class="btns">${wa?`<a class="ebtn wa" data-mread="${m.id}" href="https://wa.me/${wa}?text=${encodeURIComponent('Bonjour '+first+', ici Kodas Biblio ! ')}" target="_blank" rel="noopener">WhatsApp</a><a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
+      <div class="btns">${m.phone?`<a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
   return `<h2>Messages des clients</h2>
@@ -240,30 +238,6 @@ async function loadHist(t){const since=dt(new Date(Date.now()-30*864e5));
 const histHtml=L=>{if(!L.length)return '<p class="note">Aucune commande encaissée ces 30 derniers jours.</p>';const by={};L.forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
   return Object.entries(by).map(([d,os])=>`<p class="hday">${d===TODAY?"Aujourd'hui":new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}<b>${fmt(os.reduce((a,o)=>a+sum(o),0))}</b></p>`
     +os.map(o=>`<div class="hord"><span class="ht">${o.paidAt?new Date(o.paidAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}</span><span class="grow">${esc(o.items.map(i=>i.qty+' × '+i.name).join(', '))}${o.method==='offert'?'<small>Offert</small>':''}</span><b>${fmt(sum(o))}</b></div>`).join('')).join('')};
-/* commande WhatsApp : on colle le message reçu (ou on tape sa réf.) ; avec la réf. on retrouve la commande enregistrée par le site,
-   sans réf. on lit les produits du texte. Le texte collé gagne (c'est ce que le client a vraiment envoyé). */
-function parseWa(txt){const ref=((txt.match(/R[ée]f\.?\s*:?\s*([A-Z0-9]{4})\b/i)||[])[1]||(/^\s*[A-Z0-9]{4}\s*$/i.test(txt)?txt.trim():'')).toUpperCase();
-  const items=[...txt.matchAll(/^\s*\+?\s*(\d+)\s*[×x]\s*(.+?)\s*\(([\d\s.,]+)\s*DT\)\s*$/gmi)].map(m=>{const q=+m[1],t=+m[3].replace(/\s/g,'').replace(',','.');return {n:m[2].trim(),q,p:Math.round(t/q*1000)/1000}});
-  const g=re=>(txt.match(re)||[])[1]?.trim()||'',sp=/^\s*sur place/im.test(txt);
-  return {ref,items,total:Math.round(items.reduce((a,i)=>a+i.p*i.q,0)*1000)/1000,mode:sp?'sur place':'à emporter',table:sp?g(/^\s*sur place\s*·\s*(.+)$/im).replace(/^table\s*/i,''):'',name:g(/^\s*Prénom\s*:\s*(.+)$/im).replace(/^…$/,''),phone:g(/^\s*Tél\s*:\s*(.+)$/im),note:g(/^\s*Note\s*:\s*(.+)$/im)}}
-async function waFind(txt){const P=parseWa(txt);let m=P.ref&&S.msgs.find(x=>x.data?.ref===P.ref);
-  if(!m&&P.ref){m=(await chk(sb.from('messages').select('*').eq('data->>ref',P.ref).limit(1)))[0];if(m)S.msgs.unshift(m)}
-  if(m){const d={...m.data,ok:true,...(P.items.length?{items:P.items,total:P.total}:{})};await chk(sb.from('messages').update({data:d,status:'read'}).eq('id',m.id));Object.assign(m,{data:d,status:'read'});return m}
-  if(!P.items.length)throw new Error(P.ref?'Aucune commande avec la réf. '+P.ref+'. Colle le message en entier.':'Rien reconnu : colle le message WhatsApp en entier.');
-  const [n]=await chk(sb.from('messages').insert({kind:'commande',name:P.name||'WhatsApp',phone:P.phone||null,body:txt.slice(0,2000),order_status:'sent',status:'read',notified:true,
-    data:{items:P.items,total:P.total,mode:P.mode,table:P.table,note:P.note,wa:true,ok:true}}).select());S.msgs.unshift(n);return n}
-function waSheet(){
-  $('eqSheetIn').innerHTML=`<div class="tk-head"><h2>Commande WhatsApp</h2><button class="x" id="waNo" style="margin-inline-start:auto">✕ Fermer</button></div>
-  <p class="note">Colle le message reçu sur WhatsApp, ou tape juste sa référence (ex. K7F3).</p>
-  <textarea id="waTxt" rows="8" placeholder="Bonjour Kodas ! Ma commande :&#10;2 × Cappuccino (9 DT)&#10;…&#10;Réf. K7F3"></textarea>
-  <p class="note" id="waErr" style="color:var(--red)"></p>
-  <div class="btns" style="margin-top:10px"><button class="pri" id="waOk">Retrouver la commande</button></div>`;
-  $('eqSheet').classList.add('on');$('waTxt').focus();
-  $('waNo').onclick=()=>$('eqSheet').classList.remove('on');
-  $('waOk').onclick=async()=>{const b=$('waOk');b.disabled=true;$('waErr').textContent='';
-    try{const m=await waFind($('waTxt').value);$('eqSheet').classList.remove('on');toast('Commande de '+(m.name||'client')+' : à accepter');badge();
-      const t=appTable(m);if(S.tab!=='tables')setTab('tables');else render();if(t)openTable(t)}catch(er){$('waErr').textContent=er.message||'Réessaie';b.disabled=false}};
-}
 const uniqNote=n=>[...new Set(String(n||'').split(' · ').map(x=>x.trim()).filter(Boolean))].join(' · ');
 function openTable(t){S.detAnim=!$('tDet');const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,note:uniqNote(o.note),items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
@@ -375,7 +349,6 @@ function bind(){
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
     if(d.table!==undefined){if(S.open===d.table&&$('tDet')){closeEq();return}openTable(d.table);return} // re-cliquer la table ouverte replie son détail
-    if(b.id==='waPaste'){waSheet();return}
     if(b.id==='tEdit'){if(S.open)closeEq();S.tEdit=!S.tEdit;render();return} // le détail ouvert se replie : en mode édition les cartes ne s'ouvrent pas
     if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;const n='Table '+k;CTX.setTables([...tables(),n]).then(()=>{render();
       const el=[...document.querySelectorAll('.tables.editing [data-tren]')].find(x=>x.dataset.tren===n);if(el){el.focus();const g=getSelection();g.selectAllChildren(el);g.collapseToEnd()}},writeErr);return} // nouvelle table : curseur à la fin du nom
