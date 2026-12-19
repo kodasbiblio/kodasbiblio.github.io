@@ -512,6 +512,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .cret:hover{color:var(--jaune)}.cret:hover span{transform:translateX(-4px)}
 .cdet>h3{padding:0 16px;font-size:32px;font-weight:800}
 .cdet>.bn,.bl>.bn{margin:2px 16px 8px;color:var(--doux);font-size:14px}
+.pet{margin:0;padding:18px 16px 4px;font-size:15px;color:var(--doux)}
+#pdjX{scroll-margin-top:calc(var(--stick,60px) + 12px)}
+.pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
+@media(min-width:1100px){.pet,.pok{margin-inline:0;padding-inline:0}.pok{padding-inline:12px}}
 .cdet h4{margin:0;padding:16px 16px 2px;font-size:15px;color:var(--doux)}
 .cdet>h4:first-child{padding-top:0}/* résultats de recherche : commencent au niveau de « Boissons » */
 .cvide{margin:0 16px;color:var(--doux)}
@@ -1367,22 +1371,28 @@ $('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oT
   const place=()=>{const f=mq.matches&&['#carte','#menu'].includes(location.hash);const to=f?$('fiche'):$('cart');if(box.parentNode!==to){to.appendChild(box);if(f)$('cart').classList.remove('on')}};
   mq.addEventListener('change',place);addEventListener('hashchange',place);place()}
 /* le moment : petit-déj pendant ses horaires, sinon la pause (cafés + douceurs) */
-let CV=-1,CX=false;/* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
+let CV=-1,CX=false,CXn='';/* CV : duo qui attend sa variante ; CX : duo ajouté, on propose un extra */
 /* les duos (et, après un ajout, « + un extra ? ») : dans « En ce moment » et dans la catégorie Petit-déj */
 const duosHtml=(D,ex)=>D.dg.i.map(([n,p,d,img,ko],i)=>{const V=dVars(n);
       return row(n,p,String(d||'').split('.')[0],img,ko,`data-duo="${i}"`)+(i===CV&&V?`<div class="vars"><p>${esc(V.q)}</p>${V.o.map(v=>`<button type="button" data-duo="${i}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')}).join('')
   +(ex&&CX?(()=>{const X=pdjItems(D);return X.length?`<div class="vars"><p>+ un extra ?</p>${X.map(x=>`<button type="button" data-x="${esc(x.k)}">${esc(x.n)} · ${fp(x.p)} DT</button>`).join('')}</div>`:''})():'');
 const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
   if(!D)h=`<p class="bn">Le petit-déj revient bientôt.</p>`;
-  else h=`<h3>Petit-déj</h3><p class="bn">Un duo boisson + plat. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,true);
+  else{const X=pdjItems(D);
+    h=`<h3>Petit-déj</h3><p class="bn">Un duo boisson + plat. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`
+      +`<h4 class="pet">${esc(D.dg.h||'1. Choisis ton duo')}</h4>`+duosHtml(D,false)
+      +(X.length?`<div id="pdjX"><h4 class="pet">${esc((D.xs[0]&&D.xs[0].h)||'2. Ajoute tes extras')}</h4>${CX&&CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
+        +X.map(x=>row(x.n,x.p,x.d,x.img,0,`data-x="${esc(x.k)}"`)).join('')+`</div>`:'');}
   $('cMoment').innerHTML=h};
 const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.n){put(b.dataset.n,b.dataset.p);return}
   const D=pdjData();if(!D)return;
-  if(b.dataset.x){const x=pdjItems(D).find(x=>x.k===b.dataset.x);if(x)put(x.cart,x.p);return}
+  if(b.dataset.x){const x=pdjItems(D).find(x=>x.k===b.dataset.x);if(x){put(x.cart,x.p);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}return}
   const i=+b.dataset.duo,it=D.dg.i[i];if(!it)return;const V=dVars(it[0]);
   if(V&&!b.dataset.v){CV=CV===i?-1:i;CX=false;drawMoment();drawVue();return}
-  put(lab(D.M,D.dg,it[0])+(b.dataset.v?' ('+b.dataset.v.toLowerCase()+')':''),it[1]);CV=-1;CX=true;drawMoment();drawVue()};
+  put(lab(D.M,D.dg,it[0])+(b.dataset.v?' ('+b.dataset.v.toLowerCase()+')':''),it[1]);CV=-1;CX=true;CXn=it[0];drawMoment();drawVue();
+  /* onglet Petit-déj : on glisse jusqu'à l'étape 2 (extras) */
+  if(CS.t==='moment'&&$('pdjX'))requestAnimationFrame(()=>$('pdjX').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}))};
 $('cMoment').addEventListener('click',onDuo);
 /* catégories regroupées comme sur une carte de café */
 const GRP=[['Boissons',/coffee|tea|th[ée]|caf|macchiato|frapp|iced|jus|smoothie|milk|mojito|boisson/i],['À manger',/petit|sucr|sal[ée]|plat|g[aâ]teau|dessert/i]];
