@@ -196,7 +196,7 @@ function sheet(){
   if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
   const t=S.open,a=appFor(t),ed=CTX.setTables&&tables().includes(t);
   (T||$('eqSheetIn')).innerHTML=`<div class="tk-head">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(t)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
-  ${a?`<div class="tk-app">${appCard(a)}</div>`:'<p class="note">Aucune commande en cours.</p>'}`;
+  ${a?appOrders().filter(m=>appTable(m)===t).map(m=>`<div class="tk-app">${appCard(m)}</div>`).join(''):'<p class="note">Aucune commande en cours.</p>'}`;
   if(!T)sh.classList.add('on','full');
 }
 INL.addEventListener('change',()=>{if(S.open)sheet()});
