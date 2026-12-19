@@ -440,13 +440,13 @@ async function start(){
   show('app');
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
-    window.KodasEquipe.start({sb,toast,staffOnly:staff,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+    window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
       afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}
   await loadAll();if(!staff)loadStaff();
 }
-let eqStarted=false;const TD=$('today');
+let eqStarted=false,adminLoaded=false;const TD=$('today');
 /* Menu pour l'équipe : catégories visibles ou réservées à l'équipe, articles visibles */
 function staffMenu(){
   const cats=C.filter(c=>c.visible||c.staff_only),cn={};cats.forEach(c=>cn[c.id]=c.name);
@@ -468,7 +468,7 @@ async function loadAll(){
       q(sb.from('offers').select('*').order('position')),
       q(sb.from('hours').select('*').order('dow')),
       q(sb.from('infos').select('*').order('position'))]);
-    S=(await q(sb.from('settings').select('*').eq('id',1)))[0]||{};
+    S=(await q(sb.from('settings').select('*').eq('id',1)))[0]||{};adminLoaded=true;
   }catch(e){fail(e)}
   if(!cur||!C.find(c=>c.id===cur))cur=C[0]?.id;
   drawMenu();drawOffers();drawHours();drawInfos();drawSet();drawToday();window.KodasEquipe?.refresh&&eqStarted&&window.KodasEquipe.refresh();

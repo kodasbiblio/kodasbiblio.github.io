@@ -30,13 +30,13 @@ const store={
 async function loadOrders(){S.orders=(await chk(sb.from('orders').select('data').eq('day',TODAY))).map(r=>r.data)}
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
 async function loadDay(){const r=await chk(sb.from('days').select('data').eq('day',TODAY));S.day=r[0]?.data||null}
-async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
+async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge();if(S.ready)autoTables()}
 async function loadCaisse(){S.caisseOrders=S.caisseDay===TODAY?null:(await chk(sb.from('orders').select('data').eq('day',S.caisseDay))).map(r=>r.data);render()}
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY){TODAY=d;S.caisseDay=d}
   try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
-  S.ready=true;render();
+  S.ready=true;render();autoTables();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
@@ -140,17 +140,29 @@ function caisseSheet(m){
   $('eqSheet').classList.add('on');
   $('mcNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('mcOk').onclick=async()=>{
-    
-    const t=$('mcT').value,M=menu(),cur=openOrders().find(o=>o.table===t);
+    try{await addToTable(m,$('mcT').value);$('eqSheet').classList.remove('on');toast('Ajoutée à '+$('mcT').value);render()}catch(e){writeErr(e)}
+  };
+}
+/* commande de l'app → articles sur la table (ouverte ou nouvelle) */
+async function addToTable(m,t){
+    const d=m.data||{},M=menu(),cur=openOrders().find(o=>o.table===t);
     const o=cur?{...cur,items:cur.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};
     (d.items||[]).forEach(it=>{const n=String(it.n||''),p=+it.p||0,q=+it.q||1,flat=n.replace(' · ',' ');
       const mi=M.find(x=>x.name===n||x.name===flat)||M.find(x=>x.price===p&&(n.endsWith(x.short)||flat.endsWith(x.name)));
       const id=mi?mi.id:'client-'+n,ex=o.items.find(i=>i.id===id);ex?ex.qty+=q:o.items.push({id,name:mi?mi.name:n,price:mi?mi.price:p,qty:q})});
     const note=[d.note,'App : '+(m.name||'client')+(m.phone?' '+m.phone:'')].filter(Boolean).join(' · ');o.note=o.note?o.note+' · '+note:note;
-    try{await store.saveOrder(o);await chk(sb.from('messages').update({status:'done',data:{...d,order_id:o.id}}).eq('id',m.id));
-      const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],status:'done',data:{...d,order_id:o.id}};
-      badge();$('eqSheet').classList.remove('on');toast('Ajoutée à '+t);render()}catch(e){writeErr(e)}
-  };
+    await store.saveOrder(o);await chk(sb.from('messages').update({status:'done',data:{...d,order_id:o.id}}).eq('id',m.id));
+    const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],status:'done',data:{...d,order_id:o.id}};
+    badge();
+}
+/* sur place + table connue → ajoutée toute seule. Le premier appareil qui « réserve » le message (new → read) s'en charge,
+   les autres voient 0 ligne modifiée et ne font rien : pas de doublon même avec plusieurs téléphones ouverts */
+const knownTable=d=>{if(d.mode!=='sur place')return null;const n=String(d.table||'').trim().toLowerCase();if(!n)return null;
+  return tables().find(t=>t.toLowerCase()===n)||tables().find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||null};
+async function autoTables(){if(!S.ready||!CTX.dataReady?.())return; // tables et carte de l'admin chargées, sinon « Table 1 » par défaut ferait de faux rapprochements
+  for(const m of S.msgs){const d=m.data||{},t=m.kind==='commande'&&m.status==='new'&&!d.order_id&&Date.now()-new Date(m.created_at)<12*36e5&&knownTable(d);if(!t)continue;
+    try{const got=await chk(sb.from('messages').update({status:'read'}).eq('id',m.id).eq('status','new').select('id'));if(!got.length)continue;
+      await addToTable(m,t);toast('Commande de '+(m.name||'client')+' ajoutée à '+t);render()}catch(e){console.warn(e)}}
 }
 async function loadCode(){try{const {data}=await sb.rpc('code_du_jour');const e=$('eqCode');if(e)e.textContent=data?'🎟 '+data:''}catch(e){}}
 async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
@@ -303,6 +315,6 @@ return {
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
   pre(staffOnly){CTX={staffOnly};if(staffOnly&&S.tab==='gestion')S.tab='tables';$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
-  refresh:render,close:closeEq,go:t=>setTab(t)
+  refresh:()=>{render();autoTables()},close:closeEq,go:t=>setTab(t)
 };
 })();
