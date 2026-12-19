@@ -174,6 +174,8 @@ html[data-v=accueil] #v-accueil{display:contents}
    et le script ne calcule rien tant que le vide n'est pas à l'écran. */
 #vide{--acc:#f5c518;background:var(--vert);color:#fff;text-align:center;padding:0 56px;overflow:clip}
 html:not([data-v=accueil]) #vide{display:none}
+/* entrée du vide : fondu depuis la couleur du pied (crème en clair) vers le vert, au lieu d'une coupure nette ; en sombre les deux sont verts */
+#vide::before{content:"";position:absolute;left:0;right:0;top:0;height:45vh;z-index:2;pointer-events:none;background:linear-gradient(var(--entete),color-mix(in oklab,var(--entete) 40%,transparent) 35%,transparent)}
 @media(max-width:767px){#vide{padding:0 44px}#vide .fond{margin:0 -44px -100vh}}
 #vide .fond{position:sticky;top:0;height:100vh;margin:0 -56px -100vh;pointer-events:none;overflow:hidden;contain:strict;background:var(--vert)} /* prologue : vert du site ; le chapitre 1 (plus sombre) monte en rideau */
 /* changement de zone : un rideau de la nouvelle couleur monte du bas (ou descend du haut si on remonte), bord du haut adouci */
