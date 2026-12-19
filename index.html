@@ -1169,7 +1169,7 @@ const text=()=>{
   if(isMsg())return `Bonjour Kodas ! ${mot||'…'}\n${nom}${tel?' · '+tel:''}`;
   const [y,m,d]=($('jour').value||iso(now)).split('-').map(Number);
   const dt=new Date(y,m-1,d);
-  return `Bonjour Kodas ! Je voudrais réserver : ${t.toLowerCase()}\nPrénom : ${nom}${tel?'\nTél : '+tel:''}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
+  return `Bonjour Kodas ! Réservation pour : ${t.toLowerCase()}\nPrénom : ${nom}${tel?'\nTél : '+tel:''}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
 };
 const prev=()=>{
   const msg=isMsg();$('resa').classList.toggle('hide',msg);$('persL').classList.toggle('hide',msg);
