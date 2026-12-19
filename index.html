@@ -773,8 +773,6 @@ textarea{min-height:80px;resize:vertical}
 .rgrid{gap:28px}
 .r2,.r3{display:grid;gap:22px 12px}
 .r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rj{grid-column:1/-1}
-.rk{margin:0 0 10px;font-size:18px;font-weight:800}
-.rk small{color:var(--doux);font-size:15px;font-weight:400}
 #v-reserver .chips label{background:none;transition:border-color .2s}
 #v-reserver .chips label:hover{border-color:var(--jaune)}
 #v-reserver .chips input:checked+label{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
@@ -996,18 +994,11 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     <p class="rintro">Ton message arrive directement chez Kodas. On te répond sur ton numéro.</p>
     <form id="f" class="rgrid">
       <div class="rchamps">
-        <div>
-          <div class="chips" id="types"></div></div>
         <div class="r2">
           <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" enterkeyhint="next" placeholder="ex. Yasmine" maxlength="80" required></label>
           <label class="rf"><span>Ton numéro</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
         </div>
-        <div class="r3" id="resa">
-          <label class="rf rj"><span>Jour</span><input id="jour" type="date" required></label>
-          <label class="rf"><span>Heure</span><input id="heure" type="time" value="20:00" required></label>
-          <label class="rf" id="persL"><span>Personnes</span><select id="pers"></select></label>
-        </div>
-        <label class="rf"><span id="motL">Un mot pour nous (facultatif)</span><textarea id="mot" maxlength="1500" placeholder="ex. près de l'écran, anniversaire…"></textarea></label>
+        <label class="rf"><span>Ton message</span><textarea id="mot" maxlength="1500" placeholder="ex. une table pour 4 ce soir vers 20h"></textarea></label>
       </div>
       <aside class="papier rfiche" aria-label="Aperçu de ton message">
         <p class="fhead">Aperçu de ton message</p>
@@ -1334,7 +1325,6 @@ const fp=p=>String(p).replace('.',',');
 const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
 let OPEN=true,OPENTXT='';
 let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
-const closedDow=()=>HRS.filter(h=>!h[1]).map(h=>h[0]);
 const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return null;const hd={apikey:C.key,'Content-Type':'application/json'};if(p==='messages')hd.Prefer='return=minimal';if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{method:'POST',headers:hd,body:JSON.stringify(b)})};
 const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}catch(e){return false}};
 /* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
@@ -1612,42 +1602,16 @@ $('cQ').addEventListener('input',()=>{CS.q=$('cQ').value;drawVue();enHaut()});
 addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!$('v-carte').classList.contains('on'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();ouvre()});
 drawCarte();document.documentElement.classList.add('pret');
 
-let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
-/* facultatif : rien de coché = juste un message ; un seul choix à la fois, qu'on peut décocher (cases, pas boutons radio) */
-const drawTypes=()=>{$('types').innerHTML=TYPES.map((t,i)=>`<input type="checkbox" name="type" id="t${i}" value="${esc(t)}"><label for="t${i}">${esc(t)}</label>`).join('')};
-$('types').addEventListener('change',e=>{if(e.target.checked)$('types').querySelectorAll('input:checked').forEach(x=>{if(x!==e.target)x.checked=false})});
-drawTypes();
-$('pers').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}${i===11?'+':''}</option>`).join('');
-const pad=n=>String(n).padStart(2,'0');
-const now=new Date();
-const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-$('jour').min=iso(now);if(!$('jour').value)$('jour').value=iso(now);
-const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-const isMsg=()=>!document.querySelector('input[name=type]:checked');
-const text=send=>{
-  const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
-  const mot=$('mot').value.trim(),nom=$('nom').value.trim()||'…',tel=$('tel').value.trim();
-  if(isMsg())return `Bonjour Kodas ! ${mot||'…'}`+(send?'':`\n${nom}${tel?' · '+tel:''}`);
-  const [y,m,d]=($('jour').value||iso(now)).split('-').map(Number);
-  const dt=new Date(y,m-1,d);
-  return `Bonjour Kodas ! Réservation pour : ${t.toLowerCase()}\nPrénom : ${nom}${tel?'\nTél : '+tel:''}\nJour : ${JOURS[dt.getDay()]} ${pad(d)}/${pad(m)}\nHeure : ${$('heure').value}\nPersonnes : ${$('pers').value}${mot?'\nNote : '+mot:''}\nMerci !`;
-};
-const prev=()=>{
-  const msg=isMsg();$('resa').classList.toggle('hide',msg);$('persL').classList.toggle('hide',msg);
-  $('motL').textContent=msg?'Ton message':'Un mot pour nous (facultatif)';
-  $('prev').textContent=text();
-  const [y,m,d]=($('jour').value||'').split('-').map(Number);
-  $('rmsg').textContent=(!msg&&y&&closedDow().includes(new Date(y,m-1,d).getDay()))?'Attention : Kodas est fermé ce jour-là.':'';
-};
-$('f').addEventListener('input',prev);$('f').addEventListener('change',prev);prev();
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const text=send=>`Bonjour Kodas ! ${$('mot').value.trim()||'…'}`+(send?'':`\n${$('nom').value.trim()||'…'}${$('tel').value.trim()?' · '+$('tel').value.trim():''}`);
+const prev=()=>{$('prev').textContent=text()};
+$('f').addEventListener('input',prev);prev();
 $('send').addEventListener('click',async()=>{
-  const msg=isMsg(),nom=$('nom').value.trim(),tel=$('tel').value.trim(),mot=$('mot').value.trim();
+  const nom=$('nom').value.trim(),tel=$('tel').value.trim(),mot=$('mot').value.trim();
   if(!nom||!tel){$('rmsg').textContent='Écris ton prénom et ton numéro pour qu\'on puisse te répondre.';$(nom?'tel':'nom').focus();return}
-  if(msg&&!mot){$('rmsg').textContent='Écris ton message.';$('mot').focus();return}
-  const t=document.querySelector('input[name=type]:checked')?.value||TYPES[0];
-  const data=msg?{}:{type:t,jour:$('jour').value,heure:$('heure').value,personnes:$('pers').value,note:mot};
+  if(!mot){$('rmsg').textContent='Écris ton message.';$('mot').focus();return}
   $('send').disabled=true;$('rmsg').textContent='Envoi…';
-  const ok=await sendMsg({kind:msg?'message':'reservation',name:nom,phone:tel,body:text(1),data});
+  const ok=await sendMsg({kind:'message',name:nom,phone:tel,body:text(1),data:{}});
   $('send').disabled=false;
   if(ok){$('mot').value='';prev()}
   $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Réessaie.';
@@ -1701,7 +1665,6 @@ const apply=D=>{
   window.heroAnim&&heroAnim();
   if(SET.hero_photo&&$('heroImg').getAttribute('src')!==ph(SET.hero_photo))$('heroImg').src=ph(SET.hero_photo);
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igTxt').textContent='@'+IG}
-  if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
   /* icône d'un bloc Infos d'après son titre (sinon : un livre) */
   const icoInfo=t=>/d[ée]j|caf|brunch/i.test(t)?'cafe':/cowork|travail|wi-?fi|pc/i.test(t)?'pc':/match|foot|direct/i.test(t)?'match':'livre';
   if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><i data-i="${icoInfo(i.title)}" aria-hidden="true"></i><div><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div></div>`).join('');
