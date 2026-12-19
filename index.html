@@ -94,7 +94,7 @@ html:not([data-v=accueil]) .pied{display:none} /* pied de page : seulement sur l
 .pied .pavis:hover,.pied .pavis:focus-visible{color:var(--vert)}
 .pied :focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 .theme{display:flex;justify-content:center;align-items:center;gap:10px;margin:22px auto 0;padding:0;border:0;font-size:14px}
-.theme legend{float:left;color:var(--sur-entete-doux);font-weight:500;padding:0}
+.theme legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* « Thème » lu par les lecteurs d'écran seulement */
 /* comme les onglets de la carte : une seule pastille qui glisse d'un choix à l'autre (--x, --w mis en JS), même courbe */
 .theme span{position:relative;display:flex;padding:3px;border-radius:99px;background:var(--voile-entete);border:1px solid var(--trait-entete)}
 .theme i{position:absolute;top:3px;bottom:3px;left:0;width:var(--w,0);border-radius:99px;background:var(--sur-entete);translate:var(--x,0) 0;transition:translate .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
