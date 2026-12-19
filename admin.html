@@ -381,8 +381,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
       <button class="btn" data-save>Enregistrer</button>
     </div>
     <div class="card">
-      <h3>Réservation, Instagram</h3>
-      <label>Types de réservation (séparés par des virgules)<input id="rT"></label>
+      <h3>Instagram et tables</h3>
       <label>Compte Instagram (sans @)<input id="ig"></label>
       <label>Tables de l'équipe (une par ligne)<textarea id="tb" style="min-height:140px"></textarea></label>
       <button class="btn" data-save>Enregistrer</button>
@@ -725,14 +724,14 @@ let heroObj={};
 function drawSet(){
   $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
   $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
-  $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';
+  $('tb').value=S.tables||'';$('ig').value=S.instagram||'';
   heroObj={photo_url:S.hero_photo||null};
   $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
 }
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
   const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
     hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
-    reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
+    tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
   try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
 }));
 
