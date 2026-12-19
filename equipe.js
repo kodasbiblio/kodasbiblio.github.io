@@ -184,6 +184,9 @@ V.journee=()=>{
 
 // ---------- commande ----------
 function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet()}
+/* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
+const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
+const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button class="acc" data-pay="carte">Carte</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
 function sheet(){
   const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
@@ -194,7 +197,7 @@ function sheet(){
   <input id="onote" placeholder="Note (sans sucre, à emporter…)" value="${esc(c.note||'')}">
   <div class="chips" style="margin-top:12px">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${esc(k)}</button>`).join('')}</div>
   <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>`<button class="item" data-add="${esc(i.id)}" ${i.available===false?'style="opacity:.5"':''}><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span></button>`).join('')}</div>
-  <div class="btns" style="margin-top:14px"><button class="pri" id="saveO">Enregistrer</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser</button></div>
+  <div class="btns" id="payBar" style="margin-top:14px">${barHtml(c)}</div>
   <div id="payBox"></div>
   ${openOrders().some(o=>o.id===c.id)?'<button class="dan" id="cancelO" style="width:100%;margin-top:10px">Annuler la commande</button>':''}`;
   sh.classList.add('on');
@@ -247,7 +250,8 @@ function bind(){
     if(d.add){const mi=menu().find(i=>i.id===d.add);const ex=S.cart.items.find(i=>i.id===mi.id);ex?ex.qty++:S.cart.items.push({id:mi.id,name:mi.name,price:+mi.price,qty:1});S.cart.note=$('onote').value;sheet();return}
     if(d.q!==undefined){const it=S.cart.items[+d.q];it.qty+=+d.d;if(it.qty<=0)S.cart.items.splice(+d.q,1);S.cart.note=$('onote').value;sheet();return}
     if(b.id==='saveO'){const c={...S.cart,note:$('onote').value};if(!c.items.length){S.open=null;S.cart=null;sheet();return}try{await store.saveOrder(c);toast('Commande enregistrée');S.open=null;S.cart=null;sheet()}catch(er){writeErr(er)}return}
-    if(b.id==='payO'){$('payBox').innerHTML=`<p class="note" style="margin:12px 0 6px">Mode de paiement · ${fmt(sum(S.cart))}</p><div class="btns"><button class="pri" data-pay="especes">Espèces</button><button class="pri" data-pay="carte">Carte</button><button data-pay="offert">Offert</button></div>`;return}
+    if(b.id==='payO'){S.cart.note=$('onote').value;$('payBar').innerHTML=payHtml(S.cart);return}
+    if(b.id==='payNo'){$('payBar').innerHTML=barHtml(S.cart);return}
     if(d.pay){pay(d.pay);return}
     if(b.id==='cancelO'){$('payBox').innerHTML=`<p class="note" style="margin:12px 0 6px">Supprimer la commande de ${esc(S.cart.table)} ?</p><div class="btns"><button class="dan" id="cancelYes">Oui, annuler</button><button id="cancelNo">Non</button></div>`;return}
     if(b.id==='cancelNo'){$('payBox').innerHTML='';return}
