@@ -23,7 +23,10 @@ const store={
   async delStock(id){await chk(sb.from('stock').delete().eq('id',id));delete S.stock[id];render()},
 };
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
-async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
+/* deux tables : messages (Réserver) et commandes (l'app) ; une commande a l'id « c12 » ici pour ne pas croiser un message */
+const tbl=id=>String(id)[0]==='c'?['commandes',String(id).slice(1)]:['messages',id];
+async function loadMsgs(){const q=t=>chk(sb.from(t).select('*').order('created_at',{ascending:false}).limit(200));const [M,C]=await Promise.all([q('messages'),q('commandes')]);
+  S.msgs=[...M,...C.map(c=>({...c,kind:'commande',id:'c'+c.id}))];badge()}
 const sync=(t,c)=>{$('eqDot').style.background=c;$('eqDot').title=t};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY)TODAY=d
@@ -34,6 +37,8 @@ let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
   sb.channel('equipe').on('postgres_changes',{event:'*',schema:'public',table:'stock'},soon)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ding();toast('Nouveau : '+(KIND[p.new?.kind]||'message')+' de '+(p.new?.name||'client'));soon()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'commandes'},p=>{ding();toast('Nouvelle commande de '+(p.new?.name||'client'));soon()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'commandes'},soon)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},soon)
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},soon)
     .subscribe(s=>{if(s==='SUBSCRIBED')sync('En direct','#f4c430')});
@@ -92,7 +97,7 @@ function delTable(t){
 const tick=()=>{if(!S.tTick)S.tTick=setInterval(()=>{if(!Object.keys(S.tDel).length&&!Object.keys(S.mDel).length){clearInterval(S.tTick);S.tTick=0;return}
   document.querySelectorAll('b[data-at]').forEach(b=>b.textContent=Math.ceil(left({at:+b.dataset.at})/1000)+'s')},200)};
 /* message : « Supprimer » → « Annuler 5s » avec fond qui se vide, puis suppression */
-function delMsg(id){S.mDel[id]={at:Date.now()+DEL_MS,id:setTimeout(async()=>{delete S.mDel[id];try{await chk(sb.from('messages').delete().eq('id',id));S.msgs=S.msgs.filter(m=>m.id!=id);badge()}catch(er){writeErr(er)}render()},DEL_MS)};tick();render()}
+function delMsg(id){S.mDel[id]={at:Date.now()+DEL_MS,id:setTimeout(async()=>{delete S.mDel[id];try{const [t,r]=tbl(id);await chk(sb.from(t).delete().eq('id',r));S.msgs=S.msgs.filter(m=>m.id!=id);badge()}catch(er){writeErr(er)}render()},DEL_MS)};tick();render()}
 V.stock=()=>{
   const l=stockList();const low=lowStock();
   return `<div class="vhd"><h2>Stock</h2></div>
@@ -136,7 +141,7 @@ function tableSheet(m){
   };
 }
 /* commande de l'app acceptée : la table choisie est gardée dans data.at */
-async function accept(m,t){const patch={status:'read',order_status:'preparing',data:{...m.data,at:t}};await chk(sb.from('messages').update(patch).eq('id',m.id));
+async function accept(m,t){const patch={status:'read',order_status:'preparing',data:{...m.data,at:t}};const [tb,r]=tbl(m.id);await chk(sb.from(tb).update(patch).eq('id',r));
   const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}
 /* commande de l'app : l'équipe l'accepte (→ table, « En préparation » chez le client), puis « Prête » ; ou la refuse */
 const knownTable=d=>{if(d.mode!=='sur place')return null;const n=String(d.table||'').trim().toLowerCase();if(!n)return null;
@@ -150,7 +155,7 @@ function refuseDlg(m){if(!m)return;let dl=$('refDlg');
     dl.addEventListener('click',e=>{if(e.target===dl)dl.close('no')}); // toucher le voile ferme
     dl.addEventListener('close',()=>{const id=dl.dataset.id;if(dl.returnValue==='yes'&&id)setMsg(id,{order_status:'refused',status:'done',reply:$('refMsg').value.trim()||null}).then(()=>toast('Commande refusée, le client est prévenu'))})}
   dl.dataset.id=m.id;dl.returnValue='';$('refMsg').value='';$('refWho').textContent=`${m.name||'Client'} · ${fmt(m.data?.total)}`;dl.showModal();$('refMsg').focus()}
-async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
+async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{const [t,r]=tbl(id);await chk(sb.from(t).update(patch).eq('id',r));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
 let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function disablePush(){

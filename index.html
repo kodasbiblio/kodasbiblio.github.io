@@ -1304,8 +1304,8 @@ const fp=p=>String(p).replace('.',',');
 const ph=p=>/^(https?:|img\/)/.test(p)?p:'img/'+p;
 let OPEN=true,OPENTXT='';
 let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
-const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return null;const hd={apikey:C.key,'Content-Type':'application/json'};if(p==='messages')hd.Prefer='return=minimal';if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{method:'POST',headers:hd,body:JSON.stringify(b)})};
-const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}catch(e){return false}};
+const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return null;const hd={apikey:C.key,'Content-Type':'application/json'};if(p==='messages'||p==='commandes')hd.Prefer='return=minimal';if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{method:'POST',headers:hd,body:JSON.stringify(b)})};
+const sendMsg=async(m,t='messages')=>{try{const r=await sbPost(t,m);return !!r?.ok}catch(e){return false}};
 /* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
 try{['kodas-historique','kodas-hab-off','kodas-mode'].forEach(k=>localStorage.removeItem(k))}catch(e){} // restes de « Comme d'hab » et sur place / à emporter
 const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
@@ -1393,7 +1393,7 @@ $('oSend').addEventListener('click',async()=>{
   delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
   const track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); // randomUUID n'existe qu'en https (pas sur http://192.168…)
-  const ok=await sendMsg({kind:'commande',track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
+  const ok=await sendMsg({track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}},'commandes');
   $('oSend').disabled=false;
   if(ok){const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
     CART=[];saveCart();$('omsg').textContent='';addSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
