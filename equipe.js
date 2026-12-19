@@ -211,6 +211,20 @@ function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=
 const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
 const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
 const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.toggle('sel',b.dataset.table===S.open));
+/* icônes des catégories : les mêmes que la carte du site (index.html, ICO) */
+const ICO=[[/petit/i,'M5.2 9.6c1.3-3.6 5.6-5.3 9-3.6 2.6-.4 5.1 1.6 4.8 4.4 1.3 2.4-.2 5.4-2.9 5.8-1.2 2.9-5.1 3.9-7.6 2-2.8.4-5.2-2.2-4.4-4.9-.8-1.3-.4-2.9 1.1-3.7z','M9.4 11.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0z'],
+  [/& ?go\b|emporter/i,'M7 8.5h10l-1.2 11.7a1 1 0 0 1-1 .8H9.2a1 1 0 0 1-1-.8zM6 6h12v2.5H6zM8.4 6l.7-2.2h5.8l.7 2.2','M7.6 12.3h8.8l-.36 4H7.96z'],
+  [/frapp/i,'M7.5 11l1.2 9.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8L16.5 11M6 11h12M13 7.2l1.9-4.7h2.1','M7 11a5 4.2 0 0 1 10 0z'],
+  [/iced|glac/i,'M6 4h12l-1.5 16.2a1 1 0 0 1-1 .8H8.5a1 1 0 0 1-1-.8zM14.2 4l1.6-2.5','M8.6 9.6l2.7-.8.8 2.7-2.7.8zM12.4 13.4l2.7.6-.6 2.7-2.7-.6z'],
+  [/macchiato/i,'M7 4h10l-1.4 16.2a1 1 0 0 1-1 .8H9.4a1 1 0 0 1-1-.8zM7.5 9.5h9','M7.95 11.5h8.1l-.36 4.3H8.31z'],
+  [/milk|shake/i,'M8 10.5h8l-1 7.5H9zM12 18v2.5M8.5 20.8h7M7.4 10.5c-.2-1.9 1.3-2.9 2.6-2.6.6-1.5 3.4-1.5 4 0 1.3-.3 2.8.7 2.6 2.6M12 4.3c.2-1 .9-1.7 2-2','M10.6 5.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'],
+  [/mojito/i,'M6.5 6h11l-1 14.2a1 1 0 0 1-1 .8h-7a1 1 0 0 1-1-.8zM14.6 6l2-4M9.6 16.4l3.4-3.4','M9.6 16.4c0-2.8 2.1-4.8 5-4.8 0 2.9-2.1 4.8-5 4.8z'],
+  [/jus|smoothie/i,'M6.5 8h9l-1.2 12.2a1 1 0 0 1-1 .8H8.7a1 1 0 0 1-1-.8zM11 8l1.7-6h2.3','M15 8a3 3 0 0 1 6 0z'],
+  [/tea|th[ée]/i,'M8.5 9h7l-.9 10.6a1.5 1.5 0 0 1-1.5 1.4h-2.2a1.5 1.5 0 0 1-1.5-1.4zM13 9c.2-2.6 2.4-4.3 5-4.1-.1 2.7-2.3 4.4-5 4.1zM13 9l2.4-2.4','M9.2 13.5h5.6l-.5 5.9a.8.8 0 0 1-.8.7h-3a.8.8 0 0 1-.8-.7z'],
+  [/coffee|caf/i,'M5.5 10h10v2.6a5 5 0 0 1-10 0zM15.5 11h1.3a2 2 0 0 1 0 4h-1.6M3.5 20.5h15M8.5 3.5c-.8.9.8 1.9 0 3M12 3.5c-.8.9.8 1.9 0 3','M5.8 10h9.4v1.4H5.8z'],
+  [/sucr|g[aâ]teau|dessert|cr[êe]pe|pancake/i,'M4 11c0-1.4 3.6-2.5 8-2.5s8 1.1 8 2.5-3.6 2.5-8 2.5S4 12.4 4 11zM4 11v2.6c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V11M4 13.6v2.6c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-2.6M16.5 12.8v3','M10.4 9.4l1.7-1.1 2 .9-1.7 1.1z'],
+  [/sal[ée]|sandwich|plat/i,'M3.5 11c0-3 3.8-5 8.5-5s8.5 2 8.5 5zM3.5 14c1.4 1 2.8 1 4.2 0s2.8-1 4.3 0 2.8 1 4.3 0 2.8-1 4.2 0M3.5 16.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18zM9 8.3l.6-.3M13 7.8h.7M16 8.6l.5.3','M3.8 11h16.4v1.5H3.8z']];
+const catIco=c=>{const f=ICO.find(([re])=>re.test(c));return f?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${f[1]}"/><path class="f" d="${f[2]}"/></svg>`:''};
 /* détail d'une table : ordinateur → déplié sous la ligne de la table, dans la grille ; téléphone/tablette → panneau plein écran avec flèche retour */
 const INL=matchMedia('(min-width:1024px)');
 function placeDet(){const tile=[...document.querySelectorAll('.eq .tables>.tbl')].find(b=>b.dataset.table===S.open);if(!tile)return null;
@@ -221,17 +235,22 @@ function sheet(){
   if(!S.open){$('tDet')?.remove();if(full)sh.classList.remove('on','full');return}
   const T=INL.matches&&S.tab==='tables'&&($('tDet')||placeDet());
   if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
-  const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  (T||$('eqSheetIn')).innerHTML=`<div style="display:flex;align-items:center;gap:8px">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
-  <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
-  <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
-  <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
-  <input id="onote" placeholder="Note (sans sucre, à emporter…)" value="${esc(c.note||'')}">
-  <div class="chips" style="margin-top:12px">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${esc(k)}</button>`).join('')}</div>
-  <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>`<button class="item" data-add="${esc(i.id)}" ${i.available===false?'style="opacity:.5"':''}><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span></button>`).join('')}</div>
-  <div id="payBox"></div>
-  ${openOrders().some(o=>o.id===c.id)?'<button class="dan" id="cancelO" style="width:100%;margin-top:10px">Annuler la commande</button>':''}
-  <div class="btns" id="payBar" style="margin-top:14px">${barHtml(c)}</div>`;
+  const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))],ed=CTX.setTables&&tables().includes(c.table),inCart=id=>c.items.find(i=>i.id===id)?.qty||0;
+  /* ticket crème (comme la fiche commande du site) : lignes « nom ··· prix », bord perforé ; la carte à côté (ordinateur) ou en dessous (téléphone) */
+  (T||$('eqSheetIn')).innerHTML=`<div class="tk-head">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<div class="grow"><h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2><p class="note">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p></div>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
+  <section class="tk" aria-label="Commande de ${esc(c.table)}">
+    <p class="tk-eye">Commande${c.items.length?` · ${c.items.reduce((a,i)=>a+i.qty,0)} article${c.items.reduce((a,i)=>a+i.qty,0)>1?'s':''}`:''}</p>
+    ${c.items.length?c.items.map((i,k)=>`<div class="tl"><span class="tn">${esc(i.name)}</span><i></i><span class="tp">${fmt(i.price*i.qty)}</span><span class="tq"><button data-q="${k}" data-d="-1" aria-label="Un ${esc(i.name)} de moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Un ${esc(i.name)} de plus">+</button></span></div>`).join(''):'<p class="tk-empty">Touche un produit de la carte pour l\'ajouter.</p>'}
+    <input id="onote" placeholder="Note (sans sucre, à emporter…)" value="${esc(c.note||'')}">
+    <div class="tk-tot"><span>Total</span><b>${fmt(sum(c))}</b></div>
+    <div id="payBox"></div>
+    ${openOrders().some(o=>o.id===c.id)?'<button class="tk-cancel" id="cancelO">Annuler la commande</button>':''}
+  </section>
+  <section class="tk-carte" aria-label="Carte">
+    <div class="chips">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${catIco(k)}${esc(k)}</button>`).join('')}</div>
+    <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>{const q=inCart(i.id);return `<button class="item${i.available===false?' off':''}" data-add="${esc(i.id)}"><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span>${q?`<em class="iq" aria-label="${q} dans la commande">${q}</em>`:''}</button>`}).join('')}</div>
+  </section>
+  <div class="btns" id="payBar">${barHtml(c)}</div>`;
   if(!T)sh.classList.add('on','full');
 }
 INL.addEventListener('change',()=>{if(S.open)sheet()});

@@ -165,8 +165,37 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .25s}
 .eq .tgo .chev{display:none}.eq .tbl.sel .tgo .chev{rotate:180deg}
 @media(min-width:1024px){.eq .tgo .plus{display:none}.eq .tgo .chev{display:block}}
-.eq .tdet{grid-column:1/-1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
-.eq .tdet #payBar{margin-top:16px!important} /* détail déplié : de l'air au-dessus de Enregistrer / Encaisser */
+.eq .tdet{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
+/* ---- détail d'une table : en-tête, ticket crème (signature, comme la fiche commande du site), carte, barre de paiement ---- */
+.eq{--creme:#f2e8d5;--encre:#163026}
+.eq .tk-head{display:flex;align-items:center;gap:8px}.eq .tk-head h2{margin:0}.eq .tk-head .note{margin:2px 0 0}
+.eq .tk{position:relative;margin:14px 0 4px;padding:14px 16px 26px;border-radius:14px 14px 0 0;background:var(--creme);color:var(--encre);
+  -webkit-mask:radial-gradient(circle at 50% 100%,#0000 5px,#000 5.5px) 0 0/14px 100% repeat-x;mask:radial-gradient(circle at 50% 100%,#0000 5px,#000 5.5px) 0 0/14px 100% repeat-x} /* bord bas perforé : un ticket détaché */
+.eq .tk-eye{margin:0 0 6px;font:700 11px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in oklab,var(--encre) 60%,var(--creme))}
+.eq .tl{display:flex;align-items:center;gap:8px;min-height:46px}
+.eq .tl .tn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq .tl i{flex:1;min-width:12px;border-bottom:2px dotted color-mix(in oklab,var(--encre) 28%,var(--creme));translate:0 5px}
+.eq .tl .tp{font-variant-numeric:tabular-nums;font-weight:600}
+.eq .tq{display:flex;align-items:center;gap:2px;margin-inline-start:4px}
+.eq .tq button{width:36px;min-height:36px;padding:0;border-radius:50%;background:color-mix(in oklab,var(--encre) 9%,var(--creme));color:var(--encre);font-size:18px;line-height:1}
+.eq .tq b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+@media(hover:hover){.eq .tq button:hover{background:var(--encre);color:var(--creme)}}
+.eq .tk-empty{margin:6px 0 10px;color:color-mix(in oklab,var(--encre) 65%,var(--creme))}
+.eq .tk #onote{margin-top:8px;min-height:40px;padding:8px 0;border:0;border-bottom:1px dashed color-mix(in oklab,var(--encre) 35%,var(--creme));border-radius:0;background:none;color:var(--encre)}
+.eq .tk #onote::placeholder{color:color-mix(in oklab,var(--encre) 50%,var(--creme))}
+.eq .tk-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px solid var(--encre)}
+.eq .tk-tot span{font:700 12px system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase}.eq .tk-tot b{font-size:26px;font-variant-numeric:tabular-nums}
+.eq .tk .note{color:color-mix(in oklab,var(--encre) 65%,var(--creme))}.eq .tk .btns{position:static;padding:0;background:none}
+.eq .tk-cancel{display:block;margin:10px 0 0 auto;min-height:36px;padding:0 4px;background:none;color:var(--red);font-size:13px;text-decoration:underline}
+.eq .tk-carte .chips{margin-top:10px}.eq .tk-carte .chips button{display:inline-flex;align-items:center;gap:6px}
+.eq .tk-carte .chips svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eq .tk-carte .chips svg .f{fill:currentColor;stroke:none;opacity:.28}
+.eq .item{position:relative}.eq .item.off{opacity:.5}
+.eq .iq{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--y);color:#1b1b1b;font:700 12px/22px system-ui,sans-serif;font-style:normal;text-align:center} /* déjà dans la commande */
+.eq .tdet #payBar{margin-top:16px!important}
+@media(min-width:1024px){ /* ordinateur : la carte à gauche, le ticket et la barre de paiement à droite */
+  .eq .tdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"head tk" "carte tk" "carte pay" "carte .";gap:0 28px;align-items:start}
+  .eq .tdet .tk-head{grid-area:head}.eq .tdet .tk{grid-area:tk;margin-top:0}.eq .tdet .tk-carte{grid-area:carte}.eq .tdet #payBar{grid-area:pay;margin-top:12px!important}
+}
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .sheet.full #payBar{position:sticky;bottom:0;z-index:3;margin:auto -16px 0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)} /* barre Enregistrer / Encaisser collée en bas de l'écran */.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */
