@@ -185,7 +185,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 @media(hover:hover){.eq .tq button:hover{background:var(--encre);color:var(--creme)}}
 .eq .acard{background:var(--card);border:2px solid var(--y);border-radius:16px;padding:12px 14px} /* commande de l'app : bord jaune = à traiter */
 .eq .acard .ahd{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin:0}.eq .acard .ahd small{margin-inline-start:auto;color:var(--mut);font-size:12px}
-.eq .acard .note{margin:4px 0 10px}.eq .acard .btns{margin-bottom:0!important}
+.eq .acard .note{margin:4px 0 10px}.eq .acard .apic{width:36px;height:36px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-end:6px}.eq .acard .btns{margin-bottom:0!important}
 .eq .tk-app{margin-top:12px}
 .eq .aready{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-bottom:8px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:16px}
 .eq .aready svg{width:22px;height:22px;fill:none;stroke:var(--y);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -481,7 +481,7 @@ async function start(){
   show('app');
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
-    window.KodasEquipe.start({sb,toast,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+    window.KodasEquipe.start({sb,toast,pic:n=>ph(I.find(i=>i.name===n)?.photo_url),dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       setTables:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
       onTab:t=>{const g=['gestion','carte','offres','horaires','infos','reglages'].includes(t);$('eq').hidden=g;$('gestion').hidden=!g;if(g)page(t==='carte'?'menu':t==='gestion'?'home':t);firstTab=false}});}
   await loadAll();
