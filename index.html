@@ -177,6 +177,20 @@ html:not([data-v=accueil]) #vide{display:none}
 /* le conte : comme une page de livre pour enfants, une petite fleur sous chaque phrase */
 #vide :is(.z7,.z8){font:500 clamp(26px,3.8vw,44px)/1.35 Georgia,"Times New Roman",serif}
 #vide :is(.z7,.z8)::after{content:"❦";display:block;margin-top:.5em;font-size:.6em;color:var(--acc)}
+/* réveil : gros message au milieu de l'écran quand on ne scrolle plus (voir le script du vide) */
+#reveil{position:fixed;left:50%;top:62%;z-index:16;width:min(92vw,900px);margin:0;translate:-50% -50%;text-align:center;pointer-events:none;color:var(--acc,#f5c518);
+  font:900 clamp(44px,11vw,128px)/.95 var(--titre);letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;
+  text-shadow:0 4px 30px rgba(0,0,0,.6);opacity:0;transition:opacity .4s}
+#reveil.on{opacity:1}
+#reveil small{display:block;max-width:30ch;margin:16px auto 0;font:600 clamp(16px,2.2vw,22px)/1.4 var(--texte);text-transform:none;letter-spacing:0;color:#fff}
+#reveil i{display:inline-block;margin:0 .12em;font:900 1.8em/1 var(--titre);font-style:normal;color:var(--acc,#f5c518);animation:zzz 2.4s ease-in-out infinite}
+#reveil i:nth-child(2){animation-delay:.4s;font-size:1.4em}#reveil i:nth-child(3){animation-delay:.8s;font-size:1.1em}
+@keyframes zzz{0%,100%{opacity:.2;transform:translateY(8px)}50%{opacity:1;transform:translateY(-12px) rotate(-10deg)}}
+@media(prefers-reduced-motion:no-preference){#reveil.on{animation:crie .5s cubic-bezier(.3,1.6,.5,1)}}
+@keyframes crie{from{scale:.4;rotate:-8deg}}
+@media(prefers-reduced-motion:reduce){#reveil i{animation:none}}
+/* « je te laisse dormir » : la lumière baisse */
+#vide .bloc{transition:opacity 2.5s}#vide.chut .bloc{opacity:.2}
 #vide .z6{font-weight:300;letter-spacing:.04em;text-shadow:0 0 18px var(--acc)}
 /* tasse sans fond : toujours pleine, toujours fumante */
 #vide .tasse svg{width:120px;height:120px}
@@ -826,6 +840,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 <div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><span class="flotte" style="--x:5%;--t:56px;--r:90s" data-v=".35" data-o="0"><svg viewBox="0 0 24 24"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></span><span class="flotte" style="--x:84%;--t:64px;--r:120s" data-v=".22" data-o=".4"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></span><span class="flotte" style="--x:74%;--t:44px;--r:70s" data-v=".5" data-o=".7"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H5zM3 18h18"/></svg></span><span class="flotte" style="--x:14%;--t:30px;--r:40s" data-v=".6" data-o=".55"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><span class="flotte" style="--x:90%;--t:34px;--r:50s" data-v=".42" data-o=".15"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/></svg></span><span class="flotte" style="--x:28%;--t:22px;--r:30s" data-v=".75" data-o=".85"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span class="flotte" style="--x:64%;--t:18px;--r:25s" data-v=".9" data-o=".3"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><span class="flotte" style="--x:46%;--t:80px;--r:160s" data-v=".12" data-o=".95"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/></svg></span><div class="halo"></div></div></div>
 <div id="nuit" aria-hidden="true"></div>
 <div id="compteur" aria-hidden="true"><i></i><b></b><span></span></div>
+<p id="reveil" aria-hidden="true"></p>
 <div id="regle" aria-hidden="true"><div class="pile"></div><span></span><span></span><span></span></div>
 <script>{/* le vide : on ajoute des phrases (et parfois une surprise) dès qu'on approche du bas, la page ne finit jamais */
 const V=document.getElementById('vide'),C=document.getElementById('compteur'),NU=document.getElementById('nuit'),
@@ -960,9 +975,45 @@ let pal,tn='',tc='';const affiche=m=>{const now=performance.now(),p=P.find(x=>m>
   const ch='Chapitre '+(zi+1)+' · '+nom(zi);if(ch!==tc)CI.textContent=tc=ch;
   let e=E[Math.floor(m)%E.length],q=Math.round(m/e[0]);if(q<2){e=E[3];q=Math.round(m/e[0])}
   const v=now<tempFin?fr(temp):'soit '+q.toLocaleString('fr-FR')+' '+e[1];if(v!==txt)CS.textContent=txt=v};
+/* réveil : si on reste sans scroller dans le vide, il essaie de te réveiller, de plus en plus fort, puis abandonne et baisse la lumière.
+   7 s : petit mot ; 15 s : « Hé ! Ho ! » + la phrase sursaute ; 25 s : « DEBOUT ! » + l'écran tremble (+ vibration sur Android) ;
+   40 s : les mots tombent en bas de l'écran ; 60 s : « je te laisse dormir ». Scroller réveille tout (les mots remontent).
+   Rien quand l'onglet est caché ; sans secousse ni chute si l'utilisateur réduit les animations (les messages restent).
+   Les textes changent à chaque fois (fois = combientième réveil) et selon l'appareil (pouce, doigt ou molette). */
+const RV=document.getElementById('reveil'),D=[7000,8000,10000,15000,20000],
+  tel=matchMedia('(pointer:coarse)').matches,qui=tel?(innerWidth<768?'Ton pouce':'Ton doigt'):'Ta molette';
+let stade=0,fois=0,mm=0,parti=0,chutes=[];
+const crie=(gros,petit,ms)=>{RV.style.setProperty('--acc',V.style.getPropertyValue('--acc'));RV.innerHTML=fr(gros)+(petit?'<small>'+fr(petit)+'</small>':'');
+    RV.classList.remove('on');void RV.offsetWidth;RV.classList.add('on');clearTimeout(RV.t);if(ms)RV.t=setTimeout(()=>RV.classList.remove('on'),ms)},
+  /* la phrase collée à l'écran (sticky à 30vh) */
+  phrase=()=>document.elementFromPoint(innerWidth/2,innerHeight*.3+24)?.closest('#vide .bloc>*'),
+  secoue=fort=>{if(RM.matches)return;const a=fort?14:6,r=fort?1.2:0;
+    V.animate([{transform:'none'},{transform:`translate(${-a}px,${a/2}px) rotate(${-r}deg)`},{transform:`translate(${a}px,${-a/2}px) rotate(${r}deg)`},{transform:`translate(${-a*.7}px,${-a/3}px)`},{transform:`translate(${a*.5}px,${a/3}px) rotate(${r/2}deg)`},{transform:`translate(${-a*.25}px,0)`},{transform:'none'}],{duration:fort?900:450,easing:'ease-out'})},
+  sursaut=el=>{if(!RM.matches)el.animate([{transform:'none'},{transform:'translateY(-36px) scale(1.08)',offset:.3},{transform:'none'}],{duration:550,easing:'cubic-bezier(.3,1.6,.5,1)',composite:'add'})},
+  /* les mots tombent un par un et restent couchés en bas de l'écran */
+  tombe=el=>{if(RM.matches||el.tagName!=='P')return;if(!el.children.length)mots(el);
+    for(const w of el.children){w.style.display='inline-block';const r=w.getBoundingClientRect(),dy=innerHeight-r.bottom-10-Math.random()*50,dx=(Math.random()-.5)*90,rot=(Math.random()-.5)*170;
+      if(dy<0)continue;const fin=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;
+      chutes.push(w.animate([{transform:'none',easing:'cubic-bezier(.55,0,1,.45)'},{transform:fin,offset:.72,easing:'ease-out'},{transform:`translate(${dx}px,${dy-22}px) rotate(${rot*.92}deg)`,offset:.86,easing:'ease-in'},{transform:fin}],
+        {duration:900+Math.random()*500,delay:Math.random()*600,fill:'forwards'}))}},
+  releve=()=>{for(const a of chutes){a.reverse();a.finished.then(()=>a.cancel(),()=>{})}chutes=[]},
+  etape=()=>{if(!avant)return;stade++;const k=fois,el=phrase();
+    if(stade===1){temp=v(["😴 Tu t'es endormi ? Le vide t'attend.","😴 Allô ? Il y a quelqu'un ?","😴 Encore une sieste ? Le vide commence à te connaître."],k);tempFin=performance.now()+1e9;affiche(mm)}
+    else if(stade===2){crie(v(["Hé ! Ho !","Re-hé ! Re-ho !","Hé… ho…"],k),qui+v([" est en pause ?"," a besoin d'un café ?"," fait encore la sieste ?"],k),2800);if(el)sursaut(el);secoue(0)}
+    else if(stade===3){crie(v(["Debout !","Debout ! (bis)","Debout. S'il te plaît."],k),v(["C'est pour ton bien. Le café, lui, est réveillé depuis 7 h.","Le barista a parié que tu dirais « encore cinq minutes ».","On ne va pas y passer la nuit. Enfin… si, apparemment."],k),3000);secoue(1);navigator.vibrate?.([90,50,90,50,200])}
+    else if(stade===4){crie("Même les mots s'ennuient.",RM.matches?"Ils bâillent. Discrètement.":"Ils vont s'allonger un peu. Scrolle pour les relever.",4000);if(el)tombe(el)}
+    else{crie("OK, je te laisse dormir. 🤫",'<i>z</i><i>z</i><i>z</i>',0);V.classList.add('chut');return}
+    dort=setTimeout(etape,D[stade])},
+  reveille=()=>{const st=stade;stade=0;V.classList.remove('chut');if(chutes.length)releve();
+    if(st>=2){crie(v(["Ah, te revoilà !","Te revoilà ! Bien dormi ?","De retour ? On commençait à s'inquiéter."],fois),
+      st>=5?v(["On n'a rien touché. Enfin… presque.","Le vide a ronflé un peu. Désolé.","Tu as raté un pingouin. Il ne repassera pas."],fois):st>=4?"Les mots remontent. Ils râlent un peu.":"",2600);fois++}};
+/* onglet caché : on ne réveille personne ; au retour (plus de 15 s après), on le remarque */
+document.addEventListener('visibilitychange',()=>{clearTimeout(dort);if(document.hidden){parti=Date.now();return}
+  if(!avant)return;if(!stade&&Date.now()-parti>15000)crie("Ah, te revoilà !",v(["On n'a rien touché pendant ton absence. Promis.","Le vide a gardé ta place. Personne n'est venu, de toute façon."],fois++),2800);
+  if(stade<5)dort=setTimeout(etape,D[stade])});
 const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Math.max(16,now-lt);ly=scrollY;lt=now;
   const d=scrollY+innerHeight-V.offsetTop,dedans=d>innerHeight*.6&&!!V.offsetParent;
-  if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);RG.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on')}else if(zz(zi)===AB)NU.classList.add('on')}
+  if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);RG.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on');clearTimeout(dort);stade=0;V.classList.remove('chut');RV.classList.remove('on');releve()}else if(zz(zi)===AB)NU.classList.add('on')}
   /* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
   if(dedans){if(dy>0){haut=0;document.body.classList.add('vide')}else if(dy<0&&(haut-=dy)>140)document.body.classList.remove('vide')}
   if(d<0)return;
@@ -979,7 +1030,8 @@ const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Ma
     sp.style.opacity='';sp.style.transform='translateY('+y.toFixed(1)+'px)';const lab=((k0+k)*.5).toFixed(2).replace('.',',')+' m';if(sp.textContent!==lab)sp.textContent=lab});
   if(vit>7&&dedans){temp='🚀 Vitesse lumière !';tempFin=now+1500}
   /* si on s'arrête de scroller dans le vide */
-  clearTimeout(dort);if(dedans)dort=setTimeout(()=>{temp="😴 Tu t'es endormi ? Le vide t'attend.";tempFin=performance.now()+1e9;affiche(m)},7000);
+  mm=m;clearTimeout(dort);
+  if(dedans){if(dy&&stade)reveille();if(stade<5&&!document.hidden)dort=setTimeout(etape,D[stade])}
   if(tempFin>now+1e8&&dy)tempFin=0;
   affiche(m)};
 addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(maj)},{passive:true});addEventListener('hashchange',maj);addEventListener('resize',maj);maj();
