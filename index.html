@@ -253,9 +253,19 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   #vide .bloc>.vu.z4 .w{opacity:1;animation:.5s cubic-bezier(.3,1.6,.5,1) both zoom;animation-delay:calc(var(--k) * 90ms)}
   /* navigateurs récents : la phrase arrive, reste au centre puis s'efface au rythme exact du scroll (animation sur le compositeur, sans script) */
   @supports (animation-timeline:view()){
-    #vide .bloc>*,#vide .bloc>.vu,#vide .bloc>.vu:is(.z0,.z1,.z2,.z3,.z4,.z5,.z6,.panneau,.tremble){opacity:1;animation:passe linear both;animation-timeline:--bloc;animation-range:cover 0% cover 100%}
+    #vide .bloc>*,#vide .bloc>.vu,#vide .bloc>.vu:is(.z0,.z1,.z2,.z3,.z4,.z5,.z6,.panneau,.tremble){opacity:1;animation:var(--entree,passe) linear both;animation-timeline:--bloc;animation-range:cover 0% cover 100%}
     /* la phrase suivante n'apparaît qu'une fois la précédente effacée : une seule à la fois */
     @keyframes passe{0%,22%{opacity:0;transform:translateY(8vh) scale(.94)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:translateY(-4vh) scale(.97)}}
+    /* d'autres entrées, choisies par chapitre (data-e sur le bloc) : toujours transform + opacity (compositeur), distances modérées, rien de brusque.
+       d : arrive de la droite, repart à gauche · g : l'inverse · p : monte du fond et passe à travers l'écran
+       t : page qui tourne (charnière à gauche) · b : bascule en glissant */
+    #vide .bloc[data-e=d]{--entree:passe-d}#vide .bloc[data-e=g]{--entree:passe-g}#vide .bloc[data-e=p]{--entree:passe-p}#vide .bloc[data-e=b]{--entree:passe-b}
+    #vide .bloc[data-e=t]{--entree:passe-t}#vide .bloc[data-e=t]>*{transform-origin:left center}
+    @keyframes passe-d{0%,22%{opacity:0;transform:translateX(14vw)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:translateX(-10vw)}}
+    @keyframes passe-g{0%,22%{opacity:0;transform:translateX(-14vw)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:translateX(10vw)}}
+    @keyframes passe-p{0%,22%{opacity:0;transform:scale(.55)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:scale(1.35)}}
+    @keyframes passe-b{0%,22%{opacity:0;transform:translateX(-8vw) rotate(-7deg)}36%,62%{opacity:1;transform:none}76%,100%{opacity:0;transform:translateX(8vw) rotate(6deg)}}
+    @keyframes passe-t{0%,22%{opacity:0;transform:perspective(1000px) rotateY(75deg)}36%,62%{opacity:1;transform:perspective(1000px) rotateY(0)}76%,100%{opacity:0;transform:perspective(1000px) rotateY(-75deg)}}
   }
   @keyframes monte{from{opacity:0;transform:translateY(40px)}}
   @keyframes mot{from{opacity:0;transform:translateY(.6em) rotate(6deg)}}
@@ -937,6 +947,8 @@ const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const 
 const files=new Map(),suivante=l=>{let q=files.get(l);if(!q||!q.length){q=q?[...l].sort(()=>Math.random()-.5):[...l];files.set(l,q)}return fr(q.shift())};
 /* les blocs à plus de 2 écrans sont marqués « loin » : leurs animations sont coupées */
 const pres=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('loin',!e.isIntersecting)),{rootMargin:'200% 0px'});
+/* entrée des phrases selon le chapitre ('' = monte d'en bas) : un rythme par ambiance plutôt que du hasard partout */
+const ENT=[['','p'],['d','g'],['t','g'],['d','','d'],['b','d','p','g','t',''],['p',''],['p'],['t'],['t']];
 const bloc=(el,cl)=>{const b=document.createElement('div');b.className='bloc'+(cl?' '+cl:'');b.append(el);pres.observe(b);return b};
 const ajoute=()=>{const nv=[],top=V.offsetTop;
   for(let k=0;k<5;k++,n++){const b=bloc(document.createElement('p'));V.appendChild(b);nv.push(b)}
@@ -948,7 +960,7 @@ const ajoute=()=>{const nv=[],top=V.offsetTop;
     if(i&&i%6===0&&!conte){const q=s++%S.length;b.innerHTML=fr(S[q](m,NS[q]++));vu.observe(b);continue}
     if((i%3!==2||conte)&&!(fini&&!fini.length)){el.textContent=suivante(T[z])}
     else el.textContent=suivante(G);
-    habille(el,z);vu.observe(b)}};
+    habille(el,z);const e=z===4?pick(ENT[4]):ENT[z][i%ENT[z].length];if(e)b.dataset.e=e;vu.observe(b)}};
 const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
 new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
 new IntersectionObserver(es=>V.classList.toggle('actif',es[0].isIntersecting)).observe(V);
