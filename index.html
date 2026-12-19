@@ -463,6 +463,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .shd{margin:0 0 2px;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
 .sl{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--encre)}.sl b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:600;white-space:nowrap}
 .sl.stot{margin-top:4px;padding-top:6px;border-top:1px solid var(--trait);font-weight:700}
+.smsg{margin:0;padding:10px 14px;border-left:3px solid var(--marge);background:color-mix(in oklab,var(--encre) 5%,transparent);border-radius:0 8px 8px 0}.smsg p{margin:0;font-size:17px;font-weight:600;color:var(--encre)}.smsg cite{display:block;margin-top:4px;font:600 12px var(--texte);font-style:normal;color:var(--doux)}
 .sopen{margin:0;font-size:13px;color:var(--doux)}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
@@ -1382,12 +1383,13 @@ let lastSt;
 const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v.st),neuf=lastSt!==undefined&&lastSt!==v.st;lastSt=v.st;
   return `<div class="suivi s-${v.st}" role="status" aria-live="polite">
   <p class="stamp${neuf?' neuf':''}">${TAMP[v.st]||''}</p>
+  ${v.st==='refused'&&v.msg?`<blockquote class="smsg"><p>${esc(v.msg)}</p><cite>Le comptoir</cite></blockquote>`:''}
   <p class="stxt">${suiviTxt(v)}</p>
   ${v.st==='refused'?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
   ${v.items?.length?`<div class="srecap"><p class="shd">Ta commande${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
   ${fin?'<button type="button" class="btn g" id="sOk">Nouvelle commande</button>':'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule.</p>'}</div>`};
 const suiviTick=async()=>{const v=suivi();if(!v||FINI.includes(v.st)||document.hidden)return;
-  try{const r=await sbPost('rpc/suivi_commande',{t:v.t});if(!r?.ok)return;const st=await r.json();if(st&&st!==v.st){setSuivi({...v,st});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
+  try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)return;const j=await r.json(),st=j?.st;if(st&&st!==v.st){setSuivi({...v,st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 

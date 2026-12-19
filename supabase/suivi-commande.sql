@@ -22,3 +22,13 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.suivi_commande(uuid) from public;
 grant execute on function public.suivi_commande(uuid) to anon, authenticated;
+
+-- refus avec un mot de l'équipe pour le client
+alter table public.messages add column if not exists reply text check (char_length(reply) <= 300);
+create or replace function public.suivi(t uuid) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('st', order_status, 'msg', reply) from public.messages
+  where track = t and kind = 'commande' and created_at > now() - interval '24 hours'
+$$;
+revoke all on function public.suivi(uuid) from public;
+grant execute on function public.suivi(uuid) to anon, authenticated;

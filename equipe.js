@@ -192,6 +192,15 @@ async function addToTable(m,t){
 const knownTable=d=>{if(d.mode!=='sur place')return null;const n=String(d.table||'').trim().toLowerCase();if(!n)return null;
   return tables().find(t=>t.toLowerCase()===n)||tables().find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||null};
 async function loadCode(){try{const {data}=await sb.rpc('code_du_jour');const e=$('eqCode');if(e)e.textContent=data?'🎟 '+data:''}catch(e){}}
+/* refuser : dialogue aux couleurs de l'admin, avec un mot facultatif que le client lit sur son téléphone */
+function refuseDlg(m){if(!m)return;let dl=$('refDlg');
+  if(!dl){$('eq').insertAdjacentHTML('beforeend',`<dialog class="rdlg" id="refDlg"><form method="dialog"><h2>Refuser la commande ?</h2><p class="note" id="refWho"></p>
+    <label class="note" for="refMsg">Un mot pour le client (facultatif)</label><textarea id="refMsg" rows="3" maxlength="300" placeholder="Ex. plus de lait d'amande aujourd'hui, un autre lait ?"></textarea>
+    <p class="note">Il verra aussi : « Passe nous voir au comptoir, on trouve une solution ensemble. »</p>
+    <div class="btns"><button value="no" class="rno">Garder la commande</button><button value="yes" class="dan rfill">Refuser</button></div></form></dialog>`);dl=$('refDlg');
+    dl.addEventListener('click',e=>{if(e.target===dl)dl.close('no')}); // toucher le voile ferme
+    dl.addEventListener('close',()=>{const id=dl.dataset.id;if(dl.returnValue==='yes'&&id)setMsg(id,{order_status:'refused',status:'done',reply:$('refMsg').value.trim()||null}).then(()=>toast('Commande refusée, le client est prévenu'))})}
+  dl.dataset.id=m.id;dl.returnValue='';$('refMsg').value='';$('refWho').textContent=`${m.name||'Client'} · ${fmt(m.data?.total)}`;dl.showModal();$('refMsg').focus()}
 async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
 let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -369,7 +378,7 @@ function bind(){
     if(d.macc){const m=S.msgs.find(x=>x.id==d.macc);if(!m)return;const t=knownTable(m.data||{});if(!t){caisseSheet(m);return} // table inconnue ou à emporter : on choisit
       b.disabled=true;try{await addToTable(m,t);toast('Acceptée · ajoutée à '+t);if(S.open===t)openTable(t);render()}catch(er){b.disabled=false;writeErr(er)}return}
     if(d.mready){setMsg(d.mready,{order_status:'ready',status:'done'});toast('Le client voit « Prête »');return}
-    if(d.mref){if(confirm('Refuser cette commande ? Le client verra un message lui proposant de passer au comptoir.'))setMsg(d.mref,{order_status:'refused',status:'done'});return}
+    if(d.mref){refuseDlg(S.msgs.find(x=>x.id==d.mref));return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}
