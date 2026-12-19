@@ -183,7 +183,7 @@ async function addToTable(m,t){
     (d.items||[]).forEach(it=>{const n=String(it.n||''),p=+it.p||0,q=+it.q||1,flat=n.replace(' · ',' ');
       const mi=M.find(x=>x.name===n||x.name===flat)||M.find(x=>x.price===p&&(n.endsWith(x.short)||flat.endsWith(x.name)));
       const id=mi?mi.id:'client-'+n,ex=o.items.find(i=>i.id===id);ex?ex.qty+=q:o.items.push({id,name:mi?mi.name:n,price:mi?mi.price:p,qty:q})});
-    const note=[d.note,'App : '+(m.name||'client')+(m.phone?' '+m.phone:'')].filter(Boolean).join(' · ');o.note=!o.note?note:o.note.includes(note)?o.note:o.note+' · '+note; // 2e commande du même client sur la table : pas de doublon dans la note
+    const note=[d.note,'App : '+(m.name||'client')+(m.phone?' '+m.phone:'')].filter(Boolean).join(' · ');o.note=uniqNote((o.note||'')+' · '+note); // 2e commande du même client sur la table : pas de doublon dans la note
     await store.saveOrder(o);const patch={status:'read',order_status:'preparing',data:{...d,order_id:o.id}};await chk(sb.from('messages').update(patch).eq('id',m.id));
     const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],...patch};
     badge();
@@ -221,7 +221,8 @@ V.journee=()=>{
 };
 
 // ---------- commande ----------
-function openTable(t){S.detAnim=!$('tDet');const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+const uniqNote=n=>[...new Set(String(n||'').split(' · ').map(x=>x.trim()).filter(Boolean))].join(' · ');
+function openTable(t){S.detAnim=!$('tDet');const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,note:uniqNote(o.note),items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
 /* « Enregistrer » seulement s'il y a quelque chose de nouveau (ex. juste après Accepter, tout est déjà enregistré) */
 const dirty=c=>{const o=openOrders().find(x=>x.id===c.id);return o?JSON.stringify([o.items,o.note||''])!==JSON.stringify([c.items,c.note||'']):c.items.length>0};
