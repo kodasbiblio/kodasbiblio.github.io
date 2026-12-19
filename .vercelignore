@@ -1,0 +1,6 @@
+.local/
+supabase/
+private/
+.DS_Store
+local.sh
+README.md

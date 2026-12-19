@@ -2,3 +2,5 @@
 supabase/.temp/
 .DS_Store
 private/
+.vercel/
+.vercel
