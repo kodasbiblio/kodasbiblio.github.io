@@ -465,6 +465,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .sl.stot{margin-top:4px;padding-top:6px;border-top:1px solid var(--trait);font-weight:700}
 .smsg{margin:0;padding:10px 14px;border-left:3px solid var(--marge);background:color-mix(in oklab,var(--encre) 5%,transparent);border-radius:0 8px 8px 0}.smsg p{margin:0;font-size:17px;font-weight:600;color:var(--encre)}.smsg cite{display:block;margin-top:4px;font:600 12px var(--texte);font-style:normal;color:var(--doux)}
 .sok{justify-self:start;min-height:40px;padding:0 4px;border:0;background:none;color:var(--encre);font:600 15px var(--texte);text-decoration:underline;text-underline-offset:3px;cursor:pointer} /* comme « Fermer » de la fiche */
+.mesc{margin-top:14px;padding-top:6px;border-top:1px dashed var(--trait)}.mesc summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--encre)}
+.mc{padding:10px 0;border-bottom:1px solid var(--trait)}.mc:last-child{border:0}.mc p{margin:0}
+.mch{display:flex;gap:6px;align-items:baseline;color:var(--encre)}.mst{margin-inline-start:auto;font:700 11px var(--texte);letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}.mst.s-ready{color:var(--encre)}.mst.s-refused{color:#a4472f}
+.mci{margin-top:2px!important;font-size:14px;color:var(--doux)}.mcf{display:flex;justify-content:space-between;align-items:center;margin-top:4px!important;color:var(--encre)}.mcf b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:600}
 .sopen{margin:0;font-size:13px;color:var(--doux)}
 .smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
 /* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
@@ -1373,11 +1377,15 @@ const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}ca
 /* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
 const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
 /* plusieurs commandes à la fois : une liste (la plus récente d'abord), chacune avec son jeton */
-const suivis=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return (Array.isArray(v)?v:v?[v]:[]).filter(x=>Date.now()-x.at<6*36e5)}catch(e){return []}};
+const suivis=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return (Array.isArray(v)?v:v?[v]:[]).filter(x=>new Date(x.at).toDateString()===new Date().toDateString())}catch(e){return []}}; // les commandes du jour
 const saveSuivis=L=>{try{L.length?localStorage.setItem(SUIVI_K,JSON.stringify(L)):localStorage.removeItem(SUIVI_K)}catch(e){}drawCart()};
 const addSuivi=v=>saveSuivis([v,...suivis()]);
 const updSuivi=(t,p)=>saveSuivis(suivis().map(x=>x.t===t?{...x,...p}:x));
-const dropSuivi=t=>saveSuivis(suivis().filter(x=>x.t!==t));
+const dropSuivi=t=>updSuivi(t,{hid:true}); // « Masquer » : quitte le haut de la fiche, reste dans « Mes commandes du jour »
+const recus=()=>suivis().filter(x=>!x.hid&&Date.now()-x.at<6*36e5);
+let mescOpen=false;
+const mesHtml=L=>L.length?`<details class="mesc" ${mescOpen?'open':''}><summary>Mes commandes du jour (${L.length})</summary>${L.map(v=>`<div class="mc"><p class="mch"><b>${hAt(v.at)}</b>${v.tb?' · '+esc(v.tb):''}<span class="mst s-${v.st}">${TAMP[v.st]||''}</span></p>
+  ${v.items?.length?`<p class="mci">${v.items.map(c=>esc(c.q+' × '+c.n)).join(', ')}</p>`:''}<p class="mcf"><b>${v.total?money(v.total)+' DT':''}</b>${v.items?.length?`<button type="button" class="sok" data-again="${v.t}">Recommander</button>`:''}</p></div>`).join('')}</details>`:'';
 const hAt=at=>{const d=new Date(at);return d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}; // 17h02, comme les horaires du site
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
 /* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
@@ -1410,7 +1418,7 @@ const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN(),L=n?[]:suivis(),sv=L.find(x=>x.st==='ready')||L[0];$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?(L.length>1&&sv.st!=='ready'?L.length+' commandes':TAMP[sv.st]||''):n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?(L.length>1?'':sv.total?money(sv.total)+' DT':''):money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const drawCartBar=()=>{const n=cartN(),L=n?[]:recus(),sv=L.find(x=>x.st==='ready')||L[0];$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?(L.length>1&&sv.st!=='ready'?L.length+' commandes':TAMP[sv.st]||''):n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?(L.length>1?'':sv.total?money(sv.total)+' DT':''):money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
 {const T=$('theme'),H=document.documentElement,pos=()=>{const l=T.querySelector(':checked').parentNode;if(!l.offsetWidth)return;T.style.setProperty('--x',l.offsetLeft+'px');T.style.setProperty('--w',l.offsetWidth+'px')};
 T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new ResizeObserver(pos).observe(T.querySelector('span'));
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
@@ -1434,9 +1442,9 @@ const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  const SV=suivis(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
+  const SV=recus(),ALL=suivis(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
-    :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
+    :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(cartN()?'':mesHtml(ALL))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1477,7 +1485,9 @@ $('oSend').addEventListener('click',async()=>{
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
 drawCart();
-$('cLines').addEventListener('click',e=>{const b=e.target.closest('[data-sok]');if(b)dropSuivi(b.dataset.sok)});
+$('cLines').addEventListener('click',e=>{const b=e.target.closest('[data-sok]');if(b)dropSuivi(b.dataset.sok);
+  const a=e.target.closest('[data-again]');if(a){const v=suivis().find(x=>x.t===a.dataset.again);v?.items?.forEach(c=>put(c.n,c.p,c.q))}}); // Recommander : la même commande revient dans le panier
+$('cLines').addEventListener('toggle',e=>{if(e.target.classList?.contains('mesc'))mescOpen=e.target.open},true);
 setInterval(suiviTick,10000);suiviTick();addEventListener('visibilitychange',suiviTick);
 /* ---- La carte : moment (petit-déj le matin, pause l'après-midi), offres, signatures, toute la carte ---- */
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
