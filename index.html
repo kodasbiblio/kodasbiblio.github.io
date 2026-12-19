@@ -76,8 +76,6 @@ html:not([data-v=accueil]) .pied{display:none} /* pied de page : seulement sur l
 .pcarte iframe{display:block;width:100%;height:100%;border:0}
 .pjour{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px;padding:2px 4px;color:var(--sur-entete);text-decoration:none;font-size:15px}
 .pjour span{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.pjour span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--jaune);flex:none}
-.pjour span.off::before{background:#e5534b}
 .pjour span:empty{display:none}
 .pjour b{font-weight:500;color:var(--sur-entete-doux);transition:color .2s}
 .pjour:hover b,.pjour:focus-visible b{color:light-dark(var(--sur-entete),var(--jaune))}
@@ -1532,8 +1530,9 @@ const drawHours=()=>{
   OPEN=!op.classList.contains('off');OPENTXT=op.textContent;drawCart();
   const an=SET.closed_today?(SET.closed_message||'Fermé exceptionnellement aujourd\'hui'):SET.announcement;
   $('annonce').hidden=!an;$('annonce').textContent=an||'';
-  /* pied de page : même état « Ouvert jusqu'à… / Fermé · ouvre… » que le header, avec le lien vers Infos */
-  $('pJour').textContent=op.textContent;$('pJour').classList.toggle('off',op.classList.contains('off'));
+  /* pied de page : l'état du jour en phrase (« On est là jusqu'à 22h »), avec le lien vers Infos */
+  {const H=t=>hm(t).replace(/h00$/,'h');
+   $('pJour').textContent=SET.closed_today?'Fermé aujourd\'hui':!h[1]||!h[2]?'Fermé aujourd\'hui · on rouvre '+next():m<mins(h[1])?'On ouvre à '+H(h[1]):m>=mins(h[2])?'Fermé · on rouvre '+next():'On est là jusqu\'à '+H(h[2]);}
 };
 const etat=()=>{const D=pdjData();
   document.querySelector('.ctabs [data-t="moment"]').classList.toggle('vif',!!(D&&D.to&&pdjOpen(D)))};drawHours();etat();setInterval(()=>{drawHours();etat();drawMoment()},60000);
