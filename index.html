@@ -59,6 +59,8 @@ html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:au
 .pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px}
 .pied a{color:var(--sur-entete-doux);text-decoration:none;font-weight:500}
 .pied a:hover,.pied a:focus-visible{color:var(--sur-entete)}
+.pied .pavis{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;margin-top:14px;font-size:15px}
+.pavis span{color:light-dark(#b8860b,var(--jaune));letter-spacing:.08em}
 
 /* ===== Accueil ===== */
 .annonce{margin:0;background:var(--jaune);color:var(--vert);font-weight:600;padding:10px 16px;text-align:center}
@@ -280,11 +282,30 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .add.ok::before{display:none}
 .add.ok::after{width:13px;height:7px;background:none;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:0;transform:translate(-50%,-80%) rotate(-45deg)}
 
-/* accueil : avis + entrées vers la carte (provisoire) */
-.avis{display:flex;align-items:center;gap:14px;margin:24px 16px 0;padding:16px 18px;border-radius:18px;background:var(--vert);color:var(--sur-vert);text-decoration:none}
-.avis .st{flex:none;color:var(--jaune);font-size:20px;white-space:nowrap}
-.avis b{display:block}.avis small{color:var(--sur-vert-doux)}
+/* accueil : entrée vers la carte */
 
+/* accueil : galerie (le lieu + quelques plats). Les étiquettes sont des cotes de bibliothèque collées sur les photos.
+   Téléphone : une rangée qu'on fait glisser ; tablette : 3 colonnes ; ordinateur : mosaïque de 4 colonnes */
+.galerie{max-width:960px;margin-inline:auto;padding:40px 0 0}
+.galerie h2{margin:0 16px 16px;font-size:clamp(28px,5vw,44px);font-weight:800}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:0 16px 6px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal>*{position:relative;display:block;margin:0;aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:var(--vert);scroll-snap-align:start}
+.gal>.g-big{grid-column:span 2;aspect-ratio:auto} /* téléphone : en largeur, même hauteur que la rangée */
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cote{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 8px;border-radius:3px;background:#f4efe0;color:#1f3a2c;box-shadow:0 1px 3px rgba(0,0,0,.35);
+  font:600 12px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.gal a .cote::after{content:" →"}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.gal img{transition:scale .5s cubic-bezier(.2,.8,.2,1)}.gal a:hover img{scale:1.05}}
+@media(min-width:600px){
+  .galerie{padding:56px 24px 0}.galerie h2{margin-inline:0}
+  .gal{grid-auto-flow:row dense;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;padding:0;gap:12px}
+  .gal>*{aspect-ratio:1}
+  .gal>.g-big{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
+  .gal>.g-haut{grid-row:span 2;aspect-ratio:auto}
+  .cote{font-size:13px;left:10px;bottom:10px}
+}
+@media(min-width:1024px){.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .entrees{display:grid;gap:12px;max-width:960px;margin-inline:auto;padding:28px 16px 0}
 .entrees a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;border-radius:16px;background:var(--carte);border:1px solid var(--trait);color:var(--encre);text-decoration:none;font-weight:600}
 .entrees a small{display:block;margin-top:2px;font-weight:400;color:var(--doux)}
@@ -591,7 +612,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   .cartbar{left:auto;right:24px;bottom:24px;width:360px;transform:none}
   .dlg{align-items:center}.dlg>div:not(.papier){border-radius:22px;padding-bottom:22px}
 
-  .avis{margin:32px 32px 0;max-width:560px}
 }
 
 /* ===== Ordinateur (≥ 1100 px) ===== */
@@ -667,8 +687,20 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     </div>
   </section>
   </div>
+  <section class="galerie" aria-labelledby="galT">
+    <h2 id="galT">Chez Kodas, en vrai</h2>
+    <div class="gal">
+      <figure class="g-big"><img src="img/cowork.webp" alt="Table ronde en bois et banquette en carreaux tunisiens" width="720" height="960" loading="lazy" decoding="async"><figcaption class="cote">Coin coworking</figcaption></figure>
+      <a class="g-haut" href="#carte"><img src="img/direct.webp" alt="" width="360" height="480" loading="lazy" decoding="async"><span class="cote">Direct latté</span></a>
+      <a href="#carte"><img src="img/omelette.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Omelette toasts club</span></a>
+      <a href="#carte"><img src="img/hotchoc.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Hot chocolate</span></a>
+      <a href="#carte"><img src="img/ojja.webp" alt="" width="443" height="480" loading="lazy" decoding="async"><span class="cote">Ojja</span></a>
+      <a href="#carte"><img src="img/nebli-plat.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Plat Nébli</span></a>
+      <a href="#carte"><img src="img/cookie.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="cote">Café + cookie</span></a>
+      <a href="#carte"><img src="img/pinky.webp" alt="" width="478" height="480" loading="lazy" decoding="async"><span class="cote">Pinky</span></a>
+    </div>
+  </section>
   <div class="entrees"><a href="#carte"><span>La carte<small>Petit-déj, signatures, offres, toute la carte</small></span></a></div>
-  <a class="avis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span class="st">★★★★★</span><span><b>Tu as aimé ?</b><small>Laisse-nous un avis sur Google, ça nous aide beaucoup.</small></span></a>
 </section>
 
 <section id="v-carte">
@@ -749,7 +781,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="info"><h3>Nous suivre</h3><p><a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
-<footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav></footer>
+<footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav><a class="pavis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span>Laisse-nous un avis sur Google</a></footer>
 <div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><span class="flotte" style="--x:5%;--t:56px;--r:90s" data-v=".35" data-o="0"><svg viewBox="0 0 24 24"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></span><span class="flotte" style="--x:84%;--t:64px;--r:120s" data-v=".22" data-o=".4"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></span><span class="flotte" style="--x:74%;--t:44px;--r:70s" data-v=".5" data-o=".7"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H5zM3 18h18"/></svg></span><span class="flotte" style="--x:14%;--t:30px;--r:40s" data-v=".6" data-o=".55"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><span class="flotte" style="--x:90%;--t:34px;--r:50s" data-v=".42" data-o=".15"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/></svg></span><span class="flotte" style="--x:28%;--t:22px;--r:30s" data-v=".75" data-o=".85"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span class="flotte" style="--x:64%;--t:18px;--r:25s" data-v=".9" data-o=".3"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><span class="flotte" style="--x:46%;--t:80px;--r:160s" data-v=".12" data-o=".95"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/></svg></span><div class="halo"></div></div></div>
 <div id="nuit" aria-hidden="true"></div>
 <div id="compteur" aria-hidden="true"><i></i><b></b><span></span></div>
