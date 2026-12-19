@@ -433,7 +433,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
 .item:has(.add){cursor:pointer}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
-.ftabs{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:color-mix(in oklab,var(--encre) 7%,transparent)}.ftabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--doux);font-weight:600;cursor:pointer}.ftabs button[aria-pressed=true]{background:var(--creme);color:var(--encre);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ftabs{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:color-mix(in oklab,var(--encre) 7%,transparent)}.ftabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--doux);font-weight:600;cursor:pointer}.ftabs button[aria-pressed=true]{color:var(--encre)}
+/* comme les onglets de la carte : une pastille qui glisse d'un onglet à l'autre, même courbe ; le contenu arrive en fondu (JS) */
+.ftabs{position:relative}.ftabs button{position:relative;transition:color .25s}.ftabs::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 5px);border-radius:9px;background:var(--creme);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:translate .35s cubic-bezier(.2,.8,.2,1)}html.fhis .ftabs::before{translate:calc(100% + 4px) 0}
+@media(prefers-reduced-motion:reduce){.ftabs::before{transition:none}}
 html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,.fpied){display:none!important}html.fhis #cLines{display:block!important}
 .hisl:first-child{border-top:0}.hisl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.hisl>div{flex:1;min-width:0;display:grid;gap:2px}.hisl small{color:var(--doux)}.hisl button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font-weight:600;cursor:pointer}
 .suivi{display:grid;gap:14px;padding:6px 0 4px}.suivi .setp{margin-block:6px}.suivi .srecap{margin-top:14px}.suivi+.suivi{margin-top:10px;padding-top:18px;border-top:2px solid var(--trait)}
@@ -1397,7 +1400,7 @@ $('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').classLi
    if(dy>100){f.style.transform='translateY(100%)';setTimeout(()=>{$('cart').classList.remove('on');f.style.transform='';f.style.transition=''},250)}
    else f.style.transform='';y0=null})}
 $('cart').addEventListener('input',drawCart);$('cart').addEventListener('change',drawCart);
-document.querySelector('#cart .ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;FT=b.dataset.ft;document.documentElement.classList.remove('etape2');drawCart();$('cart').querySelector('.fcorps').scrollTop=0});
+document.querySelector('#cart .ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;if(FT===b.dataset.ft)return;FT=b.dataset.ft;document.documentElement.classList.remove('etape2');drawCart();if(!RM.matches)$('cLines').animate([{opacity:0,translate:'0 6px'},{}],{duration:300,easing:'ease'});$('cart').querySelector('.fcorps').scrollTop=0});
 const etape=on=>{document.documentElement.classList.toggle('etape2',on);$('cart').querySelector('.fcorps').scrollTop=0;if(on&&!$('oNom').value)$('oNom').focus()};
 $('oNext').addEventListener('click',()=>etape(true));$('oBack').addEventListener('click',()=>etape(false));
 $('oSend').addEventListener('click',async()=>{
