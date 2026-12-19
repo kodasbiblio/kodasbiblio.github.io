@@ -124,10 +124,10 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
 /* le vide : défilement infini sous le pied de page de l'accueil. On y descend à travers 6 zones (couleur, typo, effets).
    Perf : le décor ne bouge qu'en transform/opacity (pas de flou ni de mélange), les phrases hors écran ne sont pas rendues (content-visibility),
    et le script ne calcule rien tant que le vide n'est pas à l'écran. */
-#vide{--acc:#f5c518;background:#0b1c15;color:#fff;text-align:center;padding:0 56px;overflow:clip}
+#vide{--acc:#f5c518;background:var(--vert);color:#fff;text-align:center;padding:0 56px;overflow:clip}
 html:not([data-v=accueil]) #vide{display:none}
 @media(max-width:767px){#vide{padding:0 44px}#vide .fond{margin:0 -44px -100vh}}
-#vide .fond{position:sticky;top:0;height:100vh;margin:0 -56px -100vh;pointer-events:none;overflow:hidden;contain:strict;background:#0b1c15}
+#vide .fond{position:sticky;top:0;height:100vh;margin:0 -56px -100vh;pointer-events:none;overflow:hidden;contain:strict;background:var(--vert)} /* prologue : vert du site ; le chapitre 1 (plus sombre) monte en rideau */
 /* changement de zone : un rideau de la nouvelle couleur monte du bas (ou descend du haut si on remonte), bord du haut adouci */
 #vide .rideau{left:0;right:0;top:-160px;bottom:-160px;will-change:transform;transform:translateY(110%);background:linear-gradient(transparent,var(--c) 160px,var(--c) calc(100% - 160px),transparent)}
 #vide .fond>*{position:absolute}
@@ -974,7 +974,14 @@ const ajoute=()=>{const nv=[],top=PL.offsetTop+PL.offsetHeight;
     habille(el,z);const e=z===4?pick(ENT[4]):ENT[z][i%ENT[z].length];if(e)b.dataset.e=e;vu.observe(b)}};
 /* prologue : la fausse fin. Le narrateur jure qu'il n'y a plus rien, puis craque. Le vide (profondeur, compteur, chapitres)
    ne commence qu'après lui : tant qu'on le lit, on est encore « sur le site » (menu affiché, pas de compteur). */
-const PRO=["Voilà. C'est fini.","Il n'y a plus rien à voir. Circulez.","Sérieusement. Le site s'arrête là. Même le café n'est jamais descendu aussi bas.","Tu attends quoi ? Une scène cachée ?","…","Bon. D'accord. Il y a peut-être une scène cachée.","Mais je te préviens : elle ne finit jamais."];
+const PRO=["Voilà. Tu as tout vu : la carte, les photos, le bouton pour réserver.",
+  "Normalement, c'est ici que les gens ferment l'onglet. Satisfaits. Un peu affamés.",
+  "Toi, tu continues à descendre.",
+  "Le café ferme. On éteint les lumières, on retourne les chaises sur les tables.",
+  "Le barista passe la serpillière autour de ton pouce.",
+  "…",
+  "Tu es toujours là.",
+  "Bon. Puisque tu insistes, on va te raconter une histoire. Installe-toi, ça risque d'être long."];
 let PL=F;for(const t of PRO){const el=document.createElement('p');el.textContent=fr(t);habille(el,0);const b=bloc(el);PL.after(b);PL=b;vu.observe(b)}
 const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
 /* perf : les blocs à plus de 30 écrans au-dessus sont remplacés par un espace de même hauteur (sinon la page et les observateurs
@@ -993,8 +1000,8 @@ V.addEventListener('click',e=>{if(e.target.closest('button'))scrollTo({top:0,beh
 
 /* changement de chapitre : rideau de couleur qui monte (ou descend si on remonte) */
 const ease='cubic-bezier(.65,0,.35,1)';let ra,cible;
-const AB=6,couleurs=c=>[teinte(Z[zz(c)][0],c),teinte(Z[zz(c)][1],c,1)]; /* AB : n° de l'ambiance « abysses » (lampe torche) */
-const zone=(c,sens)=>{const z=zz(c),[fond,acc]=couleurs(c),et=Z[z][2];V.style.setProperty('--acc',acc);C.style.setProperty('--acc',acc);ET.style.opacity=et;NU.classList.toggle('on',z===AB);
+const AB=6,couleurs=c=>c<0?['var(--vert)','var(--jaune)']:[teinte(Z[zz(c)][0],c),teinte(Z[zz(c)][1],c,1)]; /* AB : n° de l'ambiance « abysses » (lampe torche) */
+const zone=(c,sens)=>{const z=c<0?-1:zz(c),[fond,acc]=couleurs(c),et=c<0?0:Z[z][2]; /* c<0 : prologue */V.style.setProperty('--acc',acc);C.style.setProperty('--acc',acc);ET.style.opacity=et;NU.classList.toggle('on',z===AB);
   if(RM.matches){F.style.background=fond;return}
   /* zone précédente pas finie (scroll rapide) : on la termine d'un coup */
   if(ra){ra.cancel();F.style.background=cible}cible=fond;
@@ -1053,8 +1060,8 @@ const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Ma
   if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);RG.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on');clearTimeout(dort);stade=0;V.classList.remove('chut');RV.classList.remove('on');releve()}else if(zz(zi)===AB)NU.classList.add('on')}
   /* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
   if(dedans){if(dy>0){haut=0;document.body.classList.add('vide')}else if(dy<0&&(haut-=dy)>140)document.body.classList.remove('vide')}
-  if(d<0)return;
-  const m=d/M,c=chap(m);if(c!==zi){const premier=zi<0;zi=c;if(premier){const[f,a]=couleurs(c);F.style.background=f;V.style.setProperty('--acc',a);C.style.setProperty('--acc',a)}else zone(c,dy)}
+  if(d<0){if(zi>=0){zi=-1;zone(-1,dy)}return}
+  const m=d/M,c=chap(m);if(c!==zi){zi=c;zone(c,dy)}
   if(!dedans)NU.classList.remove('on');
   if(!RM.matches){
     /* icônes et formes : chacune à sa vitesse, elles rebouclent par le bas */
