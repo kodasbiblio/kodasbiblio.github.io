@@ -448,12 +448,25 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .hl:active .hp,.hall:active{background:var(--vert);color:var(--creme)}
 .hab :focus-visible{outline:2px solid var(--vert);outline-offset:3px;border-radius:6px}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
-.suivi{display:grid;gap:10px;padding:2px 0 14px;margin-bottom:4px;border-bottom:1px dashed var(--trait)}
+.suivi{display:grid;gap:14px;padding:6px 0 4px}
+/* le tampon : encre qui change avec l'étape, un peu de travers, re-tamponné à chaque changement */
+.stamp{justify-self:start;margin:4px 0 0;padding:6px 14px;border:3px solid currentColor;border-radius:6px;rotate:-4deg;font:800 22px/1.1 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}
+.s-preparing .stamp{color:var(--encre)}
+.s-ready .stamp{background:var(--vert);border-color:var(--vert);color:var(--jaune);rotate:-2deg}
+.s-refused .stamp{color:#a4472f;font-size:18px}
+@media(prefers-reduced-motion:no-preference){.stamp.neuf{animation:tamponne .35s cubic-bezier(.3,1.6,.5,1)}}
+.stxt{margin:0;font-size:18px;line-height:1.35;font-weight:600;color:var(--encre);text-wrap:pretty}
 .setp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;list-style:none;font:700 11px var(--texte);letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
 .setp li{padding-top:8px;border-top:3px solid var(--trait)}.setp li.ok{border-color:var(--encre);color:var(--encre)}
 .setp li.on{animation:sPulse 1.6s ease-in-out infinite}@keyframes sPulse{50%{border-color:var(--trait)}}@media(prefers-reduced-motion:reduce){.setp li.on{animation:none}}
-.suivi p{margin:0;font-size:17px;font-weight:600;color:var(--encre)}
-.sok{justify-self:start;min-height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--encre);background:none;color:var(--encre);font-weight:600;cursor:pointer}
+.srecap{display:grid;gap:4px;padding-top:12px;border-top:1px dashed var(--trait)}
+.shd{margin:0 0 2px;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.sl{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--encre)}.sl b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:600;white-space:nowrap}
+.sl.stot{margin-top:4px;padding-top:6px;border-top:1px solid var(--trait);font-weight:700}
+.sopen{margin:0;font-size:13px;color:var(--doux)}
+.smini{margin:0 0 6px;font-size:14px;color:var(--doux)}.smini b{color:var(--encre)}
+/* fiche en mode reçu : plus de formulaire (table, prénom, total, envoi) tant que la commande est suivie */
+html.suivant :is(.papier .mode,.papier .ftable,#oNom,#oTel,#oNote,.papier .fpied){display:none!important}
 #cLines .hab{margin:14px 0 0;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:1px dashed var(--trait);color:var(--encre)}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
@@ -1358,9 +1371,19 @@ const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
 const suivi=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return v&&Date.now()-v.at<6*36e5?v:null}catch(e){return null}};
 const setSuivi=v=>{try{v?localStorage.setItem(SUIVI_K,JSON.stringify(v)):localStorage.removeItem(SUIVI_K)}catch(e){}drawCart()};
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
-const suiviTxt=v=>({sent:'Envoyée au comptoir, on la regarde tout de suite.',preparing:'C\'est parti, on prépare ta commande.',ready:v.sp?'Ta commande est prête, on te l\'apporte.':'Ta commande est prête, passe la récupérer au comptoir.',
-  refused:'Désolé, on ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
-const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st);return `<div class="suivi${v.st==='refused'?' non':''}" role="status" aria-live="polite">${v.st==='refused'?'':`<ol class="setp">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!FINI.includes(e)?' on':''}">${l}</li>`).join('')}</ol>`}<p>${suiviTxt(v)}</p>${FINI.includes(v.st)?'<button type="button" class="sok" id="sOk">OK</button>':''}</div>`};
+/* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
+const TAMP={sent:'Envoyée',preparing:'En préparation',ready:'Prête',refused:'À voir au comptoir'};
+const suiviTxt=v=>({sent:'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
+  ready:v.sp?'Ta commande est prête, on te l\'apporte à ta table.':'Ta commande est prête, passe la récupérer au comptoir.',
+  refused:'On ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
+let lastSt;
+const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v.st),neuf=lastSt!==undefined&&lastSt!==v.st;lastSt=v.st;
+  return `<div class="suivi s-${v.st}" role="status" aria-live="polite">
+  <p class="stamp${neuf?' neuf':''}">${TAMP[v.st]||''}</p>
+  <p class="stxt">${suiviTxt(v)}</p>
+  ${v.st==='refused'?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
+  ${v.items?.length?`<div class="srecap"><p class="shd">Ta commande${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
+  ${fin?'<button type="button" class="btn g" id="sOk">Nouvelle commande</button>':'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule.</p>'}</div>`};
 const suiviTick=async()=>{const v=suivi();if(!v||FINI.includes(v.st)||document.hidden)return;
   try{const r=await sbPost('rpc/suivi_commande',{t:v.t});if(!r?.ok)return;const st=await r.json();if(st&&st!==v.st){setSuivi({...v,st});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1376,7 +1399,7 @@ const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN(),sv=!n&&suivi();$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?(sv.st==='refused'?'Refusée':ETAPES.find(e=>e[0]===sv.st)?.[1]||''):n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?'':money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const drawCartBar=()=>{const n=cartN(),sv=!n&&suivi();$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?TAMP[sv.st]||'':n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?(sv.total?money(sv.total)+' DT':''):money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
 {const T=$('theme'),H=document.documentElement,pos=()=>{const l=T.querySelector(':checked').parentNode;if(!l.offsetWidth)return;T.style.setProperty('--x',l.offsetLeft+'px');T.style.setProperty('--w',l.offsetWidth+'px')};
 T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new ResizeObserver(pos).observe(T.querySelector('span'));
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
@@ -1396,8 +1419,8 @@ const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  const sv=suivi();
-  $('cLines').innerHTML=(sv?suiviHtml(sv):'')+(cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||(sv?'':'<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):'')));
+  const sv=suivi(),recu=!!sv&&!cartN();document.documentElement.classList.toggle('suivant',recu);
+  $('cLines').innerHTML=(recu?suiviHtml(sv):sv?`<p class="smini">Commande envoyée : <b>${TAMP[sv.st]}</b></p>`:'')+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1432,7 +1455,8 @@ $('oSend').addEventListener('click',async()=>{
   const track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); // randomUUID n'existe qu'en https (pas sur http://192.168…)
   const ok=await sendMsg({kind:'commande',track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
   $('oSend').disabled=false;
-  if(ok){keepLast();CART=[];saveCart();$('omsg').textContent='';setSuivi({t:track,at:Date.now(),st:'sent',sp})}
+  if(ok){const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
+    keepLast();CART=[];saveCart();$('omsg').textContent='';setSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
   else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
