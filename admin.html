@@ -26,10 +26,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 .eqbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g2);color:#fff;font-size:13px}
 .eqbar .eqcode{background:var(--y);color:#16302a;border-radius:99px;padding:2px 8px;font-weight:700;white-space:nowrap}.eqbar .eqcode:empty{display:none}
 .eqbar .dot{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
-.eq .eqwho{min-height:0;font-weight:500;margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:6px 12px;font-size:13px}
+.acbtn{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* menu compte (popover natif) : sous l'en-tête, à droite */
+.acct{inset:auto;top:calc(56px + env(safe-area-inset-top,0px));right:12px;margin:0;min-width:230px;padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 12px 32px -12px #0005}
+.acct>*{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-decoration:none;text-align:left;cursor:pointer}
+.acct .acem{min-height:0;margin:4px 0 6px;font-size:13px;color:var(--mut);cursor:default}
+.acct .eqwho::before{content:"Prénom : ";color:var(--mut);margin-right:4px}
+.acct .acout{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+@media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
-.logo{position:relative;display:block;width:125px;height:26px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px Montserrat;color:var(--y);margin-right:auto}
+.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px Montserrat;color:var(--y);margin-right:auto}
 header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
 .list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
@@ -212,7 +219,14 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 </head>
 <body>
 <div class="app">
-<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><a href="./" target="_blank" style="color:#fff;font-size:13px">Voir l'app</a><button id="inst" hidden>Installer</button><button id="out" hidden>Sortir</button></header>
+<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><button class="acbtn" id="acBtn" popovertarget="acct" aria-label="Mon compte" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button></header>
+<div id="acct" class="acct" popover>
+  <p class="acem" id="acEm"></p>
+  <button class="eqwho" id="eqWho">Qui es-tu ?</button>
+  <a href="./" target="_blank">Voir l'app</a>
+  <button id="inst" hidden>Installer l'app</button>
+  <button id="out" class="acout">Se déconnecter</button>
+</div>
 
 <div id="v-setup" class="login" hidden>
   <h2>Pas encore branché</h2>
@@ -245,7 +259,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 <div id="v-app" hidden>
  <div id="eq" class="eq">
-  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
+  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span></div>
   <main id="eqView"></main>
   <div class="sheet" id="eqSheet"><div class="in"><div id="eqSheetIn"></div></div></div>
  </div>
@@ -390,13 +404,15 @@ $('npf').addEventListener('submit',async e=>{e.preventDefault();
   if(error){$('npmsg').textContent='Erreur : '+error.message;return}
   recovering=false;history.replaceState(null,'',location.pathname);start();
 });
+/* menu compte : se ferme dès qu'on choisit (sinon il reste par-dessus la feuille « Qui travaille ? ») */
+$('acct').addEventListener('click',e=>{if(e.target.closest('button,a'))$('acct').hidePopover()});
 $('out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 
 async function start(){
   if(recovering)return;
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){show('login');$('out').hidden=true;return}
-  $('out').hidden=false;
+  if(!session){show('login');$('acBtn').hidden=true;return}
+  $('acBtn').hidden=false;$('acEm').textContent=session.user.email||'';
   const {data:ok}=await sb.rpc('is_admin');
   let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
   show('app');await loadAll();if(!staff)loadStaff();
