@@ -36,7 +36,7 @@ header{position:sticky;top:0;z-index:20;transition:background-color .3s,box-shad
 #annonce[hidden]+.une{margin-top:calc(-1 * max(100svh,560px))}
 .hlogo{display:flex;align-items:center;min-height:44px}
 /* logo en 2 masques : lettres en vert, Λ en jaune (suivent le thème) */
-.logo{position:relative;display:block;width:154px;height:32px}
+.logo{position:relative;display:block;width:125px;height:26px} /* discret, à la Apple (avant : 154 × 32) */
 .logo::before,.logo::after{content:"";position:absolute;inset:0}
 .logo::before{background:var(--sur-entete);-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}
 .logo::after{background:var(--jaune);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}
