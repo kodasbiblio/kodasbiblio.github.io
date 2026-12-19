@@ -435,6 +435,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .mode input{width:72px;min-height:44px;padding:8px 10px}
 .rep{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:var(--jaune-pale)}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
+.hab{flex-wrap:wrap}.hab .qchips{justify-content:flex-start;flex:1 1 100%}.hab>p{flex:1 1 100%}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
 .bl>h3,.pdjv>h3{padding:0 16px;font-size:28px;font-weight:800} /* même taille que les catégories de La carte */
@@ -943,8 +944,8 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     </div>
     <div class="cmain" id="cMain">
       <div class="ctabs" role="tablist"><button type="button" role="tab" data-t="carte" aria-selected="true">La carte</button><button type="button" role="tab" data-t="moment" aria-selected="false">Petit-déj</button><button type="button" role="tab" data-t="offres" aria-selected="false">Offres</button><i class="cind" aria-hidden="true"></i></div>
-      <div id="vCarte"></div>
-      <div id="vMoment" hidden><div id="cRep"></div><div class="bl" id="cMoment"></div></div>
+      <div id="cRep"></div><div id="vCarte"></div>
+      <div id="vMoment" hidden><div class="bl" id="cMoment"></div></div>
       <div id="vOffres" hidden><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
     </div>
     <aside class="fiche" id="fiche" aria-label="Ta commande"><button type="button" class="fong" id="fOng" aria-label="Sortir la fiche de commande">Ta commande<span id="fOngN"></span></button></aside>
@@ -1344,7 +1345,7 @@ const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{local
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · table '+tb:''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  $('cLines').innerHTML=cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>';
+  $('cLines').innerHTML=cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):''));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1354,7 +1355,7 @@ const drawCart=()=>{
   $('oSend').disabled=!OPEN;$('oWa').classList.toggle('hide',!OPEN);
   drawCartBar();
 };
-$('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
+$('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h){onHab(b);return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
 $('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
 $('cClose').addEventListener('click',()=>$('cart').classList.remove('on'));
@@ -1406,9 +1407,16 @@ const put=(n,p,q=1,of,k)=>{p=+p;const c=!k&&CART.find(x=>x.n===n&&x.p===p&&x.of=
 const row=(n,p,d,img,ko,data)=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span>${ko||!(+p>0)?'':`<button type="button" class="add" ${data} aria-label="Ajouter ${esc(n)}">+</button>`}</div>`;
 const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
 /* dernière commande, pour la reprendre en un tap */
-const LAST_K='kodas-derniere';
-const keepLast=()=>{if(CART.length)try{localStorage.setItem(LAST_K,JSON.stringify(CART))}catch(e){}};
-const lastOrder=()=>{try{return JSON.parse(localStorage.getItem(LAST_K))||[]}catch(e){return []}};
+/* « Comme d'hab ? » : le téléphone garde les 5 dernières commandes envoyées (noms + prix, sans compte) ;
+   une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande.
+   ponytail: deux clics sur WhatsApp comptent deux commandes ; un id de commande si ça fausse trop */
+const HIST_K='kodas-historique';
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||[]}catch(e){return []}};
+const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
+const habits=()=>{const C={};hist().forEach(o=>[...new Map(o.map(c=>[c.n,c])).values()].forEach(c=>{(C[c.n]=C[c.n]||{...c,k:0}).k++}));
+  return Object.values(C).filter(c=>c.k>=2).sort((a,b)=>b.k-a.k).slice(0,4)};
+const habHtml=H=>`<div class="rep hab"><p><b>Comme d'hab ?</b></p><div class="qchips">${H.map((c,i)=>`<button type="button" data-h="${i}">${esc(c.n)} +</button>`).join('')}</div>${H.length>1?`<button type="button" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'}</button>`:''}</div>`;
+const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
 /* sur place / à emporter + table : retenus sur le téléphone, reportés dans le panier */
 const MODE_K='kodas-mode',TABLE_K='kodas-table';
 /* prénom et numéro gardés pour la prochaine commande */
@@ -1483,7 +1491,7 @@ const placeInd=()=>{const b=document.querySelector('.ctabs [aria-selected=true]'
 new ResizeObserver(placeInd).observe(document.querySelector('.ctabs'));
 const drawVue=()=>{
   document.querySelectorAll('.ctabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===CS.t));placeInd();
-  $('vCarte').hidden=CS.t!=='carte';$('vMoment').hidden=CS.t!=='moment';$('vOffres').hidden=CS.t!=='offres';
+  $('vCarte').hidden=CS.t!=='carte';$('cRep').hidden=CS.t!=='carte'||CS.s||CS.c>=0;$('vMoment').hidden=CS.t!=='moment';$('vOffres').hidden=CS.t!=='offres';
   $('cNav').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-current',CS.t==='carte'&&+b.dataset.c===CS.c));
   let h='';const q=nrm(CS.q.trim());
   if(CS.s){
@@ -1509,14 +1517,14 @@ const drawVue=()=>{
   $('cTitre').innerHTML=CS.s||CS.c>=0?'<button type="button" class="cret" data-back><span aria-hidden="true">←</span> Retour</button>':'La carte'};
 const drawCarte=()=>{
   drawMode();
-  const L=lastOrder();$('cRep').innerHTML=L.length?`<div class="rep"><p><b>Reprendre ta dernière commande</b>${esc(L.map(c=>c.q+' × '+c.n).join(', '))}</p><button type="button">Ajouter</button></div>`:'';
+  {const H=habits();$('cRep').innerHTML=H.length?habHtml(H):''}
   drawMoment();
   $('cOffres').innerHTML=OFFERS.length?`<h3>Les offres du moment</h3>`+OFFERS.map(o=>`<div class="offre">${o.k?`<small>${esc(o.k)}</small>`:''}<b>${esc(o.t)}${o.p?`<span>${esc(o.p)}</span>`:''}</b>${o.s?`<p>${esc(o.s)}</p>`:''}</div>`).join(''):'';
   $('cSigs').innerHTML=SIGS.length?`<h3>Nos signatures</h3>`+SIGS.map(([n,p,d,img,from])=>from?row(n,'',d,img,0,'').replace('<span> DT</span>',`<span>dès ${fp(p)} DT</span>`):row(n,p,d,img,0,addAttr(n,p))).join(''):'';
   const G={};MENU.forEach((m,i)=>(G[grpOf(m)]=G[grpOf(m)]||[]).push([m,i]));
   $('cNav').innerHTML=[...GRP.map(g=>g[0]),'Et aussi'].filter(k=>G[k]).map(k=>`<h3>${esc(k)}</h3>`+G[k].map(([m,i])=>`<button type="button" data-c="${i}">${esc(m.c)}</button>`).join('')).join('');
   drawVue()};
-$('cRep').addEventListener('click',e=>{if(e.target.closest('button'))lastOrder().forEach(c=>put(c.n,c.p,c.q))});
+$('cRep').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)onHab(b)});
 /* ajouter (+) depuis la carte, les signatures ; duos et extras du petit-déj depuis la catégorie Petit-déj */
 ['cSigs','vCarte'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.add[data-n]');if(!b)return;put(b.dataset.n,b.dataset.p);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}));
 $('vCarte').addEventListener('click',e=>{if(e.target.closest('[data-duo],[data-x]'))return onDuo(e);
