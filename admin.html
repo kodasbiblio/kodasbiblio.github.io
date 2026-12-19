@@ -415,7 +415,10 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ph=p=>!p?'':/^(https?:|img\/)/.test(p)?p:'img/'+p;
 const fp=p=>String(+p).replace('.',',');
-window.KodasSetLogin=em=>{$('acEm').dataset.em=em;$('acEm').textContent=em.replace(/@kodas\.app$/,'')}; // identifiant affiché sans @kodas.app
+/* profil de l'admin connecté : nom affiché, email dessous, initiale */
+window.KodasSetLogin=P=>{const n=[P.first_name,P.last_name].filter(Boolean).join(' ');$('acEm').textContent=P.email||'';if(n){window.KodasEquipe?.setMe(n);$('acAv').textContent=n[0].toUpperCase()}};
+/* identifiant (sans @) -> email via la base ; null si inconnu */
+const loginEmail=async v=>v.includes('@')?v:(await sb.rpc('login_email',{u:v})).data||null;
 const show=v=>['setup','login','newpw','noadmin','app'].forEach(x=>$('v-'+x).hidden=x!==v);
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)};
 
@@ -430,16 +433,17 @@ const lbad=on=>['em','pw'].forEach(x=>$(x).classList.toggle('bad',on));
 ['em','pw'].forEach(x=>$(x).addEventListener('input',()=>{lbad(false);$('lmsg').textContent=''}));
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lmsg').classList.remove('ok');lbad(false);
   const b=$('lbtn');b.disabled=true;b.classList.add('busy');
-  const {error}=await sb.auth.signInWithPassword({email:(v=>v.includes('@')?v:v+'@kodas.app')($('em').value.trim().toLowerCase()),password:$('pw').value});
+  const em=await loginEmail($('em').value.trim().toLowerCase());
+  const {error}=em?await sb.auth.signInWithPassword({email:em,password:$('pw').value}):{error:1};
   b.disabled=false;b.classList.remove('busy');
   if(error){$('lmsg').textContent='Identifiant ou mot de passe incorrect.';lbad(true);$('pw').select();return}
   $('lmsg').textContent='';start();
 });
 $('forgot').addEventListener('click',async()=>{const v=$('em').value.trim().toLowerCase();$('lmsg').classList.remove('ok');
   if(!v){$('lmsg').textContent='Écris ton identifiant ou ton email d\'abord.';lbad(false);$('em').classList.add('bad');$('em').focus();return}
-  const em=v.includes('@')?v:v+'@kodas.app';
   const b=$('forgot');b.disabled=true;b.classList.add('busy');
-  const {error}=em.endsWith('@kodas.app')?{}:await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}); // pas de vraie boîte : rien à envoyer, même écran
+  const em=await loginEmail(v);
+  const {error}=!em||em.endsWith('@kodas.app')?{}:await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}); // pas de vraie boîte : rien à envoyer, même écran
   b.disabled=false;b.classList.remove('busy');
   if(error){$('lmsg').textContent='Erreur : '+error.message;return}
   $('lmsg').textContent='';$('lf').hidden=$('forgot').hidden=true;$('lsent').hidden=false;
@@ -462,7 +466,8 @@ async function start(){
   if(recovering)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session){show('login');$('acBtn').hidden=true;return}
-  $('acBtn').hidden=false;window.KodasSetLogin(session.user.email||'');
+  $('acBtn').hidden=false;window.KodasProfile={email:session.user.email||''};window.KodasSetLogin(window.KodasProfile);
+  sb.from('admins').select('first_name,last_name,username,email').eq('email',(session.user.email||'').toLowerCase()).maybeSingle().then(({data})=>{if(data){window.KodasProfile=data;window.KodasSetLogin(data)}});
   /* rôle retenu sur l'appareil : l'admin s'affiche tout de suite (menu compris) au lieu d'attendre le réseau,
      puis on vérifie en arrière-plan ; s'il a changé, on recharge */
   const role=async()=>{const {data:ok}=await sb.rpc('is_admin');return ok?'admin':''};

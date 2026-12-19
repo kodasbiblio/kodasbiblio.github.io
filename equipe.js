@@ -278,22 +278,25 @@ function bind(){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&($('eqSheet').classList.contains('on')||$('tDet')))closeEq()});
 }
 function closeEq(){S.open=null;markSel();$('tDet')?.remove();$('eqSheet').classList.remove('on','full')}
-/* menu du compte : « Modifier » ouvre le prénom sur place, avec Annuler */
+/* menu du compte : « Modifier » ouvre le profil sur place (prénom, nom, identifiant, email, mot de passe), avec Annuler */
 function editName(){
-  const names=ls.get('names',[]),f=$('acName'),em0=$('acEm').dataset.em||'';
-  f.innerHTML=`${names.length?`<div class="acnames">${names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<label>Prénom<input id="acNm" value="${esc(S.me)}" autocomplete="off"></label><label>Identifiant ou email<input id="acE" value="${esc(em0.replace(/@kodas\.app$/,''))}" autocomplete="username" autocapitalize="none"></label><label>Nouveau mot de passe<input id="acP" type="password" minlength="8" placeholder="Laisser vide pour garder l'actuel" autocomplete="new-password"></label><div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
-  f.hidden=false;$('acNm').focus();
+  const P=window.KodasProfile||{},f=$('acName');
+  const fld=(id,l,v,t='text',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v||'')}" ${x}></label>`;
+  f.innerHTML=fld('acF','Prénom',P.first_name,'text','autocomplete="given-name"')+fld('acL','Nom',P.last_name,'text','autocomplete="family-name"')
+    +fld('acU','Identifiant',P.username,'text','autocomplete="username" autocapitalize="none"')+fld('acE','Email',P.email,'email','autocomplete="email" required')
+    +fld('acP','Nouveau mot de passe','','password','minlength="8" placeholder="Laisser vide pour garder l\'actuel" autocomplete="new-password"')
+    +`<div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
+  f.hidden=false;$('acF').focus();
   const close=()=>{f.hidden=true;f.innerHTML=''};
-  const setName=n=>{S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;$('acAv').textContent=n[0].toUpperCase()};
   f.onsubmit=async e=>{e.preventDefault();
-    const n=$('acNm').value.trim(),em=(v=>v&&!v.includes('@')?v+'@kodas.app':v)($('acE').value.trim().toLowerCase()),pw=$('acP').value;
-    if(!n){$('acNm').focus();toast('Écris ton prénom');return}
-    const ch=em&&em!==em0.toLowerCase();
-    if(ch){const {error}=await sb.rpc('change_login',{new_email:em});if(error){toast('Erreur : '+error.message);return}await sb.auth.refreshSession();window.KodasSetLogin(em)}
-    if(pw){const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Erreur : '+error.message);return}}
-    setName(n);close();toast('Enregistré')};
+    const v=id=>$(id).value.trim(),N={first_name:v('acF'),last_name:v('acL'),username:v('acU').toLowerCase(),email:v('acE').toLowerCase()},pw=$('acP').value;
+    const b=f.querySelector('.pri');b.disabled=true;
+    const {error}=await sb.rpc('update_profile',{p_first:N.first_name,p_last:N.last_name,p_username:N.username,p_email:N.email});
+    if(!error&&N.email!==(P.email||'').toLowerCase())await sb.auth.refreshSession();
+    const e2=!error&&pw?(await sb.auth.updateUser({password:pw})).error:null;
+    b.disabled=false;if(error||e2){toast('Erreur : '+(error||e2).message);return}
+    window.KodasProfile=N;window.KodasSetLogin(N);close();toast('Enregistré')};
   $('acNo').onclick=close;
-  f.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>{$('acNm').value=x.dataset.name});
 }
 function askName(after){
   const names=ls.get('names',[]);
@@ -312,6 +315,7 @@ return {
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
   pre(){CTX={};const g=!V[S.tab];$('eq').hidden=g;$('gestion').hidden=!g;render()},
+  setMe:n=>{if(n){S.me=n;ls.set('me',n);$('eqWho').textContent=n}},
   refresh:()=>render(),close:closeEq,go:t=>setTab(t)
 };
 })();
