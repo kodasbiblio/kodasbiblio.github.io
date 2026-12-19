@@ -75,9 +75,9 @@ const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
 const V={};
 V.tables=()=>{
   const op=openOrders(),st=stats(S.orders);
-  return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0 14px"><h2 style="flex:1;margin:0">Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
+  return `<div class="vhd"><h2>Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
+  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
 };
 /* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
 const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
@@ -206,15 +206,23 @@ V.journee=()=>{
 };
 
 // ---------- commande ----------
-function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet()}
+function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
 const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
 const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
 const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.toggle('sel',b.dataset.table===S.open));
+/* détail d'une table : tablette/ordinateur → déplié sous la ligne de la table, dans la grille ; téléphone → panneau plein écran avec flèche retour */
+const INL=matchMedia('(min-width:768px)');
+function placeDet(){const tile=[...document.querySelectorAll('.eq .tables>.tbl')].find(b=>b.dataset.table===S.open);if(!tile)return null;
+  let last=tile;while(last.nextElementSibling?.classList.contains('tbl')&&last.nextElementSibling.offsetTop===tile.offsetTop)last=last.nextElementSibling;
+  last.insertAdjacentHTML('afterend','<div class="tdet" id="tDet"></div>');return $('tDet')}
 function sheet(){
-  markSel();const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
+  markSel();const sh=$('eqSheet'),full=sh.classList.contains('full');
+  if(!S.open){$('tDet')?.remove();if(full)sh.classList.remove('on','full');return}
+  const T=INL.matches&&S.tab==='tables'&&($('tDet')||placeDet());
+  if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}<button class="x" id="closeS">✕ Fermer</button></div>
+  (T||$('eqSheetIn')).innerHTML=`<div style="display:flex;align-items:center;gap:8px">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}${T?'<button class="x" id="closeS">✕ Fermer</button>':''}</div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
@@ -224,8 +232,10 @@ function sheet(){
   <div id="payBox"></div>
   ${openOrders().some(o=>o.id===c.id)?'<button class="dan" id="cancelO" style="width:100%;margin-top:10px">Annuler la commande</button>':''}
   <div class="btns" id="payBar" style="margin-top:14px">${barHtml(c)}</div>`;
-  sh.classList.add('on');
+  if(!T)sh.classList.add('on','full');
 }
+INL.addEventListener('change',()=>{if(S.open)sheet()});
+addEventListener('resize',()=>{clearTimeout(S.rz);S.rz=setTimeout(()=>{if(S.open&&$('tDet')){$('tDet').remove();sheet()}},150)}); // le nombre de colonnes change : on replace le détail sous la bonne ligne
 async function pay(method){
   const c={...S.cart,note:$('onote')?.value||'',status:'paid',method,paidAt:Date.now(),paidBy:S.me};
   try{await store.saveOrder(c)}catch(e){return writeErr(e)}
@@ -252,9 +262,10 @@ function render(){
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&(/INPUT|TEXTAREA/.test(a.tagName)||a.isContentEditable)&&a.type!=='checkbox'&&a.type!=='date')return;
   $('eqView').dataset.tab=S.tab;
   /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
-  if(!S.ready){$('eqView').innerHTML=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
+  if(!S.ready){const ti=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2>`;$('eqView').innerHTML=`${S.tab==='tables'?`<div class="vhd">${ti}</div>`:ti}<div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
   $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
   const box=document.querySelector('.eq .tables.editing');if(box)sortable(box);
+  if(S.open&&INL.matches&&S.tab==='tables')sheet(); // la grille vient d'être refaite : on remet le détail déplié
 }
 /* glisser les tables : SortableJS (tactile + souris, animations), chargé seulement en mode édition */
 let Sortable;
@@ -333,9 +344,9 @@ function bind(){
     if(d.stv){const s=S.stock[d.stv];if(t.value==='')return;const q=Math.max(0,num(t.value));t.blur();store.saveStock(d.stv,{...s,qty:q}).catch(writeErr);return}
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&($('eqSheet').classList.contains('on')||$('tDet')))closeEq()});
 }
-function closeEq(){S.open=null;S.cart=null;markSel();$('eqSheet').classList.remove('on')}
+function closeEq(){S.open=null;S.cart=null;markSel();$('tDet')?.remove();$('eqSheet').classList.remove('on','full')}
 function askName(after){
   const names=ls.get('names',[]);
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Qui utilise ce téléphone ?</h2><button class="x" id="nmNo">✕ Fermer</button></div><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>

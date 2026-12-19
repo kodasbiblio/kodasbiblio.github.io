@@ -161,6 +161,14 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tbl.del>*{position:relative}
 .eq .tundo{min-height:40px;border-radius:10px;background:var(--card);border:1px solid var(--red);color:var(--red);font-weight:600}
 @keyframes tdel{to{transform:scaleX(0)}}
+.eq .tbl{position:relative}.eq .tgo{position:absolute;top:10px;right:10px;width:22px;height:22px;opacity:.6}
+.eq .tgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .25s}
+.eq .tgo .chev{display:none}.eq .tbl.sel .tgo .chev{rotate:180deg}
+@media(min-width:768px){.eq .tgo .plus{display:none}.eq .tgo .chev{display:block}}
+.eq .tdet{grid-column:1/-1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
+.eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
+.eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */
+.eq .x.back{padding:0 6px;margin-inline-start:-6px}.eq .x.back svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .eq .tbl.sel{outline:2px solid var(--gt);outline-offset:3px} /* table dont le panneau est ouvert */
 .eq .tbl.busy{background:var(--g);color:#fff;border-color:var(--g)}.tbl.busy .s{color:#d6e8de}.tbl.busy .amt{color:var(--y);font-weight:700;font-size:18px}
 .eq .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
