@@ -1,4 +1,4 @@
-// Kodas : partie équipe (Tables, Messages, Stock, Journée) branchée sur Supabase.
+// Kodas : partie équipe (Tables, Messages, Stock) branchée sur Supabase.
 // Chargé par admin.html : KodasEquipe.start({sb, getMenu, getTables, toast, onTab})
 window.KodasEquipe = (() => {
 const $ = i => document.getElementById(i);
@@ -9,13 +9,11 @@ const fmt = n => (Math.round((+n||0)*1000)/1000).toLocaleString('fr-FR',{minimum
 const ago = t => {const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
 const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('kodas-'+k,JSON.stringify(v))}catch{}}};
-const DEF_TASKS=['Ouvrir la salle et allumer les lumières','Machine à café chaude + test express','Vitrine remplie (cookies, viennoiseries)','Photo de la vitrine pour la story','Wifi + prises coworking vérifiées','Tables essuyées à la fermeture','Caisse comptée et notée'];
 
 let sb, CTX, toast;
-const S={tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),me:ls.get('me',''),stock:{},day:null,open:null};
+const S={tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),me:ls.get('me',''),stock:{},open:null};
 const tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-const dayData=()=>S.day||{tasks:DEF_TASKS.map(t=>({t,done:false})),notes:''};
 const writeErr=e=>{toast('Pas enregistré : '+(e?.message||'réessaie'));console.warn(e)};
 const chk=async p=>{const {data,error}=await p;if(error)throw error;return data};
 
@@ -23,21 +21,18 @@ const chk=async p=>{const {data,error}=await p;if(error)throw error;return data}
 const store={
   async saveStock(id,v){await chk(sb.from('stock').upsert({id,data:v}));S.stock[id]=v;render()},
   async delStock(id){await chk(sb.from('stock').delete().eq('id',id));delete S.stock[id];render()},
-  async saveDay(v){await chk(sb.from('days').upsert({day:TODAY,data:v}));S.day=v;render()}
 };
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
-async function loadDay(){const r=await chk(sb.from('days').select('data').eq('day',TODAY));S.day=r[0]?.data||null}
 async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY)TODAY=d
-  try{await Promise.all([loadStock(),loadDay(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
+  try{await Promise.all([loadStock(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
   S.ready=true;render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
   sb.channel('equipe').on('postgres_changes',{event:'*',schema:'public',table:'stock'},soon)
-    .on('postgres_changes',{event:'*',schema:'public',table:'days'},soon)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ding();toast('Nouveau : '+(KIND[p.new?.kind]||'message')+' de '+(p.new?.name||'client'));soon()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},soon)
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},soon)
@@ -47,8 +42,8 @@ function live(){
 }
 
 // ---------- nav ----------
-const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',journee:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const TABS=[['tables','Tables'],['messages','Messages'],['stock','Stock'],['journee',"Aujourd'hui"],['stock','Stock'],['gestion','Réglages']];
+const IC={messages:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',tables:'<path d="M3 9h18M5 9v10M19 9v10M8 5h8l2 4H6z"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',gestion:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const TABS=[['tables','Tables'],['messages','Messages'],['stock','Stock'],['stock','Stock'],['gestion','Réglages']];
 const shown=()=>S.msgs;
 const msgs=()=>shown().filter(m=>m.kind!=='commande'); // onglet Messages : seulement ce qui vient de #reserver (réservations, messages)
 const unread=()=>msgs().filter(m=>m.status==='new').length;
@@ -171,15 +166,6 @@ async function enablePush(){
     ls.set('push',true);ls.set('pushkey',publicKey);render();toast('Notifications activées');
   }catch(e){console.warn(e);toast('Activation impossible : '+(e.message||e))}
 }
-V.journee=()=>{
-  const d=dayData(),low=lowStock();const done=d.tasks.filter(t=>t.done).length;
-  return `<h2>Aujourd'hui</h2><div id="todaySlot"></div>
-  <div class="kpis"><div class="kpi"><span>Checklist</span><b>${done}/${d.tasks.length}</b></div></div>
-  ${low.length?`<div class="card"><b class="low">Stock bas :</b> ${low.map(s=>esc(s.name)+' ('+s.qty+')').join(', ')}</div>`:''}
-  <div class="card"><h3 style="margin-top:0">Checklist de l'équipe</h3>${d.tasks.map((t,i)=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.t)}${t.by?` <small class="note">· ${esc(t.by)}</small>`:''}</span></label>`).join('')}
-   <div class="grid2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><input id="ntask" placeholder="Ajouter une tâche"><button id="addTask">Ajouter</button></div></div>
-  <div class="card"><h3 style="margin-top:0">Notes pour l'équipe</h3><textarea id="notes" rows="4" placeholder="Ex. match ce soir 21h, réserver 2 tables ; livraison lait à 10h…">${esc(d.notes)}</textarea><button id="saveNotes" class="pri" style="margin-top:8px;width:100%">Enregistrer la note</button></div>`;
-};
 
 // ---------- table ----------
 function openTable(t){S.detAnim=!$('tDet');S.open=t;sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -221,7 +207,7 @@ function render(){
   $('eqView').dataset.tab=S.tab;
   /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
   if(!S.ready){const ti=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2>`;$('eqView').innerHTML=`${S.tab==='tables'?`<div class="vhd">${ti}</div>`:ti}<div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
-  $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
+  $('eqView').innerHTML=V[S.tab]();
   const box=document.querySelector('.eq .tables.editing');if(box)sortable(box);
   if(S.open&&INL.matches&&S.tab==='tables')sheet(); // la grille vient d'être refaite : on remet le détail déplié
 }
@@ -261,9 +247,6 @@ function bind(){
     if(b.id==='closeS'){S.open=null;sheet();return}
     if(d.st){const s=S.stock[d.st];const q=Math.max(0,(typeof s.qty==='number'?s.qty:0)+ +d.d);store.saveStock(d.st,{...s,qty:q}).catch(writeErr);return}
     if(b.id==='nsAdd'){const n=$('nsN').value.trim();if(!n)return;let id=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||rid();if(S.stock[id])id+='-'+rid().slice(-3);store.saveStock(id,{name:n,unit:$('nsU').value.trim(),min:0,qty:0}).then(()=>toast('Ajouté')).catch(writeErr);$('nsN').value='';$('nsU').value='';return}
-    if(d.task!==undefined){const v=structuredClone(dayData());const t=v.tasks[+d.task];t.done=b.checked;t.by=b.checked?S.me:'';store.saveDay(v).catch(writeErr);return}
-    if(b.id==='addTask'){const t=$('ntask').value.trim();if(!t)return;const v=structuredClone(dayData());v.tasks.push({t,done:false});$('ntask').value='';store.saveDay(v).catch(writeErr);return}
-    if(b.id==='saveNotes'){const v=structuredClone(dayData());v.notes=$('notes').value;b.blur();store.saveDay(v).then(()=>toast('Note enregistrée')).catch(writeErr);return}
     if(d.mf){S.msgF=d.mf;render();return}
     if(d.macc){const m=S.msgs.find(x=>x.id==d.macc);if(!m)return;const t=knownTable(m.data||{});if(!t){tableSheet(m);return} // table inconnue ou à emporter : on choisit
       b.disabled=true;try{await accept(m,t);toast('Acceptée · '+t)}catch(er){b.disabled=false;writeErr(er)}return}

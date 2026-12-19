@@ -60,15 +60,8 @@ header button{background:none;border:1px solid color-mix(in oklab,var(--onhd) 33
 :is(.list button,.eq .tbl):active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){:is(.list button,.eq .tbl){transition:none}:is(.list button,.eq .tbl):is(:hover,:active){transform:none}}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-weight:600;cursor:pointer}
-.today .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.today h3{margin:0 0 8px}.today label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-.today .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.today .row .t{flex:1}.today .row small{display:block;color:var(--mut);font-size:13px}
-.today #koQ{margin-bottom:4px}
-.eq .today .btn{background:var(--g);color:#fff;padding:13px;border-radius:14px;font-weight:600}
-.eq .today .tg{min-height:36px;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:light-dark(#e7f3ec,#203329);color:light-dark(#1f6b46,#9fd3b6)}.eq .today .tg.no{background:light-dark(#fbe9e7,#3a1f1c);color:var(--red)}
 .eq .back{min-height:44px;padding:0;background:none}
 .eq .lnk{min-height:32px;padding:0 4px;background:none;color:var(--g2);text-decoration:underline;font-size:13px}
-.eq .today .sw input{width:22px;height:22px;min-height:0;padding:0;flex:none} /* sinon le style des champs de l'équipe (largeur 100 %) écrase la case et cache « Fermé… » */
 #gestion .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;white-space:nowrap;font-weight:600;font-size:14px}
 #gestion .chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .pad{padding:8px 16px}
@@ -87,7 +80,7 @@ input,select,textarea{font-size:16px;width:100%;border:1px solid var(--line);bor
 textarea{min-height:70px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:500;margin:12px 0}
 .sw input{width:22px;height:22px;flex:none;accent-color:var(--g)}
-#gestion label.sw,#sheet label.sw,.today label.sw{display:flex;font-size:inherit;font-weight:500;margin:12px 0;cursor:pointer} /* toute la ligne coche la case */
+#gestion label.sw,#sheet label.sw{display:flex;font-size:inherit;font-weight:500;margin:12px 0;cursor:pointer} /* toute la ligne coche la case */
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;background:var(--g);color:#fff;font-weight:600;margin-top:12px;text-align:center}
 .btn.y{background:var(--y);color:var(--g)}.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
 .btn.r{background:none;color:var(--red);border:1px solid #b3261e44}
@@ -134,10 +127,6 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .sync{display:inline-flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--y)}
 .eq h2{font-size:22px;line-height:1.1;margin:4px 0 14px}
 .eq h3{font-size:16px;margin:18px 0 8px}
-.eq .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.eq .kpi{background:var(--card);border-radius:14px;padding:12px;border:1px solid var(--line)}
-.eq .kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
-.eq .kpi.big{background:var(--g);color:#fff;border:0}.kpi.big span{color:#cfe3d8}.kpi.big b{color:var(--y)}
 .eq .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .eq .tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:96px;padding:12px;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
 .eq .tbl .n{font-weight:600;font-size:17px}.tbl .s{font-size:13px;color:var(--mut)}
@@ -219,13 +208,9 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .low{color:var(--red);font-weight:600}
 .eq .tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 8px;background:var(--soft)}
 .eq .tag.red{background:var(--red);color:#fff}
-.eq .task{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.eq .task input{width:24px;height:24px;min-height:0;accent-color:var(--g)}
-.eq .task.done span{text-decoration:line-through;color:var(--mut)}
 .eq .note{font-size:13px;color:var(--mut)}
 .eq .sheet .x{flex:none;background:none;border:0;font-weight:600} /* « ✕ Fermer » bien visible en haut à droite */
 .eq .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-@media(max-width:420px){.eq .kpi b{font-size:20px}}
 
 .eq main{max-width:900px;margin:auto;padding:16px}
 header,.bnav{transition:transform .25s ease,top .25s ease}
@@ -233,7 +218,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 @media(prefers-reduced-motion:reduce){header,.bnav{transition:none}}
 
 /* ---- responsive : téléphone (base) → tablette → ordinateur ---- */
-:is(#gestion,#sheet,.login,header,.bnav,.today) :focus-visible:not(input,select,textarea){outline:3px solid var(--y);outline-offset:2px} /* jaune : boutons et liens seulement */
+:is(#gestion,#sheet,.login,header,.bnav) :focus-visible:not(input,select,textarea){outline:3px solid var(--y);outline-offset:2px} /* jaune : boutons et liens seulement */
 @media(max-width:380px){.hrow{grid-template-columns:64px 1fr 1fr auto;gap:6px}}
 @media(hover:hover){.btn:hover,.eq .pri:hover{filter:brightness(1.1)}.bnav button:hover{color:var(--gt)}#gestion .row .t:hover{color:var(--g2)}}
 @media(min-width:768px){
@@ -242,9 +227,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   #gestion{max-width:960px;margin:0 auto}
   .pad{padding:8px 24px}
   .eq main{padding:24px}
-  .eq .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
   .pad>.btn{display:inline-block;width:auto;padding:12px 22px;margin-right:8px}
-  .today:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
   .login{margin-top:80px}
 }
 @media(min-width:1024px){
@@ -263,7 +246,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .hidebars .bnav{transform:none}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
   .eq main{max-width:1400px;padding:24px 32px}#gestion{max-width:1400px}
-  /* cartes en colonnes (Messages, Aujourd'hui, Stock) ; titres, chiffres et filtres sur toute la largeur */
+  /* cartes en colonnes (Messages, Stock) ; titres, chiffres et filtres sur toute la largeur */
   #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
   #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
   #t-reglages:not([hidden]),#t-equipe:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
@@ -388,7 +371,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <button class="back" data-home>← Réglages</button>
     <div class="card">
       <h3>Comptes de l'équipe</h3>
-      <p class="msg">Un employé voit Tables, Messages, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
+      <p class="msg">Un employé voit Tables, Messages et Stock, mais pas Gestion (menu, prix, offres…).</p>
       <div id="staffList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
       <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
       <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
@@ -408,20 +391,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 </div>
 </div>
 
-<div id="today" class="today" hidden>
-  <div class="card">
-    <h3>Le café aujourd'hui</h3>
-    <label class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></label>
-    <label for="cm">Message de fermeture</label><input id="cm" placeholder="Fermé exceptionnellement aujourd'hui">
-    <label for="ann">Annonce en haut de l'app (vide = rien)</label><textarea id="ann" placeholder="ex. Ce soir : Barça – Real sur grand écran à 21h"></textarea>
-    <button class="btn" data-save>Enregistrer</button>
-  </div>
-  <div class="card">
-    <h3>Épuisé ?</h3>
-    <input id="koQ" type="search" placeholder="Chercher un article…" aria-label="Chercher un article">
-    <div id="koList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
-  </div>
-</div>
 <div class="sheet" id="sheet"><div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -489,12 +458,10 @@ async function start(){
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       setTables:staff?null:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
-      onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
-      /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
-      afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}
+      onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false}});}
   await loadAll();if(!staff)loadStaff();
 }
-let eqStarted=false,adminLoaded=false;const TD=$('today');
+let eqStarted=false,adminLoaded=false;
 
 /* ---------- Données ---------- */
 let C=[],I=[],O=[],H=[],N=[],S={},cur=null;
@@ -511,7 +478,7 @@ async function loadAll(){
     S=(await q(sb.from('settings').select('*').eq('id',1)))[0]||{};adminLoaded=true;
   }catch(e){fail(e)}
   if(!cur||!C.find(c=>c.id===cur))cur=C[0]?.id;
-  drawMenu();drawOffers();drawHours();drawInfos();drawSet();drawToday();window.KodasEquipe?.refresh&&eqStarted&&window.KodasEquipe.refresh();
+  drawMenu();drawOffers();drawHours();drawInfos();drawSet();$('navOffres').textContent=O.filter(o=>o.active).length+' active(s)';window.KodasEquipe?.refresh&&eqStarted&&window.KodasEquipe.refresh();
 }
 
 /* ---------- Onglets ---------- */
@@ -522,17 +489,6 @@ let firstTab=true;
 $('gestion').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t)page(b.dataset.t);else if(b.hasAttribute('data-home'))page('home');else if(b.dataset.go)window.KodasEquipe.go(b.dataset.go)});
 
-/* ---------- Aujourd'hui : épuisé en deux gestes (chercher, toucher) ---------- */
-function drawToday(){
-  const s=$('koQ').value.trim().toLowerCase(),ko=I.filter(i=>!i.available);
-  const hit=s?I.filter(i=>i.available&&i.name.toLowerCase().includes(s)).slice(0,8):[];
-  const row=i=>`<div class="row"><div class="t"><b>${esc(i.name)}</b><small>${esc(C.find(c=>c.id===i.category_id)?.name||'')}</small></div><button class="tg ${i.available?'':'no'}" data-av="${i.id}">${i.available?'Dispo':'Épuisé'}</button></div>`;
-  $('koList').innerHTML=ko.map(row).join('')+hit.map(row).join('')||`<p class="msg">${s?'Aucun article trouvé.':'Rien d\'épuisé. Cherche un article pour le marquer épuisé.'}</p>`;
-  $('navOffres').textContent=O.filter(o=>o.active).length+' active(s)';
-}
-$('koQ').addEventListener('input',drawToday);
-$('koList').addEventListener('click',async e=>{const b=e.target.closest('[data-av]');if(!b)return;const it=I.find(i=>i.id==b.dataset.av);
-  try{await q(sb.from('items').update({available:!it.available}).eq('id',it.id));it.available=!it.available;drawToday();drawMenu();toast(it.available?'Disponible':'Marqué épuisé')}catch(err){fail(err)}});
 
 /* ---------- Photos : compression puis envoi ---------- */
 async function shrink(file){
@@ -737,15 +693,13 @@ $('saveHours').addEventListener('click',async()=>{
 /* ---------- Réglages ---------- */
 let heroObj={};
 function drawSet(){
-  $('ann').value=S.announcement||'';$('ct').checked=!!S.closed_today;$('cm').value=S.closed_message||'';
   $('hT').value=S.hero_title||'';$('hH').value=S.hero_highlight||'';$('hS').value=S.hero_subtitle||'';
   $('rT').value=S.reservation_types||'';$('tb').value=S.tables||'';$('ig').value=S.instagram||'';
   heroObj={photo_url:S.hero_photo||null};
   $('heroPic').innerHTML=picField(heroObj.photo_url,'hero',false);bindPic(heroObj,'hero');
 }
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{
-  const row={id:1,announcement:$('ann').value.trim()||null,closed_today:$('ct').checked,closed_message:$('cm').value.trim()||null,
-    hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
+  const row={id:1,hero_title:$('hT').value.trim()||null,hero_highlight:$('hH').value.trim()||null,hero_subtitle:$('hS').value.trim()||null,hero_photo:heroObj.photo_url||null,
     reservation_types:$('rT').value.trim()||null,tables:$('tb').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||null,instagram:$('ig').value.trim().replace(/^@/,'')||null};
   try{await q(sb.from('settings').upsert(row));await loadAll();toast('Enregistré')}catch(err){fail(err)}
 }));
