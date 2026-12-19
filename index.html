@@ -435,7 +435,20 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .mode input{width:72px;min-height:44px;padding:8px 10px}
 .rep{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:var(--jaune-pale)}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
-.hab{flex-wrap:wrap}.hab .qchips{justify-content:flex-start;flex:1 1 100%}.hab>p{flex:1 1 100%}
+/* « Comme d'hab ? » : un petit ticket crème comme la fiche commande, lignes de carte de café (nom ··· prix +) */
+.hab{display:grid;gap:2px;margin:14px 16px 32px;padding:14px 16px 16px;border-radius:14px;background:var(--creme);color:var(--vert);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.hhd{margin:0 0 2px;font:700 11px var(--texte);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in oklab,var(--vert) 62%,var(--creme))}
+.hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:600 16px var(--texte);text-align:left;cursor:pointer}
+.hl i{flex:1;min-width:16px;border-bottom:2px dotted color-mix(in oklab,var(--vert) 28%,var(--creme));translate:0 5px} /* tout centré sur le cercle ; pointillés redescendus au pied des lettres */
+.hl b{font:500 14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.item:has(.add){cursor:pointer}
+.hp{flex:none;width:28px;height:28px;border:1.5px solid currentColor;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:background-color .2s,color .2s} /* + en SVG : pile au centre du cercle, quelle que soit la police */
+.hall{margin-top:10px;min-height:44px;padding:8px 18px;border:1.5px solid var(--vert);border-radius:99px;background:none;color:var(--vert);font-weight:600;transition:background-color .2s,color .2s}
+@media(hover:hover){.hl:hover .hp,.hall:hover{background:var(--vert);color:var(--creme)}}
+.hl:active .hp,.hall:active{background:var(--vert);color:var(--creme)}
+.hab :focus-visible{outline:2px solid var(--vert);outline-offset:3px;border-radius:6px}
+/* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
+#cLines .hab{margin:14px 0 0;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:1px dashed var(--trait);color:var(--encre)}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
 .bl>h3,.pdjv>h3{padding:0 16px;font-size:28px;font-weight:800} /* même taille que les catégories de La carte */
@@ -533,15 +546,10 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .cret:hover{color:var(--lien)}.cret:hover span{transform:translateX(-4px)}
 .cdet>h3{padding:0 16px;font-size:32px;font-weight:800}
 .cdet>.bn,.bl>.bn,.pdjv>.bn{margin:2px 16px 8px;color:var(--doux);font-size:14px}
-/* Petit-déj, duos ↔ extras (glisse() en JS) : l'ancien écran sort d'un côté pendant que le nouveau entre de l'autre, rogné à sa zone */
-html[data-glisse] #cMoment{view-transition-name:pdj}
-::view-transition-group(pdj){overflow:clip;animation-duration:.4s}
-::view-transition-old(pdj),::view-transition-new(pdj){animation:.4s cubic-bezier(.2,.8,.2,1) both}
-html[data-glisse=avant]::view-transition-old(pdj){animation-name:gsortG}html[data-glisse=avant]::view-transition-new(pdj){animation-name:gentreD}
-html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[data-glisse=retour]::view-transition-new(pdj){animation-name:gentreG}
-/* 48px d'air entre les deux écrans : sinon les « + » des duos touchent les photos des extras pendant le glissement */
-@keyframes gsortG{to{translate:calc(-100% - 48px) 0;opacity:.4}}@keyframes gentreD{from{translate:calc(100% + 48px) 0;opacity:.4}}
-@keyframes gsortD{to{translate:calc(100% + 48px) 0;opacity:.4}}@keyframes gentreG{from{translate:calc(-100% - 48px) 0;opacity:.4}}
+/* Petit-déj, duos ↔ extras (glisse() en JS) : le nouvel écran entre seul, de droite (duo → extras) ou de gauche (Retour) ; l'ancien a déjà disparu, donc rien ne se chevauche */
+#cMoment{overflow-x:clip}
+.gD{animation:gD .35s cubic-bezier(.2,.8,.2,1)}.gG{animation:gG .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes gD{from{translate:100% 0}}@keyframes gG{from{translate:-100% 0}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
 .pback:hover{color:var(--lien)}
 /* extras : « ← Les duos » au bout de la ligne du titre, pour que « Ajoute tes extras » tombe pile à la place de « Petit-déj » (pas de saut en glissant) */
@@ -552,9 +560,13 @@ html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[da
 /* « C'est tout » collé en bas pendant qu'on parcourt les extras : on peut sortir à tout moment.
    Téléphone : posé juste au-dessus de la barre « Ta commande » (52px + 16px du bas) ; ordinateur (barre masquée sur la carte) : en bas */
 .pfin{position:sticky;z-index:2;bottom:calc(16px + 52px + 10px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}
+/* secondaire : un seul jaune en bas (« Ta commande ») ; contour encre sur le fond de la page */
+.pdjx .btn.pfin{background:var(--fond);border-color:var(--encre);color:var(--encre);transition:background-color .2s,color .2s}
+@media(hover:hover){.pdjx .btn.pfin:hover{background:var(--encre);color:var(--fond)}}
+.pdjx .btn.pfin:focus-visible{outline:3px solid var(--lien);outline-offset:3px}
 @media(min-width:1024px){.pfin{bottom:16px}}
 @media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}.btn.pfin{width:100%}}
-.pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
+.pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--creme);color:var(--vert);box-shadow:0 1px 3px rgba(0,0,0,.14);font-size:14px;font-weight:600;animation:tabin .3s ease}
 @media(min-width:1100px){.pok{margin-inline:0}}
 .cdet h4{margin:0;padding:16px 16px 2px;font-size:15px;color:var(--doux)}
 .cdet>h4:first-child{padding-top:0}/* résultats de recherche : commencent au niveau de « Boissons » */
@@ -580,7 +592,7 @@ html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[da
   .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
   .tile .ci{width:80px;height:80px}
   .cdet>h3,.cdet>.bn,.cdet h4{padding-inline:0;margin-inline:0}
-  .cmain .item,.cmain .vars,.cmain .offre,.cmain .rep{margin-inline:0;padding-inline:0}
+  .cmain .item,.cmain .vars,.cmain .offre,.cmain .rep{margin-inline:0;padding-inline:0}.cmain .hab{margin-inline:0}
   /* encadré de choix : bords alignés sur les lignes de la carte, mais l'intérieur garde son air */
   .cmain .vars{padding:16px 18px}
   .cmain .bl>h3,.cmain .bl>.bn,.cmain .pdjv>h3,.cmain .pdjv>.bn{padding-inline:0;margin-inline:0}.cmain .pdjx>h3{padding-right:124px}.cmain .pdjx>.pback{right:0}
@@ -1342,6 +1354,18 @@ T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new Resize
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
   if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)go();else document.startViewTransition(go)})}
 const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{localStorage.setItem('kodas-fiche',r?'rangee':'')}catch(e){}};
+/* « Comme d'hab ? » : le téléphone garde les 5 dernières commandes envoyées (noms + prix, sans compte) ;
+   une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande.
+   ponytail: deux clics sur WhatsApp comptent deux commandes ; un id de commande si ça fausse trop */
+const HIST_K='kodas-historique';
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||FAUX}catch(e){return []}};
+const FAUX=[[{n:'Direct latté',p:3.5},{n:'Café turc',p:4}],[{n:'Direct latté',p:3.5},{n:'Café turc',p:4}]];/* TEMPORAIRE : faux historique pour voir « Comme d'hab ? », à retirer */
+const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
+const habits=()=>{const C={};hist().forEach(o=>[...new Map(o.map(c=>[c.n,c])).values()].forEach(c=>{(C[c.n]=C[c.n]||{...c,k:0}).k++}));
+  return Object.values(C).filter(c=>c.k>=2).sort((a,b)=>b.k-a.k).slice(0,4)};
+const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?</p>${H.map((c,i)=>`<button type="button" class="hl" data-h="${i}" aria-label="Ajouter ${esc(c.n)}, ${fp(c.p)} DT"><span>${esc(c.n)}</span><i></i><b>${fp(c.p)} DT</b><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg></button>`).join('')}`
+  +(H.length>1?`<button type="button" class="hall" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'} · ${money(H.reduce((a,c)=>a+ +c.p,0))} DT</button>`:'')+'</div>';
+const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · table '+tb:''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
@@ -1403,20 +1427,11 @@ const pdjItems=D=>{const X=[];D.xs.forEach((g,gi)=>g.i.forEach((it,i)=>{if(it[4]
   else X.push({k:gi+'-'+i,n,p,d,img,cart:lab(D.M,g,n)})}));return X};
 /* of : extra rattaché au duo de clé of ; k : duo avec sa propre ligne (jamais fusionné, pour garder chacun ses extras) */
 const put=(n,p,q=1,of,k)=>{p=+p;const c=!k&&CART.find(x=>x.n===n&&x.p===p&&x.of===of&&!x.k);if(c)c.q+=q;else CART.push(k?{n,p,q,k}:of?{n,p,q,of}:{n,p,q});saveCart();drawCart();
-  document.querySelectorAll('.cartbar button,#fOng').forEach(cb=>{cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')})};
+  /* pas de rebond pour un duo : l'écran des extras (avec « ✓ ajouté ») le confirme déjà, et la barre ne bouge pas pendant le glissement */
+  if(!k)document.querySelectorAll('.cartbar button,#fOng').forEach(cb=>{cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')})};
 const row=(n,p,d,img,ko,data)=>`<div class="item${ko?' ko':''}">${img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:''}<div><strong>${esc(n)}</strong>${d?`<p>${esc(d)}</p>`:''}</div><span>${ko?'Épuisé':fp(p)+' DT'}</span>${ko||!(+p>0)?'':`<button type="button" class="add" ${data} aria-label="Ajouter ${esc(n)}">+</button>`}</div>`;
 const addAttr=(n,p)=>`data-n="${esc(n)}" data-p="${esc(p)}"`;
 /* dernière commande, pour la reprendre en un tap */
-/* « Comme d'hab ? » : le téléphone garde les 5 dernières commandes envoyées (noms + prix, sans compte) ;
-   une habitude = un produit présent dans au moins 2 d'entre elles. Rien avant la 2e commande.
-   ponytail: deux clics sur WhatsApp comptent deux commandes ; un id de commande si ça fausse trop */
-const HIST_K='kodas-historique';
-const hist=()=>{try{return JSON.parse(localStorage.getItem(HIST_K))||[]}catch(e){return []}};
-const keepLast=()=>{if(CART.length)try{localStorage.setItem(HIST_K,JSON.stringify([CART.map(c=>({n:c.n,p:c.p})),...hist()].slice(0,5)))}catch(e){}};
-const habits=()=>{const C={};hist().forEach(o=>[...new Map(o.map(c=>[c.n,c])).values()].forEach(c=>{(C[c.n]=C[c.n]||{...c,k:0}).k++}));
-  return Object.values(C).filter(c=>c.k>=2).sort((a,b)=>b.k-a.k).slice(0,4)};
-const habHtml=H=>`<div class="rep hab"><p><b>Comme d'hab ?</b></p><div class="qchips">${H.map((c,i)=>`<button type="button" data-h="${i}">${esc(c.n)} +</button>`).join('')}</div>${H.length>1?`<button type="button" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'}</button>`:''}</div>`;
-const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
 /* sur place / à emporter + table : retenus sur le téléphone, reportés dans le panier */
 const MODE_K='kodas-mode',TABLE_K='kodas-table';
 /* prénom et numéro gardés pour la prochaine commande */
@@ -1449,10 +1464,9 @@ const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
         +`<button type="button" class="btn pfin" data-retour>C'est tout</button></div>`
       :`<div class="pdjv"><h3>Petit-déj</h3><p class="bn">Choisis ton duo boisson + plat, puis tes extras. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,false)+`</div>`;}
   $('cMoment').innerHTML=h};
-/* duos → extras : l'écran part à gauche, le suivant arrive de droite (comme une page qu'on tourne) ; Retour : l'inverse.
-   View Transitions (comme le thème) ; sans elles ou en mouvement réduit, on change d'écran directement */
-const glisse=(sens,fn)=>{if(RM.matches||!document.startViewTransition)return fn();const r=document.documentElement;r.dataset.glisse=sens;
-  document.startViewTransition(fn).finished.finally(()=>delete r.dataset.glisse)};
+/* duos → extras : le nouvel écran arrive de droite ; Retour : de gauche. Classe retirée après, sinon elle rejoue au retour sur l'onglet */
+const glisse=(sens,fn)=>{fn();const v=$('cMoment').firstElementChild;if(!v||RM.matches)return;v.classList.add(sens==='avant'?'gD':'gG');
+  const fin=e=>{if(e.target!==v)return;v.classList.remove('gD','gG');v.removeEventListener('animationend',fin)};v.addEventListener('animationend',fin)};
 const onDuo=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-retour')){glisse('retour',()=>{PS=1;CX=false;drawMoment();voirHaut()});return}
   if(b.dataset.n){put(b.dataset.n,b.dataset.p);return}
@@ -1526,6 +1540,8 @@ const drawCarte=()=>{
   drawVue()};
 $('cRep').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)onHab(b)});
 /* ajouter (+) depuis la carte, les signatures ; duos et extras du petit-déj depuis la catégorie Petit-déj */
+/* toucher la ligne d'un produit = toucher son + (carte, signatures, recherche, petit-déj) */
+$('v-carte').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const it=e.target.closest('.item');const b=it&&it.querySelector('.add');if(b)b.click()});
 ['cSigs','vCarte'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.add[data-n]');if(!b)return;put(b.dataset.n,b.dataset.p);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700)}));
 $('vCarte').addEventListener('click',e=>{if(e.target.closest('[data-duo],[data-x]'))return onDuo(e);
   const t=e.target.closest('.tile');if(t){CS.c=+t.dataset.c;drawVue();voirHaut()}
