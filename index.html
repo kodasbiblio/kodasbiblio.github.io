@@ -1354,7 +1354,7 @@ const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').valu
 const drawCart=()=>{
   const SV=recus(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
-    :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
+    :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
