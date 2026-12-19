@@ -103,61 +103,110 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
 .social .rs{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:8px}
 .social .rs a{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--sur-vert)}
 .social .rs svg{width:44px;height:44px;flex:none}
-/* le vide : défilement infini sous le pied de page de l'accueil, des phrases et des surprises apparaissent au fil du scroll */
-#vide{--z:#0b1c15;--acc:var(--jaune);--etoiles:0;background:var(--z);color:var(--sur-vert);text-align:center;padding:0 24px;overflow:clip;transition:background-color 1.2s}
-/* décor collé à l'écran pendant la descente : taches de couleur qui dérivent, icônes en parallaxe, étoiles dans les profondeurs (couleurs réglées par le script selon la zone) */
-#vide .fond{position:sticky;top:0;height:100vh;margin:0 -24px -70vh;pointer-events:none;overflow:hidden}
-#vide .fond b{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.35;mix-blend-mode:screen;transition:background-color 1.2s}
-#vide .fond b:nth-child(1){left:-15vmax;top:-10vmax;background:var(--acc);animation:derive 18s ease-in-out infinite alternate}
-#vide .fond b:nth-child(2){right:-20vmax;top:30%;background:var(--jaune);opacity:.18;animation:derive 23s ease-in-out infinite alternate-reverse}
-#vide .fond b:nth-child(3){left:20%;bottom:-30vmax;background:var(--acc);opacity:.25;animation:derive 29s ease-in-out infinite alternate}
-@keyframes derive{to{transform:translate(12vmax,-8vmax) scale(1.25) rotate(40deg)}}
-#vide .fond::after{content:"";position:absolute;inset:-50% 0;opacity:var(--etoiles);transition:opacity 1.5s;
-  background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 45% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 55%,var(--jaune),transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#fff,transparent);
-  background-size:260px 260px;transform:translateY(calc(var(--s,0) * -.05px))}
-#vide .fond svg{position:absolute;width:var(--t);height:var(--t);fill:none;stroke:var(--jaune);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.22;top:0}
-/* nom de la zone qui défile en fond, en lettres géantes */
-#vide .fond i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font:900 clamp(44px,10vw,180px)/1 var(--titre);font-style:normal;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in oklab,var(--acc) 45%,transparent);opacity:.6;transition:opacity .6s}
-#vide .fond i.change{opacity:0}
-/* halo qui suit la souris ou le doigt */
-#vide .fond::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle 260px at var(--mx,50%) var(--my,40%),color-mix(in oklab,var(--acc) 28%,transparent),transparent);transition:background .2s}
-/* plus on scrolle vite, plus les phrases s'étirent */
-#vide>:not(.fond){scale:1 calc(1 + var(--vel,0));transition:scale .25s}
-.eclat{position:fixed;z-index:30;pointer-events:none;font-size:26px;left:0;top:0}
+/* le vide : défilement infini sous le pied de page de l'accueil. On y descend à travers 6 zones (couleur, typo, effets).
+   Perf : le décor ne bouge qu'en transform/opacity (pas de flou ni de mélange), les phrases hors écran ne sont pas rendues (content-visibility),
+   et le script ne calcule rien tant que le vide n'est pas à l'écran. */
+#vide{--acc:#f5c518;background:#0b1c15;color:#fff;text-align:center;padding:0 24px;overflow:clip}
 html:not([data-v=accueil]) #vide{display:none}
-#vide>:not(.fond){position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;margin:0 auto;min-height:70vh;max-width:22ch;font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance}
-#vide>:nth-child(3n){color:var(--jaune)}
-#vide small{font:500 16px/1.4 var(--texte);color:var(--sur-vert-doux)}
-/* tasse qui se vide à mesure qu'on descend (--niv réglé par le script, de 1 à 0) */
+#vide .fond{position:sticky;top:0;height:100vh;margin:0 -24px -70vh;pointer-events:none;overflow:hidden;contain:strict;background:#0b1c15}
+/* changement de zone : un rideau de la nouvelle couleur monte du bas (ou descend du haut si on remonte), bord du haut adouci */
+#vide .rideau{left:0;right:0;top:-160px;bottom:-160px;will-change:transform;transform:translateY(110%);background:linear-gradient(transparent,var(--c) 160px,var(--c) calc(100% - 160px),transparent)}
+#vide .fond>*{position:absolute}
+/* taches de couleur : de simples dégradés radiaux qui dérivent */
+#vide .fond b{width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,currentColor,transparent);color:var(--acc);opacity:.4;transition:color 1.8s ease}
+#vide .fond b:nth-child(1){left:-25vmax;top:-20vmax;animation:derive 18s ease-in-out infinite alternate}
+#vide .fond b:nth-child(2){right:-30vmax;top:20%;color:var(--jaune);opacity:.2;animation:derive 23s ease-in-out infinite alternate-reverse}
+#vide .fond b:nth-child(3){left:10%;bottom:-40vmax;opacity:.3;animation:derive 29s ease-in-out infinite alternate}
+@keyframes derive{to{transform:translate(12vmax,-8vmax) scale(1.25)}}
+#vide:not(.actif) *{animation-play-state:paused}
+/* étoiles : apparaissent en profondeur, s'étirent en traits quand on scrolle vite (vitesse lumière) */
+#vide .etoiles{left:0;right:0;top:-260px;bottom:-260px;opacity:0;transition:opacity 1.5s;will-change:transform;
+  background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 45% 70%,#fff,transparent),radial-gradient(2px 2px at 85% 55%,var(--jaune),transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#fff,transparent);
+  background-size:260px 260px}
+/* halo qui suit la souris ou le doigt */
+#vide .halo{left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,currentColor,transparent);color:var(--acc);opacity:.28;transform:translate(50vw,40vh);will-change:transform;transition:color 1.2s}
+/* icônes en parallaxe */
+#vide .fond svg{top:0;width:var(--t);height:var(--t);fill:none;stroke:var(--jaune);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.22;will-change:transform}
+/* nom de la zone en lettres géantes, en fond */
+#vide .fond i{left:0;right:0;top:50%;transform:translateY(-50%);font:900 clamp(44px,10vw,180px)/1 var(--titre);font-style:normal;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in oklab,var(--acc) 45%,transparent);opacity:.6}
+/* phrases et surprises */
+#vide>:not(.fond,.fin){position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;margin:0 auto;min-height:70vh;max-width:22ch;font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance;content-visibility:auto;contain-intrinsic-size:auto 70vh}
+#vide>p:not(.fond){display:block}
+#vide>p:nth-child(3n){color:var(--acc)}
+#vide small{font:500 16px/1.4 var(--texte);color:color-mix(in oklab,#fff 72%,transparent)}
+/* panneau d'entrée de zone */
+#vide .panneau{justify-content:center;min-height:90vh;font-size:clamp(40px,7vw,96px);line-height:1;color:var(--acc);text-transform:uppercase;letter-spacing:-.02em}
+#vide .panneau small:first-child{letter-spacing:.3em;font-weight:700;color:#fff;font-size:13px}
+#vide .panneau small:last-child{text-transform:none;letter-spacing:0;max-width:30ch;font-size:18px}
+/* typo de chaque zone */
+#vide .z1{font-family:"Chalkboard SE","Segoe Print","Bradley Hand",cursive}
+#vide .z2{font:italic 500 clamp(26px,3.8vw,44px)/1.3 Georgia,"Times New Roman",serif;text-align:left}
+#vide .z2::first-letter{float:left;font-size:2.7em;line-height:.85;margin:.04em .12em 0 0;color:var(--acc);font-style:normal;font-weight:700}
+#vide .z3{font:500 clamp(20px,2.8vw,32px)/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-align:left;max-width:28ch}
+#vide .z3::before{content:"> ";color:var(--acc)}
+#vide .z3::after{content:"▍";color:var(--acc);animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+#vide .w{display:inline-block}
+#vide .z4{line-height:1.7}
+#vide .z4 .w{margin:.06em .08em;padding:0 .22em;color:#161616;background:var(--b);rotate:var(--r);font-family:var(--f);box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+#vide .z5{font-weight:300;letter-spacing:.04em;text-shadow:0 0 18px var(--acc)}
+/* tasse qui se vide à mesure qu'on descend (--niv, de 1 à 0) */
 #vide .tasse svg{width:120px;height:120px}
-#vide .tasse rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--niv,1));transition:transform .3s}
+#vide .tasse .liq{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--niv,1));transition:transform .3s}
 #vide .tasse .vap{animation:vap 2.4s ease-in-out infinite;opacity:calc(var(--niv,1) * .9)}
 #vide .tasse .vap:nth-of-type(2){animation-delay:.8s}
 @keyframes vap{0%,100%{transform:translateY(0);opacity:0}50%{opacity:.8}to{transform:translateY(-6px)}}
+/* « Le savais-tu ? » et certificat de persévérance inutile */
+#vide .savais{max-width:24ch;font-size:clamp(22px,3vw,34px)}
+#vide .savais small:first-child,#vide .certif small:first-child{display:block;margin-bottom:12px;font:800 13px var(--texte);letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#vide .certif{max-width:min(560px,100%)}
+#vide .certif>div{display:flex;flex-direction:column;gap:14px;padding:36px 28px;border:4px double var(--jaune);border-radius:6px;rotate:-2deg;
+  font:italic 700 clamp(28px,4vw,46px)/1.15 Georgia,"Times New Roman",serif;background:color-mix(in oklab,var(--jaune) 8%,transparent)}
 /* fausse barre de chargement bloquée à 99 % */
-#vide .charge>span{width:min(320px,70vw);height:12px;border-radius:99px;background:var(--voile-fort);overflow:hidden}
+#vide .charge>span{width:min(320px,70vw);height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 #vide .charge>span::before{content:"";display:block;height:100%;width:99%;border-radius:inherit;background:var(--jaune);animation:charge 6s cubic-bezier(.1,.9,.2,1) both}
 @keyframes charge{from{width:0}}
 #vide button{font:700 16px var(--texte);padding:14px 22px;border-radius:99px;border:2px solid var(--jaune);background:none;color:var(--jaune);cursor:pointer}
 #vide button:hover{background:var(--jaune);color:var(--vert)}
+/* les abysses : tout est noir sauf le cercle de la lampe torche (souris ou doigt) */
+#nuit{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.5s,visibility 1.5s;
+  background:radial-gradient(circle at var(--tx,50%) var(--ty,45%),transparent 0 120px,rgba(1,1,4,.95) 300px)}
+#nuit.on{opacity:1;visibility:visible}
+/* jauge de profondeur : un point par zone */
+#jauge{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;z-index:15;display:grid;gap:12px;margin:0;padding:0;list-style:none;transform:translate(40px,-50%);opacity:0;transition:transform .4s,opacity .4s;pointer-events:none}
+#jauge.on{transform:translate(0,-50%);opacity:1}
+#jauge li{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:transform .3s,background-color .3s}
+#jauge li.on{background:var(--jaune);transform:scale(1.7)}
 /* compteur collé en bas tant qu'on est dans le vide */
 #compteur{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;transform:translate(-50%,calc(100% + 40px));transition:transform .4s cubic-bezier(.2,.8,.2,1);
   padding:10px 18px;border-radius:99px;background:var(--jaune);color:var(--vert);font:700 15px var(--texte);white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #compteur.on{transform:translate(-50%,0)}
-/* dans le vide : le menu et la barre de commande s'effacent */
+#compteur.bump{animation:bump .5s}
+@keyframes bump{40%{scale:1.15}}
+.eclat{position:fixed;z-index:30;pointer-events:none;font-size:26px;left:0;top:0}
+/* dans le vide : le menu et la barre de commande s'effacent en descendant */
 header,.cartbar{transition:translate .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
 body.vide header{translate:0 -100%;opacity:0;pointer-events:none}
 body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  #vide>:not(.fond){opacity:0}
+  #vide>:not(.fond,.fin){opacity:0}
   #vide>.vu{opacity:1;animation:.9s cubic-bezier(.2,.8,.2,1) both monte}
-  #vide>.vu.zoom{animation-name:zoom}#vide>.vu.penche{animation-name:penche}#vide>.vu.glisse{animation-name:glisse}#vide>.vu.tremble{animation:.6s both tremble}
+  #vide>.vu:is(.z1,.panneau){animation-name:penche}
+  #vide>.vu.z5{animation:2.2s ease both brume}
+  #vide>.vu.tremble{animation:.6s both tremble}
+  /* mot à mot (comptoir) et lettre de rançon (hors-sujet) */
+  #vide>.vu:is(.z0,.z4){animation:none}
+  #vide>:is(.z0,.z4) .w{opacity:0}
+  #vide>.vu.z0 .w{opacity:1;animation:.6s cubic-bezier(.2,.8,.2,1) both mot;animation-delay:calc(var(--k) * 70ms)}
+  #vide>.vu.z4 .w{opacity:1;animation:.5s cubic-bezier(.3,1.6,.5,1) both zoom;animation-delay:calc(var(--k) * 90ms)}
   @keyframes monte{from{opacity:0;transform:translateY(40px)}}
+  @keyframes mot{from{opacity:0;transform:translateY(.6em) rotate(6deg)}}
   @keyframes zoom{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.08)}}
   @keyframes penche{from{opacity:0;transform:rotate(-8deg) translateY(30px)}}
-  @keyframes glisse{from{opacity:0;transform:translateX(var(--sens,-60px))}}
+  @keyframes brume{from{opacity:0;transform:scale(1.15)}}
   @keyframes tremble{0%{opacity:0}20%{opacity:1}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}100%{transform:none}}
 }
+@media(prefers-reduced-motion:reduce){#vide .fond b,#vide .z3::after,#vide .tasse .vap{animation:none}}
 /* séparateur : trait — tasse · livre · ordi — trait */
 .sep{display:flex;align-items:center;gap:30px;max-width:760px;margin:0 0 36px}
 .sep svg:first-of-type{margin-left:36px}.sep svg:last-of-type{margin-right:36px}
@@ -614,52 +663,128 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 <footer class="pied"><nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav></footer>
-<div id="vide"><div class="fond" aria-hidden="true"><b></b><b></b><b></b><i></i>
+<div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="etoiles"></div><i></i><div class="halo"></div>
 <svg viewBox="0 0 24 24" style="--t:90px;left:8%" data-v=".35" data-r=".02" data-o="0"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg>
 <svg viewBox="0 0 24 24" style="--t:140px;right:6%" data-v=".2" data-r="-.015" data-o=".5"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg>
 <svg viewBox="0 0 24 24" style="--t:70px;left:70%" data-v=".5" data-r=".03" data-o=".25"><path d="M5 6h14v9H5zM3 18h18"/></svg>
 </div></div>
+<div id="nuit" aria-hidden="true"></div>
+<ol id="jauge" aria-hidden="true"></ol>
 <p id="compteur" aria-live="off"></p>
 <script>{/* le vide : on ajoute des phrases (et parfois une surprise) dès qu'on approche du bas, la page ne finit jamais */
-const V=document.getElementById('vide'),C=document.getElementById('compteur'),L=["Tiens, tu es encore là ?","Il n'y a plus rien en bas. Promis.","Bon. Tu insistes.","Ton café refroidit pendant que tu scrolles.","Les livres, eux, ont une fin. Pas cette page.","Tu aurais déjà pu lire trois pages d'un roman.","On t'a gardé une chaise. Elle t'attend toujours.","Ce scroll ne compte pas comme du sport.","Ton pouce mérite une pause. Et un croissant.","Rien à signaler. Continue, si tu veux.","Le Wi-Fi est gratuit chez nous. Ce scroll aussi, mais il ne sert à rien.","Le serveur passe et se demande ce que tu fais.","Tu cherches le menu caché ? Il n'y en a pas.","Enfin… peut-être.","Non. Il n'y en a pas.","Fun fact : personne n'est jamais arrivé au bout.","Ta to-do list t'appelle. Ton coworking aussi.","Tu viens de quitter la zone « raisonnable ».","On commence à s'attacher, là.","Un expresso se boit en 30 secondes. Tu scrolles depuis plus longtemps.","Si tu lis ceci, tu as trop de temps libre. Viens le passer chez nous.","Le vide te salue.","Toujours rien. Comme prévu.","Petit rappel : la vraie vie a des chaises confortables.","À ce stade, tu fais partie des meubles.","Félicitations, tu as débloqué : rien du tout.","Le bibliothécaire désapprouve ce comportement.","Un livre t'attend sur l'étagère. Il est patient, lui.","Plus bas, il fait plus sombre. Et toujours aussi vide.","Tu crois vraiment qu'il y a une surprise ?","Il n'y a pas de surprise.","Bon, d'accord : la surprise, c'est le café. Chez nous. En vrai.","Ton écran commence à avoir le tournis.","Niveau 2 du vide atteint. Rien de neuf.","Scroller ne fait pas baisser l'addition.","Même le Wi-Fi a arrêté de te suivre.","Tu pourrais être en train de réserver une table. Juste une idée.","Pause. Respire. Scrolle.","Les gens normaux se sont arrêtés il y a longtemps.","Proust lui-même aurait abandonné."],
+const V=document.getElementById('vide'),C=document.getElementById('compteur'),J=document.getElementById('jauge'),NU=document.getElementById('nuit'),
+  F=V.querySelector('.fond'),N=F.querySelector('i'),ET=F.querySelector('.etoiles'),HA=F.querySelector('.halo'),RI=F.querySelector('.rideau'),IC=[...F.querySelectorAll('svg')],
+  RM=matchMedia('(prefers-reduced-motion:reduce)'),pick=a=>a[Math.random()*a.length|0],
+/* textes : une phrase sur trois est un aparté du narrateur qui se moque du scroll (G), les autres racontent l'histoire du chapitre (T) */
+G=["Tiens, tu es encore là ?","Il n'y a plus rien en bas. Promis.","Bon. Tu insistes.","Ton pouce fait des heures sup'. Il n'est pas payé.","Tu scrolles comme si on te devait quelque chose.","Ce scroll ne compte pas comme du sport.","Rien à signaler. Continue, si tu veux.","Fun fact : personne n'est jamais arrivé au bout.","Tu viens de quitter la zone « raisonnable ».","On commence à s'attacher, là.","Toujours rien. Comme prévu.","À ce stade, tu fais partie des meubles.","Félicitations, tu as débloqué : rien du tout.","Tu crois vraiment qu'il y a une surprise ?","Il n'y a pas de surprise.","Ton écran commence à avoir le tournis.","Pause. Respire. Scrolle.","Les gens normaux se sont arrêtés il y a longtemps.","Ta mère t'appelle. Non, c'est faux. Mais avoue, tu as vérifié.","Ce message s'autodétruira dans 3… 2… Non, il reste là.","Tu es la personne la plus déterminée qu'on ait vue. Pour rien.","Continue comme ça et tu ressors à Hammamet.","Cette phrase existe uniquement parce que tu as scrollé. Tu l'as créée. Bravo.","Personne n'avait prévu que tu viendrais si loin.","Ton doigt et toi, il faudrait qu'on parle.","Tu scrolles. Nous, on fait le café. Chacun son talent.","Scroller ne fait pas baisser l'addition.","Même le Wi-Fi a arrêté de te suivre.","Tu pourrais être en train de réserver une table. Juste une idée.","Il est encore temps de faire quelque chose d'utile. Non ? D'accord.","Si tu lis ceci, tu as trop de temps libre. Viens le passer chez nous.","Cette page n'a pas de fin. Comme ta to-do list.","Bienvenue au club des gens qui ne savent pas s'arrêter.","Plus bas, c'est pareil. On a vérifié.","Tu es à deux doigts de battre ton record. Lequel ? Aucune idée.","Petit rappel : pour remonter, c'est le même pouce, dans l'autre sens.","Ce n'est pas un bug. C'est toi.","On a mis un message ici pour te tenir compagnie.","Ton téléphone chauffe. Il te juge un peu.","Plus tu descends, plus on t'apprécie. Un peu.","Ce texte a coûté zéro dinar. Comme ton scroll.","Tu lis vraiment tout ? Respect.","Si tu scrolles encore dix fois, il ne se passe rien. On te le dit pour gagner du temps.","Arrête. … Ah, tu continues. On le savait.","Le vide est vaste. Ta patience aussi.","Statistiquement, tu devrais avoir faim maintenant.","On aurait pu mettre une pub ici. On a eu pitié.","C'est le moment idéal pour boire un verre d'eau. Vraiment.","Tu vas raconter ça à qui, au juste ?","Ton pouce demande un congé.","Cette page te remercie de ta visite. Elle aimerait aussi que tu partes.","Tu as l'air de quelqu'un qui cherche quelque chose.","Indice : ce que tu cherches est en haut.","Deuxième indice : c'est toujours en haut.","Tu es libre d'arrêter quand tu veux. Enfin, en théorie.","Le scroll infini a été inventé pour toi. Littéralement.","Encore une phrase et on te donne… une autre phrase.","Bravo, tu viens de scroller l'équivalent d'une baguette.","Ton écran va bientôt réclamer un salaire.","On ne dira rien à personne. Promis.","À ce rythme, tu arriveras au bout dans… jamais.","Tu cherches les horaires ? Mardi à dimanche, 9h30 à 22h. Voilà, tu peux partir.","Tu viens de gagner une médaille imaginaire. Elle est très jolie.","Ici, il n'y a ni pub, ni cookies, ni fin. Juste toi.","On t'a vu hésiter. Tu continues quand même.","Ton scroll est noté 10/10 par le jury. Le jury, c'est nous.","Le prochain message est le meilleur. (Faux.)","Tu fais ça souvent ?","C'est fou ce qu'on peut faire avec un pouce et beaucoup de temps.","Tu savais qu'on peut commander au comptoir ? Au lieu de faire ça ?","Tu es en train d'écrire l'histoire. Une histoire très verticale.","Pendant ce temps, quelqu'un mange ton croissant.","Ce paragraphe a été relu par personne.","Si tu remontes maintenant, on fera comme si rien ne s'était passé."],
+/* l'histoire : un chapitre par zone, lu dans l'ordre (la 2e moitié sert au 2e passage) */
+T=[["Tout a commencé par un clic. Tu cherchais le menu.", "Tu as raté le bouton. Ça arrive aux meilleurs.", "Et tu as continué à descendre. Ça, ça arrive moins.", "Là-haut, ton café t'attendait sur le comptoir.", "Il fumait encore. Il croyait en toi.", "Le barista a levé les yeux : « Quelqu'un a vu passer un pouce ? »", "Personne n'a répondu. Tout le monde lisait.", "Toi, tu descendais déjà sous le comptoir.", "Sous le comptoir, il y a des sachets de sucre. Et toi.", "Un sachet de sucre t'a demandé : « Tu cherches quelque chose ? »", "Tu n'as pas répondu. Tu as scrollé.", "Le sucre a haussé les épaules. Il n'a pas d'épaules. C'était bizarre.", "Te revoilà au comptoir. Le barista ne pose plus de questions.", "Ton café a refroidi. Il ne t'en veut pas. Il est déçu, c'est pire.", "Les habitués ont commencé à parier sur toi.", "Cote actuelle : 12 contre 1 que tu ne t'arrêtes pas.", "Ils ont raison.", "Quelqu'un a posé un croissant sur ta chaise. Par solidarité.", "Le croissant attend. Il est patient, mais il durcit.", "Le barista a écrit ton prénom sur un gobelet. Puis il l'a barré.", "« Ça va revenir », dit quelqu'un. Personne n'y croit.", "Le comptoir s'éloigne. Tu as encore choisi le bas.", "C'est courageux. Ou inutile. Souvent, c'est pareil.", "Prochain arrêt : la couche espresso."],
+   ["Ici, l'air sent le grain torréfié.", "Les phrases deviennent plus courtes. Plus serrées.", "Comme un espresso.", "Un grain de café passe à toute vitesse. Il a rendez-vous dans une tasse.", "Toi, tu n'as rendez-vous avec personne.", "Ton cœur bat plus vite. C'est la caféine dans l'air.", "Ou la honte. On ne saura jamais.", "Au loin, un moulin broie du noir. Littéralement.", "Un cappuccino remonte et te fait signe de le suivre.", "Tu refuses. Il s'en va, vexé, avec sa mousse.", "Ici, chaque mètre est plus serré que le précédent.", "Au bout de la couche, tu gagneras… rien. Mais intensément.", "Retour dans l'espresso. Les grains te reconnaissent.", "« C'est encore la personne qui scrolle », chuchotent-ils.", "Un ristretto te regarde de haut. Il fait 2 cm.", "Aujourd'hui, tu as bu plus de vide que de café.", "Le marc de café lit ton avenir : « encore du scroll ». Il ne se trompe jamais.", "Une goutte d'espresso tombe. Elle arrive en bas avant toi.", "Toi, tu n'arrives jamais en bas. C'est le concept.", "Le moulin s'arrête. Même lui fait des pauses.", "Pas toi.", "La caféine monte. Les phrases se mettent à parler de livres.", "Mauvais signe. Ou excellent.", "Tu entres dans la bibliothèque. Silence, s'il te plaît."],
+   ["Entre les étagères, les livres te regardent passer.", "Ils ont tous une fin. Ils en sont un peu fiers.", "Un vieux roman tousse : « Tu sais qu'on peut lire assis ? »", "Tu fais semblant de ne pas entendre.", "Sans t'en rendre compte, tu deviens un personnage.", "Le personnage principal d'un livre où il ne se passe rien.", "Chapitre premier : tu scrolles.", "Chapitre deux : tu scrolles encore.", "Critiques mitigées. L'intrigue manque de rebondissements.", "Un marque-page essaie de t'arrêter. Tu passes à travers.", "Proust te regarde, ému. Enfin quelqu'un qui fait plus long que lui.", "Le bibliothécaire pose un doigt sur ses lèvres : « Chut. Et arrête. »", "Retour au rayon romans. Les livres ont parlé de toi.", "La rumeur dit que tu es une saga.", "Tome 2 : le retour du pouce.", "Un dictionnaire cherche un mot pour toi. Il hésite entre « tenace » et « perdu ».", "Il garde les deux.", "Un poème tombe de l'étagère. Il cherche une rime à « scroller ». Il n'y en a pas.", "Le livre de cuisine te propose une recette : un café, une chaise, c'est tout.", "Tu ne l'essaies pas. Tu tournes la page. Enfin, tu scrolles.", "L'auteur de ton histoire s'excuse d'avance.", "Note de bas de page : la suite est encore plus bas.", "Toujours plus bas.", "Les étagères s'arrêtent. Plus loin, il y a des prises électriques et des gens fatigués."],
+   ["Bienvenue au coworking de nuit. Le Wi-Fi est rapide. Les gens, moins.", "Des écrans bleus flottent dans le noir. Personne ne travaille vraiment.", "Un ordinateur affiche : « Tâche en cours : rien ». Il parle de toi.", "Ta to-do list te retrouve. Elle te cherchait depuis le chapitre 1.", "Tu fais semblant de ne pas la voir. Classique.", "Mise à jour disponible : « arrêter de scroller ». Tu cliques sur « plus tard ».", "Le chargement de ta motivation reste bloqué à 3 %.", "Une réunion commence sans toi. Personne ne le remarque. Personne n'y est.", "Un fichier « final_v12_vraiment_final » te supplie de l'ouvrir.", "Tu ne l'ouvres pas.", "Le terminal écrit : le pouce continue.", "Le terminal a toujours raison.", "Retour au coworking. Ta chaise est encore tiède. Ou alors c'est l'ordi.", "Ton manager imaginaire demande où tu en es.", "Tu réponds : « Dans le vide. » Pour une fois, c'est vrai.", "Batterie faible. Motivation encore plus. Scroll : plein.", "Un post-it dans le noir : « Penser à commander un café ». C'est ton écriture.", "Ctrl+Z ne marche pas ici. On a essayé.", "Ping. Pong. Ping. Toujours là.", "Le Wi-Fi te salue. Il ne sait pas quoi faire d'autre.", "Erreur 404 : fin de page introuvable.", "Erreur 405 : raison de continuer introuvable.", "Tu continues quand même. Respect.", "Les écrans s'éteignent. Plus bas, tout part en vrille."],
+   ["Ici, plus rien n'a de sens. Et c'est très bien comme ça.", "Une girafe passe. Elle ne sait pas tousser. Elle tient à ce que tu le saches.", "Une chaise vole. Elle cherche sa table depuis 2019.", "Le mot « banane » fait son entrée. Il n'a rien à faire là.", "Banane.", "Un pingouin traduit les phrases. Il fait des fautes.", "La gravité a pris un jour de congé. Toi, non.", "Il pleut des virgules, des points-virgules ; et des points.", "Un kangourou essaie de reculer. Il n'y arrive pas. Toi, tu pourrais. Tu ne le fais pas.", "Un mouton passe. Tu le comptes. Ça ne t'endort pas.", "La Lune t'écrit : « Tu t'éloignes plus vite que moi. »", "Ici, le lundi n'existe pas. Comme chez Kodas : c'est fermé.", "Re-bonjour au pays du hors-sujet. La girafe a appris à tousser. Mal.", "La chaise volante a trouvé sa table. Elle a commandé un thé.", "Ce texte est en promo : 0 dinar au lieu de 0 dinar.", "Un ornithorynque pense à toi. Tu ne sais pas pourquoi. Lui non plus.", "Une pizza ronde, dans une boîte carrée, coupée en triangles. Personne n'a jamais expliqué.", "Un escargot te double. Il sortait d'une sieste de trois ans.", "Le pingouin a fini sa traduction : « Arrête de scroller ». Personne ne lit le pingouin.", "Une phrase sans verbe.", "Une phrase sans fin, comme ce scroll, comme tes onglets, comme", "Pardon. On a retrouvé la fin : « …ta to-do list ».", "Une phrase qui se termine normalement. Ça fait du bien.", "Il commence à faire noir. Garde ta lampe à portée de main."],
+   ["Il fait noir. Ta souris, ou ton doigt, sert de lampe.", "Tu éclaires. Il n'y a rien. Comme prévu.", "Un poisson-lanterne passe. Il t'emprunte un peu de lumière.", "Ici, la pression est énorme. Comme ta to-do list.", "Les sous-marins s'arrêtent bien avant d'ici.", "Le Titanic te fait signe. Il te trouve téméraire.", "Une rumeur court dans les abysses : au fond, il y aurait une table libre un samedi soir.", "Tu continues de descendre. Pour la table.", "Écho… écho… écho…", "Plus personne ne lit ces phrases. Sauf toi.", "Tu sens que le fond approche.", "Il n'y a pas de fond. Le vide est rond. Tu vas ressortir au comptoir.", "Te revoilà dans les abysses. Les poissons-lanternes t'ont gardé une place.", "Ta lampe a moins de batterie que toi.", "Une bulle remonte. Elle contient ton dernier « j'arrête bientôt ».", "Elle éclate. Personne n'y croyait.", "La rumeur de la table libre était fausse. Les tables libres, c'est en haut, un mardi matin.", "Tu le notes quelque part. Tu ne le noteras pas.", "Au fond, quelque chose brille. C'est un sachet de sucre. Celui du chapitre 1.", "Il te redemande : « Tu cherches quelque chose ? »", "Cette fois, tu réponds : « Oui. Le menu. »", "Le sucre sourit. « Il est en haut. Depuis le début. »", "Fin. Enfin, presque. Le vide est rond.", "Tout recommence. Ton café est encore plus froid."]],
+/* « Le savais-tu ? » absurdes */
+K=["73 % des gens qui arrivent ici commandent un café. Les 27 % restants scrollent encore.","Kodas, c'est Sadok à l'envers. Personne ne sait ce que donne ce scroll à l'envers.","Un mètre de scroll brûle 0,0001 calorie. Un croissant en contient 300. Fais le calcul.","Le record de scroll est détenu par quelqu'un qui cherchait nos horaires. (Mardi à dimanche, 9h30 à 22h.)","Nos étagères contiennent plus de pages que ce scroll. Pour l'instant.","Ton pouce a parcouru plus de distance aujourd'hui que le serveur. Il n'y a pas de serveur : c'est self-service.","La première phrase de cette page a été écrite un lundi, jour de fermeture. Ça explique tout.","Si tout le monde scrollait ici en même temps, on atteindrait la Sicile.","Les mots de cette page, mis bout à bout, ne mènent nulle part. C'est voulu.","Un livre moyen fait 300 pages. Tu en es à l'équivalent de 12. Courage.","Le café a été découvert grâce à des chèvres. Ce scroll, grâce à personne.","Le coworking chez Kodas est gratuit avec une conso. Le scroll est gratuit sans rien. Choisis bien.","Lire une phrase ici prend 3 secondes. Tu en as déjà offert des centaines au vide.","Nabeul est célèbre pour sa poterie. Ce scroll, pour rien.","« Kodas » a 5 lettres. Ce scroll en a des milliers. Aucune utile."],
 /* surprises glissées toutes les 6 phrases, à tour de rôle */
-S=[()=>'<div class="tasse"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path class="vap" d="M24 6c-3 4 3 6 0 10"/><path class="vap" d="M36 6c-3 4 3 6 0 10"/><clipPath id="vtc"><path d="M12 24h34v14a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15z"/></clipPath><g clip-path="url(#vtc)"><rect x="12" y="24" width="34" height="29" fill="var(--jaune)" stroke="none"/></g><path d="M12 24h34v14a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15zM46 28h4a7 7 0 0 1 0 14h-5"/></svg>Ton café, en direct.<small>Il baisse à chaque mètre scrollé. Comme dans la vraie vie.</small></div>',
+S=[()=>'<div class="tasse"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path class="vap" d="M24 6c-3 4 3 6 0 10"/><path class="vap" d="M36 6c-3 4 3 6 0 10"/><path class="liq" d="M14 30h30v8a13 13 0 0 1-13 13h-4a13 13 0 0 1-13-13z" fill="var(--jaune)" stroke="none"/><path d="M12 24h34v14a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15zM46 28h4a7 7 0 0 1 0 14h-5"/></svg>Ton café, en direct.<small>Il baisse à chaque mètre scrollé. Comme dans la vraie vie.</small></div>',
+  ()=>`<div class="savais"><small>Le savais-tu ?</small>${pick(K)}</div>`,
   ()=>'<div class="charge">Chargement de la fin de la page…<span></span><small>99 %. Depuis 2019.</small></div>',
+  m=>`<div class="certif"><div><small>Certificat officiel</small>Persévérance inutile<small>Décerné à toi pour ${Math.max(1,Math.round(m))} m de rien du tout.<br>Signé : Kodas (Sadok, à l'envers)</small></div></div>`,
   ()=>'<div class="stop">Tu peux encore faire demi-tour.<button type="button">J\'abandonne, ramenez-moi en haut</button><small>Personne ne te jugera. Sauf le bibliothécaire.</small></div>',
   ()=>'<div class="tremble">Attention : zone de grand vide.<small>Accroche-toi à ta chaise.</small></div>'],
-A=['','zoom','penche','glisse','glisse'];
-let n=0,s=0;const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');vu.unobserve(e.target)}}),{threshold:.4});
-const ajoute=()=>{for(let k=0;k<5;k++,n++){let el;
-  if(n&&n%6===0){V.insertAdjacentHTML('beforeend',S[s++%S.length]());el=V.lastElementChild}
-  else{el=document.createElement('p');
-    /* fin de liste : on recycle au hasard */
-    el.textContent=n===L.length?"Tu as déjà tout lu. On recycle, c'est écolo.":n<L.length?L[n]:L[Math.random()*L.length|0];
-    const a=A[Math.random()*A.length|0];if(a)el.classList.add(a);if(a==='glisse')el.style.setProperty('--sens',(Math.random()<.5?-1:1)*60+'px');V.appendChild(el)}
-  vu.observe(el)}};
-const fin=document.createElement('div');fin.style.cssText='min-height:0;height:1px;opacity:1';new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
+/* zones traversées pendant la descente : fond, accent, étoiles, nom, phrase du panneau d'entrée (une zone tous les 2,5 m, puis on reboucle) */
+Z=[["#0b1c15","#f5c518",0,"Le comptoir","Où tout commence, par un café qui refroidit."],
+   ["#2b1a0f","#e0894a",0,"Couche espresso","Où les choses se corsent. Le café aussi."],
+   ["#3a0c1c","#ff5a7a",0,"Rayon romans","Où tu deviens un personnage. Principal, mais pas très actif."],
+   ["#0e1546","#5b8cff",.5,"Coworking de nuit","Où le travail t'attend. En vain."],
+   ["#1d0b33","#b06bff",.7,"Hors-sujet","Où plus rien n'a de sens. C'est voulu."],
+   ["#030305","#f5c518",1,"Les abysses","Où il fait noir. Ta souris, ou ton doigt, sert de lampe."]],
+M=3780,ZL=2.5,zoneDe=m=>Math.floor(Math.max(0,m)/ZL)%Z.length, /* ≈ 3780 px CSS par mètre, 1,5 m par zone */
+/* paliers affichés dans le compteur */
+P=[[1000,"1 km. Tu aurais pu venir à pied."],[324,"324 m : la tour Eiffel, couchée"],[100,"100 m : un terrain de foot"],[50,"50 m : une piscine olympique"],[25,"25 m : deux bus bout à bout"],[10,"10 m : bravo, ça ne sert à rien"],[3,"3 m : tu prends de l'élan"]];
+J.innerHTML=Z.map(()=>'<li></li>').join('');
+
+/* habillage des phrases selon leur zone */
+const mots=el=>{const t=el.textContent.split(' ');el.textContent='';t.forEach((w,k)=>{const s=document.createElement('span');s.className='w';s.style.setProperty('--k',k);s.textContent=w;el.append(s,' ')})},
+  PAP=['#f5c518','#ff8fa3','#9ad1ff','#fff','#b6f09c'],POL=['Georgia,serif','ui-monospace,Menlo,monospace','system-ui,sans-serif','"Chalkboard SE","Segoe Print",cursive','Impact,"Arial Black",sans-serif'],
+  habille=(el,z)=>{el.classList.add('z'+z);if(z===0||z===4)mots(el);
+    if(z===4)for(const w of el.children){w.style.setProperty('--b',pick(PAP));w.style.setProperty('--r',(Math.random()*8-4).toFixed(1)+'deg');w.style.setProperty('--f',pick(POL))}},
+  /* coworking : le texte se « déchiffre » comme dans un terminal */
+  decode=el=>{if(RM.matches)return;const fin=el.textContent,G='01#%&*<>/=+$',t0=performance.now();
+    const f=now=>{const p=Math.min(1,(now-t0)/800),n=fin.length*p|0;el.textContent=fin.slice(0,n)+fin.slice(n).replace(/\S/g,()=>pick(G));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+
+let n=0,s=0,zc=-1;
+const vu=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('vu');vu.unobserve(el);if(el.classList.contains('z3'))decode(el)}}),{threshold:.4});
+/* file de phrases : dans l'ordre, puis remélangées quand la liste est finie */
+const files=new Map(),suivante=l=>{let q=files.get(l);if(!q||!q.length){q=q?[...l].sort(()=>Math.random()-.5):[...l];files.set(l,q)}return q.shift()};
+let recycle=0;
+const ajoute=()=>{const nv=[],top=V.offsetTop;
+  for(let k=0;k<5;k++,n++){const el=document.createElement('p');V.appendChild(el);nv.push(el)}
+  /* zone de chaque élément = profondeur à laquelle on le lira ; panneau d'entrée quand la zone change */
+  for(const [k,el] of nv.entries()){const m=(el.offsetTop-top+innerHeight*.7)/M,z=zoneDe(m),i=n-nv.length+k;
+    if(z!==zc){zc=z;const pa=document.createElement('div');pa.className='panneau';const tr=Math.floor(m/ZL/Z.length);pa.innerHTML=`<small>Chapitre ${z+1}${tr?' · passage '+(tr+1):''}</small>${Z[z][3]}<small>${Z[z][4]}</small>`;el.before(pa);vu.observe(pa)}
+    if(i&&i%6===0){el.insertAdjacentHTML('afterend',S[s++%S.length](m));const sp=el.nextElementSibling;el.remove();vu.observe(sp);continue}
+    if(i%3!==2){el.textContent=suivante(T[z])}
+    else{const q=files.get(G);el.textContent=q&&!q.length&&!recycle++?"Tu as déjà tout lu. On recycle, c'est écolo.":suivante(G)}
+    habille(el,z);vu.observe(el)}};
+const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
+new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
+new IntersectionObserver(es=>V.classList.toggle('actif',es[0].isIntersecting)).observe(V);
 V.addEventListener('click',e=>{if(e.target.closest('button'))scrollTo({top:0,behavior:'smooth'})});
-/* compteur en mètres (≈ 3780 px CSS par mètre) + paliers */
-const P=[[1000,"1 km. Viens plutôt marcher jusqu'au Kodas."],[324,"la tour Eiffel, à plat"],[100,"un terrain de foot entier"],[50,"une piscine olympique"],[10,"la longueur du comptoir… x3"],[3,"tu prends de l'élan"]];
-/* zones traversées pendant la descente : couleur du fond, couleur des taches, étoiles, nom en fond (une zone tous les 1,5 m, puis on reboucle) */
-const Z=[["#0b1c15","#f5c518",0,"Le comptoir"],["#2b1a0f","#e0894a",0,"Couche espresso"],["#3a0c1c","#ff5a7a",0,"Rayon romans"],["#0e1546","#5b8cff",.4,"Coworking de nuit"],["#1d0b33","#b06bff",.7,"Hors-sujet"],["#030305","#f5c518",1,"Les abysses"]],F=V.querySelector('.fond'),N=F.querySelector('i');let zi=-1;
-let t=0,ly=scrollY,lt=0,vt;const maj=()=>{t=0;const sens=Math.sign(scrollY-ly);const d=scrollY+innerHeight-V.offsetTop,m=Math.max(0,d/3780);
-  const z=Math.floor(m/1.5)%Z.length;if(z!==zi){zi=z;const[a,b,e,nom]=Z[z];V.style.setProperty('--z',a);V.style.setProperty('--acc',b);V.style.setProperty('--etoiles',e);N.classList.add('change');setTimeout(()=>{N.textContent=nom;N.classList.remove('change')},500)}
-  F.style.setProperty('--s',Math.max(0,d).toFixed(0));
-  /* icônes en parallaxe, chacune à sa vitesse, qui rebouclent par le bas */
-  const h=innerHeight*1.6;for(const g of F.querySelectorAll('svg'))g.style.transform='translateY('+(((h*(1+ +g.dataset.o)-d*g.dataset.v)%h+h)%h-innerHeight*.3)+'px) rotate('+d*g.dataset.r+'deg)';
-  /* vitesse de scroll → étirement */
-  const now=performance.now(),vit=Math.abs(scrollY-ly)/Math.max(16,now-lt);ly=scrollY;lt=now;V.style.setProperty('--vel',Math.min(.3,vit*.06).toFixed(3));clearTimeout(vt);vt=setTimeout(()=>V.style.setProperty('--vel',0),150);
-  const dedans=d>innerHeight*.6&&!!V.offsetParent;C.classList.toggle('on',dedans);/* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
-  if(sens)document.body.classList.toggle('vide',dedans&&sens>0);if(!dedans)document.body.classList.remove('vide');V.style.setProperty('--niv',Math.max(0,1-m/30).toFixed(3));
-  const p=P.find(x=>m>=x[0]);C.textContent=(m<10?m.toFixed(1):Math.floor(m))+' m · '+Z[zi][3]+(p?' · '+p[1]:'')};
-addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(maj)},{passive:true});addEventListener('hashchange',maj);maj();
-V.addEventListener('pointermove',e=>{F.style.setProperty('--mx',e.clientX+'px');F.style.setProperty('--my',e.clientY+'px')},{passive:true});
-/* tap ou clic dans le vide : petite explosion de grains de café, livres et étincelles */
-const B=['☕','📚','✨','💻','🥐','⭐'];
-V.addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||e.target.closest('button'))return;
-  for(let k=0;k<14;k++){const el=document.createElement('span');el.className='eclat';el.textContent=B[Math.random()*B.length|0];document.body.appendChild(el);
+
+/* changement de zone : rideau de couleur + nom géant qui glisse */
+const ease='cubic-bezier(.65,0,.35,1)';let ra,cible;
+const zone=(z,sens)=>{const[fond,acc,et,nom]=Z[z];V.style.setProperty('--acc',acc);ET.style.opacity=et;NU.classList.toggle('on',z===5);
+  [...J.children].forEach((li,k)=>li.classList.toggle('on',k===z));
+  if(RM.matches){F.style.background=fond;N.textContent=nom;return}
+  /* zone précédente pas finie (scroll rapide) : on la termine d'un coup */
+  if(ra){ra.cancel();F.style.background=cible}cible=fond;
+  RI.style.setProperty('--c',fond);const dep=sens<0?'translateY(-110%)':'translateY(110%)';
+  ra=RI.animate([{transform:dep},{transform:'translateY(0)'}],{duration:900,easing:ease});ra.onfinish=()=>{ra=null;F.style.background=fond;RI.style.transform=dep};
+  N.animate([{opacity:.6,transform:'translateY(-50%)'},{opacity:0,transform:`translateY(${sens<0?'0%':'-100%'})`}],{duration:350,easing:'ease-in'}).onfinish=()=>{N.textContent=nom;
+    N.animate([{opacity:0,transform:`translateY(${sens<0?'-100%':'0%'})`},{opacity:.6,transform:'translateY(-50%)'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  C.classList.remove('bump');void C.offsetWidth;C.classList.add('bump')};
+
+/* à chaque frame de scroll : compteur, zone, parallaxe, vitesse ; rien tant que le vide n'est pas à l'écran */
+let t=0,ly=scrollY,lt=performance.now(),zi=-1,txt='',niv='',temp='',tempFin=0,dort=0,avant=false;
+let pal;const pill=m=>{const tour=Math.floor(m/ZL/Z.length),p=P.find(x=>m>=x[0]),
+    v=performance.now()<tempFin?temp:(m<10?m.toFixed(1):Math.floor(m))+' m · '+Z[zi][3]+(tour?' · tour '+(tour+1):'');
+  if(p&&p!==pal){pal=p;temp='🏁 '+p[1];tempFin=performance.now()+3000}
+  if(v!==txt)C.textContent=txt=v};
+const maj=()=>{t=0;const now=performance.now(),dy=scrollY-ly,vit=Math.abs(dy)/Math.max(16,now-lt);ly=scrollY;lt=now;
+  const d=scrollY+innerHeight-V.offsetTop,dedans=d>innerHeight*.6&&!!V.offsetParent;
+  if(dedans!==avant){avant=dedans;C.classList.toggle('on',dedans);J.classList.toggle('on',dedans);if(!dedans){document.body.classList.remove('vide');NU.classList.remove('on')}else if(zi===5)NU.classList.add('on')}
+  /* menu et commande cachés en descendant dans le vide, réaffichés dès qu'on remonte */
+  if(dy&&dedans)document.body.classList.toggle('vide',dy>0);
+  if(d<0)return;
+  const m=d/M,z=zoneDe(m);if(z!==zi){const premier=zi<0;zi=z;if(premier){F.style.background=Z[z][0];N.textContent=Z[z][3];V.style.setProperty('--acc',Z[z][1]);[...J.children][z].classList.add('on')}else zone(z,dy)}
+  if(!dedans)NU.classList.remove('on');
+  if(!RM.matches){
+    /* icônes en parallaxe, chacune à sa vitesse, qui rebouclent par le bas */
+    const h=innerHeight*1.6;for(const g of IC)g.style.transform='translateY('+(((h*(1+ +g.dataset.o)-d*g.dataset.v)%h+h)%h-innerHeight*.3)+'px) rotate('+d*g.dataset.r+'deg)';
+    /* étoiles : défilent lentement, s'étirent quand on va vite */
+    ET.style.transform='translateY('+(-(d*.15%260)).toFixed(1)+'px) scaleY('+(1+Math.min(8,vit*1.6)).toFixed(2)+')'}
+  if(vit>7&&dedans){temp='🚀 Vitesse lumière !';tempFin=now+1500}
+  const nv=Math.max(0,1-m/30).toFixed(2);if(nv!==niv){niv=nv;V.style.setProperty('--niv',nv)}
+  /* si on s'arrête de scroller dans le vide */
+  clearTimeout(dort);if(dedans)dort=setTimeout(()=>{temp="😴 Tu t'es endormi ? Le vide t'attend.";tempFin=performance.now()+1e9;pill(m)},7000);
+  if(tempFin>now+1e8&&dy)tempFin=0;
+  pill(m)};
+addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(maj)},{passive:true});addEventListener('hashchange',maj);addEventListener('resize',maj);maj();
+
+/* halo et lampe torche : suivent la souris ou le doigt (une mise à jour par frame au plus) */
+let px=0,py=0,pt=0;
+const lampe=e=>{px=e.clientX;py=e.clientY;if(!pt)pt=requestAnimationFrame(()=>{pt=0;HA.style.transform=`translate(${px}px,${py}px)`;
+  if(zi===5){NU.style.setProperty('--tx',px+'px');NU.style.setProperty('--ty',py+'px')}})};
+V.addEventListener('pointermove',lampe,{passive:true});V.addEventListener('pointerdown',lampe,{passive:true});
+/* tap ou clic dans le vide : petite explosion de café, livres et étincelles (60 éléments à l'écran au plus) */
+const B=['☕','📚','✨','💻','🥐','⭐'];let vol=0;
+V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('button'))return;
+  for(let k=0;k<12;k++){const el=document.createElement('span');el.className='eclat';el.textContent=pick(B);document.body.appendChild(el);vol++;
     const a=Math.random()*Math.PI*2,r=80+Math.random()*160,x=e.clientX-13,y=e.clientY-13;
-    el.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*r}px,${y+Math.sin(a)*r+60}px) scale(1.1) rotate(${Math.random()*360-180}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>el.remove()}})}</script>
+    el.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*r}px,${y+Math.sin(a)*r+60}px) scale(1.1) rotate(${Math.random()*360-180}deg)`,opacity:0}],
+      {duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>{el.remove();vol--}}})}</script>
 </div>
 
 
