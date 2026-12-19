@@ -101,7 +101,10 @@ textarea{min-height:70px}
 .eq{padding-bottom:84px}
 .eq button,.eq input,.eq select,.eq textarea{font:inherit;color:inherit}
 .eq button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);font-weight:500}
-.eq button:focus-visible,.eq input:focus-visible,.eq select:focus-visible,.eq textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.eq button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* champs : bord vert + halo léger au focus (le contour jaune épais faisait « erreur ») */
+input:focus,select:focus,textarea:focus,.eq input:focus-visible,.eq select:focus-visible,.eq textarea:focus-visible{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px color-mix(in oklab,var(--g2) 22%,transparent)}
+.sw input:focus,.task input:focus{box-shadow:none}.sw input:focus-visible,.task input:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
 .eq input,.eq select,.eq textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .eq .sync{display:inline-flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--y)}
 .eq h2{font-size:22px;line-height:1.1;margin:4px 0 14px}
@@ -160,6 +163,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 /* ---- responsive : téléphone (base) → tablette → ordinateur ---- */
 #gestion :focus-visible,#sheet :focus-visible,.login :focus-visible,header :focus-visible,.bnav :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+:is(#gestion,#sheet,.login) :is(input:not([type=checkbox]),select,textarea):focus-visible{outline:none}
 @media(max-width:380px){.hrow{grid-template-columns:64px 1fr 1fr auto;gap:6px}}
 @media(hover:hover){.btn:hover,.eq .pri:hover{filter:brightness(1.1)}.bnav button:hover{color:var(--g)}#gestion .row .t:hover{color:var(--g2)}}
 @media(min-width:768px){
