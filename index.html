@@ -547,7 +547,7 @@ html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[da
 .pdjx{position:relative}
 .pdjx>.pback{position:absolute;right:16px;top:-7px;margin:0;font-size:15px} /* centré sur la ligne du titre (28px × 1.05) */
 .pdjx>h3{padding-right:124px}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
-.btn.pfin{width:auto;margin:20px 16px 0}
+.btn.pfin{width:calc(100% - 32px);margin:20px 16px 0}
 /* « C'est tout » collé en bas pendant qu'on parcourt les extras : on peut sortir à tout moment.
    Téléphone : posé juste au-dessus de la barre « Ta commande » (52px + 16px du bas) ; ordinateur (barre masquée sur la carte) : en bas */
 .pfin{position:sticky;z-index:2;bottom:calc(16px + 52px + 10px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}
