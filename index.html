@@ -604,6 +604,11 @@ textarea{min-height:80px;resize:vertical}
 .cartbar.on{display:flex}
 .cartbar button{flex:1;display:flex;justify-content:space-between;align-items:center;border:0;font:700 16px var(--texte)}
 body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* téléphone : la barre est le haut de la fiche ouverte (même largeur, collée au bas de l'écran, mêmes coins) */
+@media(max-width:767px){
+  .cartbar{left:0;bottom:0;width:100%;transform:none}
+  .cartbar button{border-radius:14px 14px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
 .cl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--trait)}.cl>div:first-child{flex:1}.cl .q{flex:none}.cl small{display:block;color:var(--doux)}
 .tot{display:flex;justify-content:space-between;padding-top:6px;font:800 22px var(--titre)}
 .dlg{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
