@@ -222,7 +222,7 @@ function render(){
   if(!S.ready){const ti=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2>`;$('eqView').innerHTML=`<div class="vhd">${ti}</div><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
   $('eqView').innerHTML=V[S.tab]();
   const box=document.querySelector('.eq .tables.editing');if(box)sortable(box);
-  if(S.open&&INL.matches&&S.tab==='tables')sheet(); // la grille vient d'être refaite : on remet le détail déplié
+  if(S.open&&S.tab==='tables'&&(INL.matches||!appFor(S.open)))sheet(); // la grille vient d'être refaite : on remet le détail déplié
 }
 /* glisser les tables : SortableJS (tactile + souris, animations), chargé seulement en mode édition */
 let Sortable;
