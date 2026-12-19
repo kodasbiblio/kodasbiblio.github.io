@@ -11,10 +11,31 @@ VERCEL_SITE=https://kodasbiblio.vercel.app/
 VERCEL_TOKEN_FILE=~/.vercel-kodas  # jeton du compte Vercel du proprio, hors du dépôt
 SUPABASE_REF=aijtfzcvsulmllxejdza
 
-# barre de progression : step <étape> <message>, total dans $STEPS
+# barre de progression : step "<message>" commande... ; étape n sur $STEPS, animée pendant que la commande tourne
+# ponytail: ASCII seulement, le bash 3.2 de macOS casse les caractères comme █ en locale fr_FR.UTF-8
 step() {
-  b=""; for ((k=1; k<=STEPS; k++)); do [ "$k" -le "$1" ] && b="$b█" || b="$b░"; done
-  printf '[%s] %d/%d %s\n' "$b" "$1" "$STEPS" "$2"
+  msg="$1"; shift; n=$((n + 1)); W=30; t0=$SECONDS; i=0
+  mkdir -p "$DIR"; "$@" >"$DIR/step.log" 2>&1 & pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    draw "$(( (n - 1) * W / STEPS ))" "${SPIN:i++%4:1}"; sleep 0.2
+  done
+  if wait "$pid"; then draw "$(( n * W / STEPS ))" "✓"; echo
+  else draw "$(( (n - 1) * W / STEPS ))" "✗"; echo; tail -5 "$DIR/step.log" >&2; exit 1; fi
+}
+SPIN='|/-\'
+draw() {
+  bar="$(printf '%*s' "$1" '' | tr ' ' '#')$(printf '%*s' "$((W - $1))" '' | tr ' ' '.')"
+  printf '\r[%s] %d/%d %s %s %ds  ' "$bar" "$n" "$STEPS" "$msg" "$2" "$((SECONDS - t0))"
+}
+
+pages_watch() {  # attend la publication GitHub Pages du commit poussé
+  sha="$(git rev-parse HEAD)"; run=""
+  for _ in $(seq 1 30); do
+    run="$(gh run list --commit "$sha" --workflow pages.yml --json databaseId --jq '.[0].databaseId' 2>/dev/null)"
+    [ -n "$run" ] && break; sleep 2
+  done
+  [ -n "$run" ] || { echo "✗ Publication GitHub Pages introuvable : voir l'onglet Actions"; return 1; }
+  gh run watch "$run" --exit-status >/dev/null || { echo "✗ Publication échouée : gh run view $run --log-failed"; return 1; }
 }
 
 running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
@@ -77,26 +98,14 @@ case "${1:-}" in
       supabase projects list >/dev/null 2>&1 || { echo "✗ Pas connecté à Supabase : supabase login" >&2; exit 1; }
     fi
     STEPS=$((3 + $(printf '%s' "$funcs" | grep -c . || true))); n=0
-    step $((++n)) "Envoi du code sur GitHub..."
-    git push -q origin main
+    step "Envoi du code sur GitHub" git push -q origin main
     for f in $funcs; do  # appelées par la base et le navigateur sans JWT utilisateur : --no-verify-jwt
-      step $((++n)) "Fonction Supabase « $f »..."
-      supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt >/dev/null
+      step "Fonction Supabase « $f »" supabase functions deploy "$f" --remote="$SUPABASE_REF" --no-verify-jwt
     done
+    step "Publication Vercel" npx -y vercel@latest deploy --prod --yes --token "$(cat "$tok")"
+    step "Publication GitHub Pages" pages_watch
     printf '%s\n' "$changed" | grep -q '^supabase/.*\.sql$' \
       && echo "⚠ Fichiers SQL modifiés : à exécuter dans le SQL Editor de Supabase"
-    step $((++n)) "Publication Vercel..."
-    mkdir -p "$DIR"
-    npx -y vercel@latest deploy --prod --yes --token "$(cat "$tok")" >"$DIR/vercel.log" 2>&1 \
-      || { echo "✗ Publication Vercel échouée : voir $DIR/vercel.log" >&2; exit 1; }
-    step $((++n)) "Publication GitHub Pages..."
-    sha="$(git rev-parse HEAD)"; run=""
-    for _ in $(seq 1 30); do
-      run="$(gh run list --commit "$sha" --workflow pages.yml --json databaseId --jq '.[0].databaseId' 2>/dev/null)"
-      [ -n "$run" ] && break; sleep 2
-    done
-    [ -n "$run" ] || { echo "✗ Publication GitHub Pages introuvable : voir l'onglet Actions" >&2; exit 1; }
-    gh run watch "$run" --exit-status >/dev/null || { echo "✗ Publication échouée : gh run view $run --log-failed" >&2; exit 1; }
     echo "✓ En ligne : $SITE"
     echo "✓ En ligne : $VERCEL_SITE"
     ;;
