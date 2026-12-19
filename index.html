@@ -246,7 +246,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .ico.vu{color:var(--jaune)} /* icône dont la phrase est affichée */
 .ico:active{scale:.9}
 .tampon{position:absolute;z-index:4;left:50%;top:calc(50% + 42px);width:max-content;max-width:min(34ch,calc(100vw - 48px));margin:0;padding:7px 14px;
-  border:2px solid var(--jaune);border-radius:4px;background:var(--vert);color:var(--jaune);box-shadow:0 2px 12px var(--vert-nuit);font:800 15px/1.3 var(--titre);text-wrap:balance;
+  border:2px solid var(--jaune);border-radius:4px;background:var(--vert);color:var(--jaune);box-shadow:0 2px 12px var(--vert-nuit);text-align:center;font:800 15px/1.3 var(--titre);text-wrap:balance;
   translate:-50% 0;rotate:-3deg;opacity:0;pointer-events:none;transition:opacity .3s}
 .tampon.on{opacity:1}
 @media(min-width:768px){.tampon{font-size:17px;padding:8px 16px}}
@@ -1334,6 +1334,9 @@ const T=document.getElementById('tampon'),n=[0,0,0];let t=0;
 document.querySelectorAll('.ico').forEach(b=>{
   b.addEventListener('pointerup',e=>e.stopPropagation()); /* pas compté dans le triple tap de la grille */
   b.addEventListener('click',()=>{const i=+b.dataset.i;T.textContent=P[i][n[i]++%P[i].length];
+    /* texte sur 2 lignes : le cadre garde sa largeur max ; on le resserre sur la ligne la plus longue (pas de vide à droite) */
+    T.style.width='';const r=document.createRange();r.selectNodeContents(T);const c=getComputedStyle(T);
+    T.style.width=Math.ceil(Math.max(...[...r.getClientRects()].map(x=>x.width))+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+parseFloat(c.borderLeftWidth)*2+2)+'px';
     document.querySelectorAll('.ico').forEach(x=>x.classList.toggle('vu',x===b));
     T.classList.remove('on');void T.offsetWidth;T.classList.add('on');clearTimeout(t);t=setTimeout(()=>{T.classList.remove('on');b.classList.remove('vu')},2600)})})}</script>
 <script>{/* header sur la photo tant que le hero est visible (accueil) */
