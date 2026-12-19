@@ -109,9 +109,10 @@ html:not([data-v=accueil]) header,body:has(#annonce:not([hidden])) header{margin
    donc Safari le peignait sous ce calque et la photo « flashait » en bas au début du scroll. Calque dès le départ = toujours devant. */
 .social{will-change:transform}
 /* bouton « Commencer » en bas du hero (au-dessus du header posé en bas) : descend au bloc suivant */
-.go{position:absolute;z-index:2;left:50%;bottom:calc(var(--hh,60px) + 24px);translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px;border:0;border-radius:999px;background:var(--jaune);color:var(--vert);font:800 16px/1 var(--titre);box-shadow:0 4px 18px rgba(0,0,0,.3)}
-.go svg{width:20px;height:20px}
-@media(prefers-reduced-motion:no-preference){.go svg{animation:gob 1.6s ease-in-out infinite}@keyframes gob{50%{translate:0 4px}}}
+.go{position:absolute;z-index:2;left:50%;bottom:calc(var(--hh,60px) + 20px);translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:0;background:none;color:var(--sur-vert);opacity:.7;font:600 12px/1 var(--titre);letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.5);transition:opacity .2s,color .2s}
+.go svg{width:18px;height:18px}
+@media(hover:hover){.go:hover{opacity:1;color:var(--jaune)}}
+@media(prefers-reduced-motion:no-preference){.go svg{animation:gob 2.4s ease-in-out infinite}@keyframes gob{50%{translate:0 3px}}}
 .social{scroll-margin-top:var(--hh,60px)}
 .social{position:relative;z-index:1;min-height:max(100svh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:96px 24px;text-align:center;background:var(--vert);color:var(--sur-vert)}
 .social .kick{margin:0;color:var(--jaune);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
@@ -750,7 +751,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
         <p class="citation" lang="ar" dir="rtl">هنا الفن حتى لا تقتلنا الحقيقة</p>
     <div class="tiers" aria-hidden="true"></div>
     <p class="tampon" id="tampon" aria-live="polite"></p>
-    <button type="button" class="go" id="go">Commencer<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="go" id="go">Commencer<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="hero-txt"><div class="sep"><button type="button" class="ico" data-i="0" aria-label="Café"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></button><button type="button" class="ico" data-i="1" aria-label="Livres"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></button><button type="button" class="ico" data-i="2" aria-label="Coworking"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9H5zM3 18h18"/></svg></button></div><h1><span id="heroT">Café, livres</span> <b id="heroH">& coworking</b></h1><p id="heroS">Ton coin pour lire, bosser et bien manger.</p></div></div>
   <section class="social" aria-labelledby="socialT">
     <p class="kick">Suis-nous</p>
