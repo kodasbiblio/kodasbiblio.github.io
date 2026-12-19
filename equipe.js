@@ -77,7 +77,7 @@ V.tables=()=>{
   const op=openOrders(),st=stats(S.orders);
   return `<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Tables</h2>${CTX.setTables?'<button class="lnk" id="tEdit">Modifier les tables</button>':''}</div>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables">${[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);return o?`<button class="tbl busy" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
+  <div class="tables">${[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
 };
 V.caisse=()=>{
   const list=S.caisseDay===TODAY?S.orders:(S.caisseOrders||[]);const st=stats(list);const d=S.caisseDay===TODAY?dayData():null;
@@ -198,8 +198,9 @@ function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
 const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
 const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
+const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.toggle('sel',b.dataset.table===S.open));
 function sheet(){
-  const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
+  markSel();const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.table)}</h2><button class="x" id="closeS">✕ Fermer</button></div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
@@ -308,7 +309,7 @@ function editTables(){
   <div class="btns" style="margin-top:12px"><button id="tAdd">+ Ajouter une table</button><button class="pri" id="tSave">Enregistrer</button></div>`;
   $('eqSheet').classList.add('on');
 }
-function closeEq(){S.open=null;S.cart=null;$('eqSheet').classList.remove('on')}
+function closeEq(){S.open=null;S.cart=null;markSel();$('eqSheet').classList.remove('on')}
 function askName(after){
   const names=ls.get('names',[]);
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Qui utilise ce téléphone ?</h2><button class="x" id="nmNo">✕ Fermer</button></div><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>

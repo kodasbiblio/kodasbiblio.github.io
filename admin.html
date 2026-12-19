@@ -137,6 +137,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .eq .tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:96px;padding:12px;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
 .eq .tbl .n{font-weight:600;font-size:17px}.tbl .s{font-size:13px;color:var(--mut)}
+.eq .tbl.sel{outline:3px solid var(--y);outline-offset:2px} /* table dont le panneau est ouvert */
 .eq .tbl.busy{background:var(--g);color:#fff;border-color:var(--g)}.tbl.busy .s{color:#d6e8de}.tbl.busy .amt{color:var(--y);font-weight:700;font-size:18px}
 .eq .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .eq .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
