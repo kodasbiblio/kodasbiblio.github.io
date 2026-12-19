@@ -293,7 +293,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 <div id="v-login" class="login" hidden>
   <h2>Connexion</h2>
   <form id="lf">
-    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label>Email ou identifiant<input id="em" autocomplete="username" autocapitalize="none" required></label>
     <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="btn">Se connecter</button>
   </form>
@@ -412,8 +412,8 @@ const sb=createClient(CFG.url,CFG.key);
 let recovering=false;
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw')}});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Connexion…';
-  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
-  if(error){$('lmsg').textContent='Email ou mot de passe incorrect.';return}
+  const {error}=await sb.auth.signInWithPassword({email:(v=>v.includes('@')?v:v+'@kodas.app')($('em').value.trim().toLowerCase()),password:$('pw').value});
+  if(error){$('lmsg').textContent='Identifiant ou mot de passe incorrect.';return}
   $('lmsg').textContent='';start();
 });
 $('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
