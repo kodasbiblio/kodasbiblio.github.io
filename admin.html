@@ -149,7 +149,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tact :is(.tmove,.tbin){width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:none;border:0;padding:0;color:var(--mut)}
 .eq .tact .tmove{cursor:grab;touch-action:none}.eq .tact .tbin{color:var(--red)}
 .eq .tact svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.eq .tbl.drag{z-index:3;transform:scale(1.05) rotate(-1.5deg);box-shadow:0 14px 30px -10px #0006;cursor:grabbing;transition:transform .15s,box-shadow .15s} /* la tuile suit le doigt */
+.eq .tbl.ghost{opacity:.35}.eq .tbl.drag{opacity:1!important;scale:1.05;rotate:-1.5deg;box-shadow:0 14px 30px -10px #0006} /* tuile qui suit le doigt */
 .eq .sheet .tren{padding:0 10px}.eq .tren svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eq .tedit{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
 .eq .tedit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

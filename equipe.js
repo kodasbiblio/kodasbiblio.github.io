@@ -248,12 +248,23 @@ function stockSheet(id){
 
 // ---------- rendu ----------
 function render(){
-  nav();if(S.tab==='gestion'||document.querySelector('.eq .tbl.drag'))return; // pas de re-rendu en plein glisser
+  nav();if(S.tab==='gestion'||S.dragging)return; // pas de re-rendu en plein glisser
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
   $('eqView').dataset.tab=S.tab;
   /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
   if(!S.ready){$('eqView').innerHTML=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
   $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
+  const box=document.querySelector('.eq .tables.editing');if(box)sortable(box);
+}
+/* glisser les tables : SortableJS (tactile + souris, animations), chargé seulement en mode édition */
+let Sortable;
+async function sortable(box){
+  Sortable||=(await import('https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/+esm')).default;
+  if(!box.isConnected)return;
+  Sortable.create(box,{handle:'[data-tmove]',draggable:'.tbl[data-name]',animation:220,forceFallback:true,ghostClass:'ghost',fallbackClass:'drag',
+    onStart:()=>S.dragging=true,
+    onEnd:()=>{S.dragging=false;const L=[...box.querySelectorAll('.tbl[data-name]:not(.drag)')].map(x=>x.dataset.name);
+      if(L.join('\n')!==tables().join('\n'))CTX.setTables(L).catch(er=>{writeErr(er);render()})}});
 }
 function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
@@ -302,23 +313,6 @@ function bind(){
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}
   });
-  /* glisser la poignée : la tuile change de place sous le doigt, l'ordre est enregistré au lâcher */
-  root.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-tmove]');if(!h)return;e.preventDefault();
-    const el=h.closest('.tbl'),box=el.parentNode,before=tables().join('\n'),r0=el.getBoundingClientRect(),ox=e.clientX-r0.left,oy=e.clientY-r0.top;
-    const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;el.classList.add('drag');h.setPointerCapture(e.pointerId);
-    const follow=ev=>{el.style.translate='';const r=el.getBoundingClientRect();el.style.translate=`${ev.clientX-ox-r.left}px ${ev.clientY-oy-r.top}px`};
-    const mv=ev=>{const o=document.elementsFromPoint(ev.clientX,ev.clientY).map(x=>x.closest('.tbl[data-name]')).find(x=>x&&x!==el);
-      /* une tuile encore en train de glisser n'est pas une cible : sinon elle repasse sous le doigt et les deux s'échangent en boucle */
-      if(o&&o.parentNode===box&&!o.getAnimations().length){
-        const sib=[...box.children].filter(x=>x!==el),was=new Map(sib.map(x=>[x,x.getBoundingClientRect()])); // positions vues, animation en cours comprise
-        el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING?o.after(el):o.before(el);
-        sib.forEach(x=>x.getAnimations().forEach(an=>an.cancel())); // repartir de là où elles sont, pas empiler les animations
-        if(!calm)sib.forEach(x=>{const a=was.get(x),b=x.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)x.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})})}
-      follow(ev)};
-    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
-      const t=el.style.translate;el.style.translate='';el.classList.remove('drag');if(t&&!calm)el.animate([{translate:t},{translate:'0 0'}],{duration:180,easing:'ease-out'});
-      const L=[...box.querySelectorAll('.tbl[data-name]')].map(x=>x.dataset.name);if(L.join('\n')!==before)CTX.setTables(L).catch(er=>{writeErr(er);render()})};
-    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
   root.addEventListener('input',e=>{if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
