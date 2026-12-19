@@ -202,7 +202,7 @@ const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.t
 function sheet(){
   markSel();const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.table)}</h2><button class="x" id="closeS">✕ Fermer</button></div>
+  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2><button class="x" id="closeS">✕ Fermer</button></div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
@@ -292,6 +292,18 @@ function bind(){
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}
   });
+  /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
+  const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
+  root.addEventListener('input',e=>{if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
+  root.addEventListener('keydown',e=>{if(e.target.id==='tName'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  root.addEventListener('focusout',async e=>{if(e.target.id!=='tName')return;const h=e.target,old=S.open,n=h.textContent.replace(/\s+/g,' ').trim();
+    const undo=()=>{h.textContent=old;const x=tile(old)?.querySelector('.n');if(x)x.textContent=old};
+    if(!old||!n||n===old){undo();return}
+    if(tables().includes(n)){toast(n+' existe déjà');undo();return}
+    try{await CTX.setTables(tables().map(t=>t===old?n:t));
+      const cur=openOrders().find(o=>o.table===old);S.open=n;if(S.cart)S.cart.table=n;
+      if(cur)await store.saveOrder({...cur,table:n});else render();
+      markSel();toast('Renommée en '+n)}catch(er){undo();writeErr(er)}});
   root.addEventListener('change',e=>{
     const t=e.target,d=t.dataset;
     if(t.id==='cday'){S.caisseDay=t.value||TODAY;t.blur();loadCaisse().catch(writeErr);return}
