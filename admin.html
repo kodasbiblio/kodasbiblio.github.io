@@ -21,10 +21,10 @@ h1,h2,h3{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;m
 h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
-.eqbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g2);color:#fff;font-size:13px}
-.eqbar .eqcode{background:var(--y);color:#16302a;border-radius:99px;padding:2px 8px;font-weight:700;white-space:nowrap}.eqbar .eqcode:empty{display:none}
-.eqbar .dot{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
-.acbtn{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.eqcode{margin-left:auto;background:var(--y);color:var(--g);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}.eqcode:empty{display:none}
+.acbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--y);border:2px solid var(--g)}
+.acsync{font-size:12px;color:var(--mut)}
+.acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .acct{inset:auto;top:calc(58px + env(safe-area-inset-top,0px));right:12px;margin:0;width:min(280px,calc(100vw - 24px));padding:6px;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002,0 18px 40px -14px #0006;animation:acIn .18s ease}
 @keyframes acIn{from{opacity:0;translate:0 -6px}}@media(prefers-reduced-motion:reduce){.acct{animation:none}}
 /* en-tête : pastille avec l'initiale, prénom (touchable pour le changer) et email */
@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
-.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y);margin-right:auto}
+.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
 header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
 .list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
@@ -224,9 +224,9 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 </head>
 <body>
 <div class="app">
-<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><button class="acbtn" id="acBtn" popovertarget="acct" aria-label="Mon compte" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button></header>
+<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="acbtn" id="acBtn" popovertarget="acct" aria-label="Mon compte" hidden><i class="dot" id="eqDot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button></header>
 <div id="acct" class="acct" popover>
-  <div class="ach"><span class="av" id="acAv" aria-hidden="true"></span><div class="acid"><button class="eqwho" id="eqWho" aria-label="Changer le prénom">Qui es-tu ?</button><span id="acEm"></span></div></div>
+  <div class="ach"><span class="av" id="acAv" aria-hidden="true"></span><div class="acid"><button class="eqwho" id="eqWho" aria-label="Changer le prénom">Qui es-tu ?</button><span id="acEm"></span><span class="acsync" id="eqSync">Connexion…</span></div></div>
   <a href="./" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Voir l'app</a>
   <button id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installer l'app</button>
   <button id="out" class="acout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></svg>Se déconnecter</button>
@@ -263,7 +263,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 <div id="v-app" hidden>
  <div id="eq" class="eq">
-  <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span></div>
   <main id="eqView"></main>
   <div class="sheet" id="eqSheet"><div class="in"><div id="eqSheetIn"></div></div></div>
  </div>
@@ -421,7 +420,7 @@ async function start(){
   const {data:ok}=await sb.rpc('is_admin');
   let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
   show('app');await loadAll();if(!staff)loadStaff();
-  if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+  if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,staffOnly:staff,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
