@@ -149,6 +149,10 @@ html:not([data-v=accueil]) #vide{display:none}
 #vide .bloc.grand{min-height:150vh;contain-intrinsic-size:auto 150vh}
 /* 1er bloc (« Chapitre 1 ») : son texte démarre à la hauteur où il se colle (30vh), au lieu de suivre le pied de page */
 #vide .fond+.bloc{padding-top:30vh}
+/* espace qui remplace les vieux blocs (perf), avec un seul message collé dedans */
+#vide .vieux{position:relative;z-index:1}
+#vide .vieux>p{position:sticky;top:30vh;margin:0 auto;max-width:min(22ch,100%);font:700 clamp(24px,3.6vw,40px)/1.25 var(--titre);text-wrap:balance;opacity:.7}
+#vide .vieux small{display:block;margin-top:16px}
 /* bloc loin de l'écran : timeline et animations coupées (perf quand on est descendu très bas) */
 #vide .bloc.loin{view-timeline:none}
 #vide .bloc.loin *,#vide .bloc.loin *::after{animation:none!important}
@@ -963,7 +967,17 @@ const ajoute=()=>{const nv=[],top=V.offsetTop;
     else el.textContent=suivante(G);
     habille(el,z);const e=z===4?pick(ENT[4]):ENT[z][i%ENT[z].length];if(e)b.dataset.e=e;vu.observe(b)}};
 const fin=document.createElement('div');fin.className='fin';fin.style.height='1px';
-new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin)}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
+/* perf : les blocs à plus de 30 écrans au-dessus sont remplacés par un espace de même hauteur (sinon la page et les observateurs
+   grossissent sans fin : ~4 blocs par mètre). Pas de suppression simple : Safari n'ancre pas le scroll, la page sauterait.
+   En remontant, on traverse cet espace : un seul message y reste collé. */
+const VX=document.createElement('div');VX.className='vieux';VX.innerHTML=fr("<p>Ici, il y avait des phrases.<small>Le vide a fait le ménage. Il n'a gardé que les mètres.</small></p>");
+let vxh=0;
+const recycle=()=>{const lim=scrollY-innerHeight*30,deb=VX.isConnected?VX.nextElementSibling:F.nextElementSibling;let b=deb;
+  while(b&&b.classList.contains('bloc')&&b.offsetTop+b.offsetHeight<lim)b=b.nextElementSibling;
+  if(!b||b===deb)return;const h=b.offsetTop-deb.offsetTop;if(!VX.isConnected)F.after(VX);
+  for(let x=deb;x!==b;){const nx=x.nextElementSibling;pres.unobserve(x);vu.unobserve(x);x.remove();x=nx}
+  VX.style.height=(vxh+=h)+'px'};
+new IntersectionObserver(es=>{if(es[0].isIntersecting){ajoute();V.appendChild(fin);recycle()}},{rootMargin:'0px 0px 150% 0px'}).observe(fin);ajoute();V.appendChild(fin);
 new IntersectionObserver(es=>V.classList.toggle('actif',es[0].isIntersecting)).observe(V);
 V.addEventListener('click',e=>{if(e.target.closest('button'))scrollTo({top:0,behavior:'smooth'})});
 
