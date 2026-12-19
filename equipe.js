@@ -188,6 +188,7 @@ function placeDet(){const tile=[...document.querySelectorAll('.eq .tables>.tbl')
   let last=tile;while(last.nextElementSibling?.classList.contains('tbl')&&last.nextElementSibling.offsetTop===tile.offsetTop)last=last.nextElementSibling;
   last.insertAdjacentHTML('afterend',`<div class="tdet${S.detAnim?' anim':''}" id="tDet"></div>`);S.detAnim=false; /* animation seulement à l'ouverture, pas quand la grille est redessinée (retour sur l'onglet, temps réel…) */return $('tDet')}
 function sheet(){
+  if(S.open&&!appFor(S.open))S.open=null; // commande prête ou refusée : la table redevient libre, son détail se ferme
   markSel();const sh=$('eqSheet'),full=sh.classList.contains('full');
   if(!S.open){$('tDet')?.remove();if(full)sh.classList.remove('on','full');return}
   const T=INL.matches&&S.tab==='tables'&&($('tDet')||placeDet());
