@@ -79,7 +79,6 @@ textarea{min-height:70px}
 .sheet.on{display:block;animation:pgIn .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes pgIn{from{translate:24px 0;opacity:0}}
 .sheet>div{height:100%;overflow:auto;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
-.sheet .back{position:sticky;top:0;z-index:3;width:calc(100% + 32px);margin:0 -16px 4px;padding:0 16px;background:var(--cr);justify-content:flex-start}
 .sheet [id$=Save],.eq .sheet .btns{position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px -6px #0006}
 .eq .sheet .btns{bottom:0;padding:10px 0;background:var(--bg);box-shadow:none}
 .pic{display:flex;gap:12px;align-items:center}.pic img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#fff}
@@ -142,7 +141,8 @@ textarea{min-height:70px}
 .eq .task input{width:24px;height:24px;min-height:0;accent-color:var(--g)}
 .eq .task.done span{text-decoration:line-through;color:var(--mut)}
 .eq .note{font-size:13px;color:var(--mut)}
-.eq .sheet{background:var(--bg)}.eq .sheet .back{background:var(--bg);padding:0 16px}
+.eq .sheet{background:var(--bg)}
+.eq .sheet .x{flex:none;background:none;border:1.5px solid var(--ink);font-weight:600} /* « ✕ Fermer » bien visible en haut à droite */
 .eq .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:420px){.eq .kpi b{font-size:20px}}
 
@@ -220,7 +220,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
  <div id="eq" class="eq">
   <div class="eqbar"><span id="eqToday"></span><span><i class="dot" id="eqDot"></i> <span id="eqSync">Connexion…</span></span><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="eqwho" id="eqWho">Qui es-tu ?</button></div>
   <main id="eqView"></main>
-  <div class="sheet" id="eqSheet"><div class="in"><button class="back" id="eqBack">← Retour</button><div id="eqSheetIn"></div></div></div>
+  <div class="sheet" id="eqSheet"><div class="in"><div id="eqSheetIn"></div></div></div>
  </div>
  <div id="gestion" hidden>
   <section class="pad" id="t-home">
@@ -320,7 +320,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <div id="koList"></div>
   </div>
 </div>
-<div class="sheet" id="sheet"><div><button class="back" id="sheetBack">← Retour</button><div id="sheetBody"></div></div></div>
+<div class="sheet" id="sheet"><div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -455,7 +455,6 @@ function bindPic(obj,x='pic'){
 }
 const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.add('on');$('sheet').firstElementChild.scrollTop=0};
 const closeSheet=()=>$('sheet').classList.remove('on');
-$('sheetBack').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 
 /* ---------- Menu ---------- */

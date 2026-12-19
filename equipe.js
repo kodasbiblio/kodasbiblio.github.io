@@ -187,7 +187,7 @@ function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=
 function sheet(){
   const sh=$('eqSheet');if(!S.open){sh.classList.remove('on');return}
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.table)}</h2><button id="closeS" aria-label="Fermer">Fermer</button></div>
+  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.table)}</h2><button class="x" id="closeS">✕ Fermer</button></div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>
@@ -271,17 +271,17 @@ function bind(){
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
   const closeEq=()=>{S.open=null;S.cart=null;$('eqSheet').classList.remove('on')};
-  $('eqBack').addEventListener('click',closeEq);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
 }
 function askName(after){
   const names=ls.get('names',[]);
-  $('eqSheetIn').innerHTML=`<h2>Qui utilise ce téléphone ?</h2><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
+  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Qui utilise ce téléphone ?</h2><button class="x" id="nmNo">✕ Fermer</button></div><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
   ${names.length?`<div class="btns" style="margin-bottom:10px">${names.map(n=>`<button data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
   <input id="nm" placeholder="Prénom" value="${esc(S.me)}"><button class="pri" id="nmOk" style="width:100%;margin-top:10px">C'est moi</button>`;
   $('eqSheet').classList.add('on');
   const done=n=>{n=n.trim();if(!n){$('nm').focus();toast('Écris ton prénom');return}S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;$('eqSheet').classList.remove('on');after&&after()};
   $('nmOk').onclick=()=>done($('nm').value);
+  $('nmNo').onclick=()=>{$('eqSheet').classList.remove('on');after&&after()};
   $('eqSheetIn').querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>done(x.dataset.name));
 }
 async function copyZ(){
