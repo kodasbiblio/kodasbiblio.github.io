@@ -104,7 +104,7 @@ textarea{min-height:70px}
 .btn.busy{color:transparent;position:relative;pointer-events:none}.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 :is(input.bad,.login input:user-invalid){border-color:var(--red)!important;outline-color:var(--red)}
-#lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}
+#lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}#lmsg.ok{color:var(--gt)}
 .login label:has(input.bad,input:user-invalid){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
@@ -419,7 +419,7 @@ let recovering=false;
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw')}});
 const lbad=on=>['em','pw'].forEach(x=>$(x).classList.toggle('bad',on));
 ['em','pw'].forEach(x=>$(x).addEventListener('input',()=>{lbad(false);$('lmsg').textContent=''}));
-$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';lbad(false);
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lmsg').classList.remove('ok');lbad(false);
   const b=$('lbtn');b.disabled=true;b.classList.add('busy');
   const {error}=await sb.auth.signInWithPassword({email:(v=>v.includes('@')?v:v+'@kodas.app')($('em').value.trim().toLowerCase()),password:$('pw').value});
   b.disabled=false;b.classList.remove('busy');
@@ -428,7 +428,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textCon
 });
 $('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
-  $('lmsg').textContent=error?'Erreur : '+error.message:'Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.';
+  $('lmsg').classList.toggle('ok',!error);$('lmsg').textContent=error?'Erreur : '+error.message:'Email envoyé. Ouvre le lien reçu pour choisir un nouveau mot de passe.';
 });
 $('npf').addEventListener('submit',async e=>{e.preventDefault();
   const {error}=await sb.auth.updateUser({password:$('npw').value});
