@@ -1388,8 +1388,8 @@ const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v
   ${v.st==='refused'?'':`<ol class="setp" aria-label="Étapes">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!fin?' on':''}">${l}</li>`).join('')}</ol>`}
   ${v.items?.length?`<div class="srecap"><p class="shd">Ta commande${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
   ${fin?'<button type="button" class="btn g" id="sOk">Nouvelle commande</button>':'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule.</p>'}</div>`};
-const suiviTick=async()=>{const v=suivi();if(!v||FINI.includes(v.st)||document.hidden)return;
-  try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)return;const j=await r.json(),st=j?.st;if(st&&st!==v.st){setSuivi({...v,st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
+const suiviTick=async()=>{const v=suivi();if(!v||document.hidden||FINI.includes(v.st)&&!(v.st==='refused'&&v.msg===undefined))return; // refusée sans mot récupéré : on redemande une fois
+  try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)return;const j=await r.json(),st=j?.st;if(st&&(st!==v.st||st==='refused'&&v.msg===undefined)){setSuivi({...v,st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 
