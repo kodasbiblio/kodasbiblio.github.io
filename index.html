@@ -419,7 +419,9 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
-.bl>h3{padding:0 16px;font-size:24px;font-weight:800}
+.bl>h3{padding:0 16px;font-size:28px;font-weight:800} /* même taille que les catégories de La carte */
+/* 1er titre de chaque onglet (Boissons, Petit-déj, Les offres du moment) : à la même hauteur sous les onglets */
+#cMoment,#vOffres>.bl:first-child{padding-top:0}
 .bl>.bn{margin:2px 16px 6px;color:var(--doux);font-size:14px}
 .vars{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 14px;border-bottom:1px solid var(--trait);background:var(--jaune-pale)}
 .vars p{width:100%;margin:0;font-size:14px;font-weight:600}
