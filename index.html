@@ -1374,7 +1374,7 @@ const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prê
 /* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
 const TAMP={sent:'Envoyée',preparing:'En préparation',ready:'Prête',refused:'À voir au comptoir'};
 const suiviTxt=v=>({sent:'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
-  ready:v.sp?'Ta commande est prête, on te l\'apporte à ta table.':'Ta commande est prête, passe la récupérer au comptoir.',
+  ready:'Ta commande est prête, passe la récupérer au comptoir.', // self-service : sur place aussi, on vient la chercher
   refused:'On ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
 let lastSt;
 const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v.st),neuf=lastSt!==undefined&&lastSt!==v.st;lastSt=v.st;
