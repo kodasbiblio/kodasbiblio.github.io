@@ -653,6 +653,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 /* table : tamponnée, un peu de travers */
 .papier .ftable{display:grid;gap:2px}
 .papier .ftable.hide{display:none}
+.papier .ftable.tferme{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.ftable.tferme .tchips{padding:0}.ftable.tferme .tchg{margin-inline-start:auto}
 .papier .ftable em{font-style:normal;font-size:13px;font-weight:600;color:#a4472f}
 .papier .ftable em:empty{display:none}
 /* table : on touche son numéro parmi les tables du café (Réglages admin), au lieu de le taper */
@@ -1455,7 +1456,8 @@ const drawTables=()=>{const T=tablesList(),v=$('oTable').value.trim(),hit=T.find
   $('oTable').value=hit||'';
   const nom=t=>esc(t.replace(/^table\s*/i,'')||t);
   /* table déjà connue : une seule ligne « 3 · Changer » ; la grille ne s'ouvre que pour choisir */
-  if(hit&&!tOpen){$('oTables').innerHTML=`<b class="tcur">${nom(hit)}</b><button type="button" class="tchg" data-tchg>Changer</button>`;return}
+  $('oTableL').classList.toggle('tferme',!!hit&&!tOpen);
+  if(hit&&!tOpen){$('oTables').innerHTML=`<b class="tcur">${nom(hit)}</b><button type="button" class="tchg" data-tchg>Modifier</button>`;return}
   $('oTables').innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t===hit}" data-t="${esc(t)}" aria-label="${esc(t)}">${nom(t)}</button>`).join('')};
 $('oTables').addEventListener('click',e=>{if(e.target.closest('[data-tchg]')){tOpen=true;drawTables();$('oTables').querySelector('[aria-checked=true]')?.focus();return}
   const b=e.target.closest('[data-t]');if(!b)return;tOpen=false;$('oTable').value=b.dataset.t;try{localStorage.setItem(TABLE_K,b.dataset.t)}catch(e){}
