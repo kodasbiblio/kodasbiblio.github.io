@@ -1,6 +1,6 @@
 # Kodas Biblio
 
-App client de Kodas Biblio (café, bibliothèque, coworking) : menu, offres, réservation et carte fidélité.
+App client de Kodas Biblio (café, bibliothèque, coworking) : menu, offres et réservation.
 
 En ligne : https://kodasbiblio.github.io/
 

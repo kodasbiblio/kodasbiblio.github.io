@@ -1,7 +1,7 @@
 {
   "name": "Kodas Biblio",
   "short_name": "Kodas",
-  "description": "Café, bibliothèque & coworking : menu, offres, réservation et carte fidélité.",
+  "description": "Café, bibliothèque & coworking : menu, offres, réservation.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

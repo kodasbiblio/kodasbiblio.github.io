@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <script>/* la section à afficher est choisie avant le premier affichage (sinon l'accueil apparaît un instant) */
-{const h=location.hash.slice(1),v=h==='menu'||h==='petit-dej'?'carte':h;try{if(localStorage.getItem('kodas-fiche')==='rangee')document.documentElement.classList.add('rangee');const t=localStorage.getItem('kodas-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.v=['carte','reserver','fidelite','infos'].includes(v)?v:'accueil'}</script>
+{const h=location.hash.slice(1),v=h==='menu'||h==='petit-dej'?'carte':h;try{if(localStorage.getItem('kodas-fiche')==='rangee')document.documentElement.classList.add('rangee');const t=localStorage.getItem('kodas-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.v=['carte','reserver','infos'].includes(v)?v:'accueil'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kodas Biblio</title>
@@ -26,7 +26,7 @@ body:has(.cartbar.on) .app{padding-bottom:110px}
 html:not([data-v=accueil]) #v-accueil{display:none}
 /* La carte : son contenu est dessiné par le script de fin ; on ne montre les colonnes qu'une fois prêtes (pas de saut) */
 html:not(.pret) #v-carte .cwrap{visibility:hidden}
-html[data-v=carte] #v-carte,html[data-v=reserver] #v-reserver,html[data-v=fidelite] #v-fidelite,html[data-v=infos] #v-infos{display:block}
+html[data-v=carte] #v-carte,html[data-v=reserver] #v-reserver,html[data-v=infos] #v-infos{display:block}
 .app>section:not(#v-accueil){max-width:640px;margin-inline:auto}
 .app>section#v-carte{max-width:1320px}
 .hide{display:none!important}
@@ -815,17 +815,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 .dlg.on{display:flex}
 .dlg>div:not(.papier){display:grid;gap:12px;width:100%;max-width:560px;padding:22px 16px calc(22px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--fond)}
 
-/* ===== Fidélité ===== */
-.loyal{position:relative;overflow:hidden;margin:16px;padding:22px 18px;border-radius:22px;background:var(--vert);color:var(--sur-vert)}
-.loyal img{height:30px;width:auto}
-.loyal h2{margin:14px 0 4px}
-.loyal p{margin:0;opacity:.85;font-size:15px}
-.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0 8px}
-.stamps i{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px dashed var(--trait-vert);font:800 13px var(--titre);font-style:normal;color:var(--sur-vert-doux)}
-.stamps i.f{background:var(--jaune);border:0;color:var(--vert)}
-.stamps i.gift{border-color:var(--jaune);color:var(--jaune);font-size:11px}
-.stamps svg{width:60%;height:60%;stroke:var(--vert);fill:none;stroke-width:2}
-.sample{margin:0;padding:4px 16px 18px;color:var(--doux);font-size:13px}
 
 /* ===== Infos : même langage que Réserver (gros titre, traits 1,5 px, focus jaune) ; horaires en fiche papier ; icônes en masque CSS (data-i) ===== */
 #v-infos .pad{padding:22px 16px 8px}
@@ -1030,20 +1019,6 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   </div>
 </section>
 
-<section id="v-fidelite">
-  <div class="loyal">
-    <img src="img/logo-blanc.png" alt="">
-    <h2 id="lt">Ma carte fidélité</h2>
-    <p id="ls">9 cafés achetés, le 10e est offert.</p>
-    <div class="stamps" id="stamps"></div>
-  </div>
-  <div class="pad" style="padding-top:4px;display:grid;gap:10px">
-    <button class="btn" id="add">Le serveur valide un café</button>
-    <p class="msg">Montre ton écran au comptoir : le serveur tape le code du jour.</p>
-    <button class="btn o" id="undo">Annuler le dernier tampon</button>
-  </div>
-  <p class="sample">La carte est gardée sur ce téléphone.</p>
-</section>
 
 <section id="v-infos">
   <div class="pad"><h2>Infos pratiques</h2><p class="rintro">Quand venir, ce qu'on y fait, comment nous joindre.</p></div>
@@ -1064,7 +1039,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     </div>
   </div>
 </section>
-<footer class="pied" id="ou"><div class="pfiche"><p class="pcote">KODAS · café bibliothèque</p><div class="pcarte"><span class="pload" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>La carte arrive…</span><iframe onload="this.parentNode.classList.add('ok')" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3209.449718179137!2d10.7510059!3d36.4466867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x130299d6613ef661%3A0x70e60b9129595bf4!2sKODAS%20caf%C3%A9%20biblioth%C3%A8que!5e0!3m2!1sfr!2stn!4v1797673957439!5m2!1sfr!2stn" title="Kodas sur Google Maps" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><a class="pjour" href="#infos"><span id="pJour"></span><b>Horaires et infos →</b></a></div><div class="pact"><a class="pgo" href="https://www.google.com/maps/dir/?api=1&amp;destination=KODAS%20caf%C3%A9%20biblioth%C3%A8que&amp;destination_place_id=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Y aller</a><a class="pavis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span aria-hidden="true">★</span>Laisser un avis</a></div><fieldset class="theme" id="theme"><legend>Thème</legend><span><i aria-hidden="true"></i><label><input type="radio" name="theme" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Clair</label><label><input type="radio" name="theme" value="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Sombre</label><label><input type="radio" name="theme" value=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>Auto</label></span></fieldset><nav aria-label="Pied de page"><!-- Fidélité en pause : la page #fidelite existe toujours, juste plus de lien --><!-- <a href="#fidelite">Fidélité</a> --></nav></footer>
+<footer class="pied" id="ou"><div class="pfiche"><p class="pcote">KODAS · café bibliothèque</p><div class="pcarte"><span class="pload" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>La carte arrive…</span><iframe onload="this.parentNode.classList.add('ok')" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3209.449718179137!2d10.7510059!3d36.4466867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x130299d6613ef661%3A0x70e60b9129595bf4!2sKODAS%20caf%C3%A9%20biblioth%C3%A8que!5e0!3m2!1sfr!2stn!4v1797673957439!5m2!1sfr!2stn" title="Kodas sur Google Maps" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><a class="pjour" href="#infos"><span id="pJour"></span><b>Horaires et infos →</b></a></div><div class="pact"><a class="pgo" href="https://www.google.com/maps/dir/?api=1&amp;destination=KODAS%20caf%C3%A9%20biblioth%C3%A8que&amp;destination_place_id=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Y aller</a><a class="pavis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span aria-hidden="true">★</span>Laisser un avis</a></div><fieldset class="theme" id="theme"><legend>Thème</legend><span><i aria-hidden="true"></i><label><input type="radio" name="theme" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Clair</label><label><input type="radio" name="theme" value="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Sombre</label><label><input type="radio" name="theme" value=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>Auto</label></span></fieldset><nav aria-label="Pied de page"><!-- <a href="#fidelite">Fidélité</a> --></nav></footer>
 <div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="noir"></div><div class="etoiles"></div><span class="flotte" style="--x:5%;--t:56px;--r:90s" data-v=".35" data-o="0"><svg viewBox="0 0 24 24"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></span><span class="flotte" style="--x:84%;--t:64px;--r:120s" data-v=".22" data-o=".4"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></span><span class="flotte" style="--x:74%;--t:44px;--r:70s" data-v=".5" data-o=".7"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H5zM3 18h18"/></svg></span><span class="flotte" style="--x:14%;--t:30px;--r:40s" data-v=".6" data-o=".55"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><span class="flotte" style="--x:90%;--t:34px;--r:50s" data-v=".42" data-o=".15"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/></svg></span><span class="flotte" style="--x:28%;--t:22px;--r:30s" data-v=".75" data-o=".85"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span class="flotte" style="--x:64%;--t:18px;--r:25s" data-v=".9" data-o=".3"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><span class="flotte" style="--x:46%;--t:80px;--r:160s" data-v=".12" data-o=".95"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/></svg></span><div class="halo"></div></div></div>
 <div id="nuit" aria-hidden="true"></div>
 <div id="compteur" aria-hidden="true"><i></i><b></b><span></span></div>
@@ -1320,13 +1295,6 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
     <p class="fferme" id="oClosed" hidden></p>
     <button type="button" class="btn g" id="oSend">Envoyer au comptoir</button>
   </div>
-</div></div>
-<div class="dlg" id="dlg"><div>
-  <h3>Code du serveur</h3>
-  <label>Code du jour<input id="code" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></label>
-  <p class="msg" id="cmsg" aria-live="polite"></p>
-  <button class="btn g" id="ok">Valider le tampon</button>
-  <button class="btn o" id="ko">Annuler</button>
 </div></div>
 
 <script src="config.js"></script>
@@ -1686,31 +1654,7 @@ $('send').addEventListener('click',async()=>{
 });
 $('f').addEventListener('submit',e=>e.preventDefault());
 
-const KEY='kodas-fidelite';
-let st={n:0,gifts:0};
-try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const cup='<svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></svg>';
-const drawCard=()=>{
-  $('stamps').innerHTML=Array.from({length:10},(_,i)=>i<st.n?`<i class="f">${cup}</i>`:i===9?'<i class="gift">Offert</i>':`<i>${i+1}</i>`).join('');
-  const left=9-st.n;
-  $('ls').textContent=st.n>=9?'Ton prochain café est offert ! Montre cet écran au comptoir.':`Encore ${left} café${left>1?'s':''} et le 10e est offert.`+(st.gifts?` Déjà ${st.gifts} café${st.gifts>1?'s':''} offert${st.gifts>1?'s':''}.`:'');
-  $('add').textContent=st.n>=9?'Le serveur valide le café offert':'Le serveur valide un café';
-};
-drawCard();
-let CODE='2027',IG='kodas_biblio';
-$('add').addEventListener('click',()=>{$('code').value='';$('cmsg').textContent='';$('dlg').classList.add('on');$('code').focus()});
-$('ko').addEventListener('click',()=>$('dlg').classList.remove('on'));
-const checkCode=async c=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return c===CODE;const hd={apikey:C.key,'Content-Type':'application/json'};if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;
-  try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/verifier_code_fidelite',{method:'POST',headers:hd,body:JSON.stringify({code:c})});return r.ok&&(await r.json())===true}catch(e){return null}};
-$('ok').addEventListener('click',async()=>{
-  $('ok').disabled=true;$('cmsg').textContent='Vérification…';const good=await checkCode($('code').value.trim());$('ok').disabled=false;
-  if(good===null){$('cmsg').textContent='Pas de connexion internet. Réessaie.';return}
-  if(!good){$('cmsg').textContent='Code incorrect. Demande au serveur.';return}
-  if(st.n>=9){st.n=0;st.gifts++}else st.n++;
-  save();drawCard();$('dlg').classList.remove('on');
-});
-$('undo').addEventListener('click',()=>{if(st.n>0){st.n--;save();drawCard()}});
+let IG='kodas_biblio';
 
 let SET={};
 const NOMS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -1756,7 +1700,6 @@ const apply=D=>{
   if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
   window.heroAnim&&heroAnim();
   if(SET.hero_photo&&$('heroImg').getAttribute('src')!==ph(SET.hero_photo))$('heroImg').src=ph(SET.hero_photo);
-  if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igTxt').textContent='@'+IG}
   if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
   /* icône d'un bloc Infos d'après son titre (sinon : un livre) */
@@ -1783,7 +1726,7 @@ load();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-const V=['accueil','carte','reserver','fidelite','infos'];
+const V=['accueil','carte','reserver','infos'];
 const route=()=>{
   const h0=location.hash.slice(1),h=h0==='menu'||h0==='petit-dej'?'carte':h0;const v=V.includes(h)?h:'accueil';
   /* #petit-dej (bouton de l'accueil) : La carte, sur l'onglet Petit-déj */

@@ -100,7 +100,6 @@ create table if not exists public.settings (
   hero_photo text,
   instagram text,                      -- sans @, ex. 'kodas_biblio'
   reservation_types text,              -- séparés par des virgules
-  fidelity_code text,                  -- code que le serveur tape pour un tampon
   updated_at timestamptz not null default now()
 );
 

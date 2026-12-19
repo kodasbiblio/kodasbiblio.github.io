@@ -27,7 +27,7 @@ async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY)TODAY=d
-  try{await Promise.all([loadStock(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
+  try{await Promise.all([loadStock(),loadMsgs()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
   S.ready=true;render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
@@ -138,7 +138,6 @@ async function accept(m,t){const patch={status:'read',order_status:'preparing',d
 /* commande de l'app : l'équipe l'accepte (→ table, « En préparation » chez le client), puis « Prête » ; ou la refuse */
 const knownTable=d=>{if(d.mode!=='sur place')return null;const n=String(d.table||'').trim().toLowerCase();if(!n)return null;
   return tables().find(t=>t.toLowerCase()===n)||tables().find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||null};
-async function loadCode(){try{const {data}=await sb.rpc('code_du_jour');const e=$('eqCode');if(e)e.textContent=data?'🎟 '+data:''}catch(e){}}
 /* refuser : dialogue aux couleurs de l'admin, avec un mot facultatif que le client lit sur son téléphone */
 function refuseDlg(m){if(!m)return;let dl=$('refDlg');
   if(!dl){$('eq').insertAdjacentHTML('beforeend',`<dialog class="rdlg" id="refDlg"><form method="dialog"><h2>Refuser la commande ?</h2><p class="note" id="refWho"></p>

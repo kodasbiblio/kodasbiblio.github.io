@@ -14,9 +14,9 @@ insert into public.hours (dow, opens, closes, closed) values
  (4,'09:30','22:00',false),(5,'09:30','22:00',false),(6,'09:30','22:00',false)
 on conflict (dow) do nothing;
 
-insert into public.settings (id, hero_title, hero_highlight, hero_subtitle, hero_photo, instagram, reservation_types, fidelity_code) values
+insert into public.settings (id, hero_title, hero_highlight, hero_subtitle, hero_photo, instagram, reservation_types) values
  (1, 'Café, livres', '& coworking', 'Ton coin pour lire, bosser et bien manger.', 'img/hero.webp', 'kodas_biblio',
-  'Une table, Un match, Du coworking, Un anniversaire', '2027')
+  'Une table, Un match, Du coworking, Un anniversaire')
 on conflict (id) do nothing;
 
 insert into public.infos (title, body, position) values

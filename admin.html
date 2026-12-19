@@ -24,7 +24,6 @@ h1,h2,h3{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;m
 h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
-.eqcode{background:var(--y);color:var(--g);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}.eqcode:empty{display:none}
 .acbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--y);border:2px solid var(--hd)}
 .acsync{font-size:12px;color:var(--mut)}
 .acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -265,7 +264,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 </head>
 <body>
 <div class="app">
-<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><span class="eqcode" id="eqCode" title="Code fidélité du jour"></span><button class="acbtn" id="acBtn" popovertarget="acct" aria-label="Mon compte" hidden><i class="dot" id="eqDot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button></header>
+<header><span class="logo" role="img" aria-label="Kodas Biblio"></span><b>TEAM</b><button class="acbtn" id="acBtn" popovertarget="acct" aria-label="Mon compte" hidden><i class="dot" id="eqDot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button></header>
 <div id="acct" class="acct" popover>
   <div class="ach"><span class="av" id="acAv" aria-hidden="true"></span><div class="acid"><button class="eqwho" id="eqWho" aria-label="Changer le prénom">Qui es-tu ?</button><span id="acEm"></span><span class="acsync" id="eqSync">Connexion…</span></div></div>
   <a href="./" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Voir l'app</a>
@@ -358,10 +357,9 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
       <button class="btn" data-save>Enregistrer</button>
     </div>
     <div class="card">
-      <h3>Réservation, Instagram, fidélité</h3>
+      <h3>Réservation, Instagram</h3>
       <label>Types de réservation (séparés par des virgules)<input id="rT"></label>
       <label>Compte Instagram (sans @)<input id="ig"></label>
-      <p class="msg">Code fidélité : il change tout seul chaque jour. L'équipe le voit en haut de l'app (pastille jaune 🎟).</p>
       <label>Tables de l'équipe (une par ligne)<textarea id="tb" style="min-height:140px"></textarea></label>
       <button class="btn" data-save>Enregistrer</button>
     </div>
