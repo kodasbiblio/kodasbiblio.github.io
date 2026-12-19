@@ -457,7 +457,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 /* recherche : un lien discret à droite du titre ; en mode recherche, un champ au libellé posé sur le cadre */
 .csbtn{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0;border:0;background:none;color:var(--encre);font:600 16px var(--texte)}
 .csbtn,.tile .tn,.cnav button{transition:color .2s}
-.csbtn:hover{color:var(--jaune)}
+.csbtn:hover{color:var(--lien)}
 .csbtn svg,.cfield svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .cfield{display:none;position:relative;width:min(420px,100%);border:1.5px solid var(--trait);border-radius:12px}
 .cfield:focus-within{border-color:var(--jaune)}
@@ -525,18 +525,18 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .tile .ci{display:grid;place-items:center;width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;background:var(--vert);color:var(--jaune);font:800 34px var(--titre)}
 .tile .ci svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tile .ci svg .f{fill:currentColor;stroke:none}
-.tile:hover .tn{color:var(--jaune)}
+.tile:hover .tn{color:var(--lien)}
 /* bouton retour : texte simple, pas le style du grand titre */
 .cret{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--encre);font:500 16px/1.2 var(--texte)}
 .cret span{transition:transform .2s}
-.cret:hover{color:var(--jaune)}.cret:hover span{transform:translateX(-4px)}
+.cret:hover{color:var(--lien)}.cret:hover span{transform:translateX(-4px)}
 .cdet>h3{padding:0 16px;font-size:32px;font-weight:800}
 .cdet>.bn,.bl>.bn,.pdjv>.bn{margin:2px 16px 8px;color:var(--doux);font-size:14px}
 .pdj2{animation:pin .3s cubic-bezier(.2,.8,.2,1)}.pdjr{animation:pout .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes pin{from{opacity:0;translate:28px 0}}@keyframes pout{from{opacity:0;translate:-28px 0}}
 @media(prefers-reduced-motion:reduce){.pdj2,.pdjr{animation:none}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
-.pback:hover{color:var(--jaune)}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
+.pback:hover{color:var(--lien)}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
 .btn.pfin{width:auto;margin:20px 16px 0}
 @media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}}
 .pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
@@ -558,7 +558,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   .cnav h3:not(:first-child){margin-top:26px}
   .cnav button{display:block;width:100%;padding:7px 0;border:0;background:none;color:var(--doux);font-size:16px;text-align:start}
   .cnav button[aria-current=true]{color:var(--encre)}
-  .cnav button:hover{color:var(--jaune)}
+  .cnav button:hover{color:var(--lien)}
   .cnav button[aria-current=true]{font-weight:700}
   .ctabs,.cgrp{margin-inline:0}
   .cgrp{margin-bottom:48px}
