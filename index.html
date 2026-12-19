@@ -698,7 +698,10 @@ html:has(#cart.on){overflow:hidden}
 /* au-dessus du bloc jaune « On se suit ? » : la barre passe en vert pour rester visible */
 body.surjaune .cartbar button{background:var(--vert);color:var(--jaune)}
 body.surjaune .cartbar .cbt{color:var(--jaune)}
-.cartbar button>span:first-child{flex:1;text-align:start}
+.cartbar button>span:first-child{flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis}
+/* toujours sur une ligne, même à 2 chiffres (« 12 articles », « 124,5 DT ») ; sur petit téléphone on garde l'essentiel : nombre, table, total */
+.cartbar button>span{white-space:nowrap}
+@media(max-width:400px){.cartbar .cbl{display:none}}
 .cartbar .cbt{transition:color .45s ease;padding:1px 7px;border:2px solid currentColor;border-radius:4px;transform:rotate(-4deg);color:var(--vert);font:800 13px var(--titre)}
 .cartbar .cbt[hidden]{display:none}
 .cartbar #cbT::after{content:" ↑"}
@@ -1273,7 +1276,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
 </div>
 
 
-<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span>Ta commande · <span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
+<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span><span class="cbl">Ta commande · </span><span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
 <div class="dlg" id="cart"><div class="papier" role="dialog" aria-label="Ta commande">
   <span class="poignee" aria-hidden="true"></span>
   <div class="fhd"><h3>Ta commande</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
