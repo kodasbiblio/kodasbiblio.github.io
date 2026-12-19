@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#163026">
 <script>try{const t=localStorage.getItem('kodas-admin-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--g:#163026;--g2:#1f4436;--y:#f5c518;--cr:light-dark(#f6efe2,#0f1813);--card:light-dark(#fff,#18251e);--ink:light-dark(#163026,#eef2ec);--mut:light-dark(#5a6b63,#9db0a5);--line:light-dark(#e6dcc8,#2a3a31);--red:light-dark(#b3261e,#ff7a6b);--gt:light-dark(var(--g),#9fd3b6)} /* --gt : vert pour texte/traits sur fond carte (lisible en sombre) */
+:root{color-scheme:light dark;--g:#163026;--g2:#1f4436;--y:#f5c518;--cr:light-dark(#f6efe2,#0f1813);--card:light-dark(#fff,#18251e);--ink:light-dark(#163026,#eef2ec);--mut:light-dark(#5a6b63,#9db0a5);--line:light-dark(#e6dcc8,#2a3a31);--red:light-dark(#b3261e,#ff7a6b);--gt:light-dark(var(--g),#9fd3b6);--hd:light-dark(color-mix(in oklab,color-mix(in oklch,var(--y) 78%,var(--g)) 24%,white),var(--g));--onhd:light-dark(var(--g),#fff)} /* --hd/--onhd : header comme sur le site (crème-jaune en clair, vert en sombre) */ /* --gt : vert pour texte/traits sur fond carte (lisible en sombre) */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
@@ -25,7 +25,7 @@ h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
 .eqcode{background:var(--y);color:var(--g);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}.eqcode:empty{display:none}
-.acbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--y);border:2px solid var(--g)}
+.acbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--y);border:2px solid var(--hd)}
 .acsync{font-size:12px;color:var(--mut)}
 .acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .acct{inset:auto;top:calc(58px + env(safe-area-inset-top,0px));right:12px;margin:0;width:min(280px,calc(100vw - 24px));padding:6px;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002,0 18px 40px -14px #0006;animation:acIn .18s ease}
@@ -47,9 +47,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .acct .acout{color:var(--red);margin-top:4px}.acct .acout svg{color:var(--red)}
 @media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
-header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));min-height:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;/* hauteur fixe : l'icône compte (40px) qui apparaît ne la change plus */position:sticky;top:0;z-index:5}
-.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{margin-right:auto;/* pousse code + compte à droite, même avant que le code arrive */font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
-header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+header{background:var(--hd);color:var(--onhd);display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));min-height:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;/* hauteur fixe : l'icône compte (40px) qui apparaît ne la change plus */position:sticky;top:0;z-index:5}
+.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:var(--onhd);-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{margin-right:auto;color:light-dark(var(--g),var(--y))!important;/* pousse code + compte à droite, même avant que le code arrive */font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
+header button{background:none;border:1px solid color-mix(in oklab,var(--onhd) 33%,transparent);color:var(--onhd);border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
 .list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
 .list svg{width:28px;height:28px;margin-bottom:auto;padding:6px;box-sizing:content-box;border-radius:10px;background:light-dark(#eef3ef,#203329);fill:none;stroke:var(--gt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -143,6 +143,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .eq .tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:96px;padding:12px;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
 .eq .tbl .n{font-weight:600;font-size:17px}.tbl .s{font-size:13px;color:var(--mut)}
+[data-tren]{outline:0;cursor:text;border-radius:6px}[data-tren]:focus{box-shadow:0 0 0 2px var(--gt)}
 #tName{border-radius:8px;padding:0 4px;margin-inline-start:-4px!important;outline:0;cursor:text}/* nom de table modifiable */
 .eq .tables.editing .tbl{position:relative;overflow:hidden}
 .eq .tact{display:flex;justify-content:space-between;align-items:center;margin:8px -6px -6px}

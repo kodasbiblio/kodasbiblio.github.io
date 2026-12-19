@@ -83,7 +83,7 @@ V.tables=()=>{
 const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
 const tTile=t=>{const p=S.tDel[t],n=`<span class="n">${esc(t)}</span>`;
   return p?`<div class="tbl del" data-name="${esc(t)}" style="--d:${left(p)-DEL_MS}ms">${n}<button class="tundo" data-tundo="${esc(t)}">Annuler <b>${Math.ceil(left(p)/1000)}s</b></button></div>`
-  :`<div class="tbl" data-name="${esc(t)}">${n}<div class="tact"><span class="tmove" data-tmove title="Glisser pour déplacer" aria-label="Déplacer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><button class="tbin" data-tdel="${esc(t)}" aria-label="Supprimer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div></div>`};
+  :`<div class="tbl" data-name="${esc(t)}"><span class="n" data-tren="${esc(t)}" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer">${esc(t)}</span><div class="tact"><span class="tmove" data-tmove title="Glisser pour déplacer" aria-label="Déplacer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><button class="tbin" data-tdel="${esc(t)}" aria-label="Supprimer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div></div>`};
 function delTable(t){
   if(openOrders().some(o=>o.table===t)){toast(t+' a une commande ouverte : encaisse-la d\'abord');return}
   if(tables().filter(x=>!S.tDel[x]).length<2){toast('Garde au moins une table');return}
@@ -249,7 +249,7 @@ function stockSheet(id){
 // ---------- rendu ----------
 function render(){
   nav();if(S.tab==='gestion'||S.dragging)return; // pas de re-rendu en plein glisser
-  const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
+  const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&(/INPUT|TEXTAREA/.test(a.tagName)||a.isContentEditable)&&a.type!=='checkbox'&&a.type!=='date')return;
   $('eqView').dataset.tab=S.tab;
   /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
   if(!S.ready){$('eqView').innerHTML=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
@@ -316,13 +316,14 @@ function bind(){
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
   root.addEventListener('input',e=>{if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
-  root.addEventListener('keydown',e=>{if(e.target.id==='tName'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-  root.addEventListener('focusout',async e=>{if(e.target.id!=='tName')return;const h=e.target,old=S.open,n=h.textContent.replace(/\s+/g,' ').trim();
+  const isName=t=>t.id==='tName'||t.dataset?.tren!==undefined; // titre du panneau ou nom d'une tuile en mode édition
+  root.addEventListener('keydown',e=>{if(isName(e.target)&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  root.addEventListener('focusout',async e=>{if(!isName(e.target))return;const h=e.target,old=h.id==='tName'?S.open:h.dataset.tren,n=h.textContent.replace(/\s+/g,' ').trim();
     const undo=()=>{h.textContent=old;const x=tile(old)?.querySelector('.n');if(x)x.textContent=old};
     if(!old||!n||n===old){undo();return}
     if(tables().includes(n)){toast(n+' existe déjà');undo();return}
     try{await CTX.setTables(tables().map(t=>t===old?n:t));
-      const cur=openOrders().find(o=>o.table===old);S.open=n;if(S.cart)S.cart.table=n;
+      const cur=openOrders().find(o=>o.table===old);if(S.open===old){S.open=n;if(S.cart)S.cart.table=n}
       if(cur)await store.saveOrder({...cur,table:n});else render();
       markSel();toast('Renommée en '+n)}catch(er){undo();writeErr(er)}});
   root.addEventListener('change',e=>{
