@@ -260,6 +260,8 @@ function bind(){
     if(d.table!==undefined){openTable(d.table);return}
     if(b.id==='tEdit'){editTables();return}
     if(b.id==='tAdd'){$('tList').insertAdjacentHTML('beforeend',tRow(''));$('tList').lastElementChild.querySelector('input').focus();return}
+    if(d.tup!==undefined){const r=b.closest('.row');r.previousElementSibling?.before(r);return}
+    if(d.tdown!==undefined){const r=b.closest('.row');r.nextElementSibling?.after(r);return}
     if(d.tdel!==undefined){b.closest('.row').remove();return}
     if(b.id==='tSave'){const L=[...new Set([...$('tList').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean))];if(!L.length){toast('Garde au moins une table');return}
       try{await CTX.setTables(L);closeEq();render();toast('Tables enregistrées')}catch(er){writeErr(er)}return}
@@ -298,10 +300,10 @@ function bind(){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
 }
 /* tables du café (patron) : ajouter, renommer, supprimer — enregistré dans Réglages (settings.tables) */
-const tRow=t=>`<div class="row"><input class="grow" value="${esc(t)}" placeholder="Ex. Table 7, Terrasse"><button class="x" data-tdel aria-label="Supprimer">✕</button></div>`;
+const tRow=t=>`<div class="row"><input class="grow" value="${esc(t)}" placeholder="Ex. Table 7, Terrasse"><button class="x" data-tup aria-label="Monter">↑</button><button class="x" data-tdown aria-label="Descendre">↓</button><button class="x" data-tdel aria-label="Supprimer">✕</button></div>`;
 function editTables(){
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Tables du café</h2><button class="x" id="closeS">✕ Fermer</button></div>
-  <p class="note">Touche un nom pour le modifier, ✕ pour supprimer. Les clients choisissent parmi ces tables.</p>
+  <p class="note">Touche un nom pour le modifier, ↑ ↓ pour changer l'ordre, ✕ pour supprimer. Les clients choisissent parmi ces tables.</p>
   <div class="card" id="tList">${tables().map(tRow).join('')}</div>
   <div class="btns" style="margin-top:12px"><button id="tAdd">+ Ajouter une table</button><button class="pri" id="tSave">Enregistrer</button></div>`;
   $('eqSheet').classList.add('on');
