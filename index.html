@@ -766,7 +766,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   #nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:var(--trait-entete);transform:scaleX(0);transition:transform .2s ease}
   /* survol : jaune seulement en mode sombre (illisible sur le fond pâle du mode clair) ; en clair, vert plein + trait qui se déroule */
   #nav a:hover,#nav a[aria-current=page]:hover{color:light-dark(var(--sur-entete),var(--jaune))}
-  #nav a:hover::after{transform:none}
+
   #nav a[aria-current=page]{color:var(--sur-entete);font-weight:600}
   /* onglet actif : barre jaune collée au bord du header, en bas quand il est en haut de l'écran */
   #nav a[aria-current=page]::after{left:0;right:0;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--jaune);transform:none}
