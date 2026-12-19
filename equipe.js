@@ -30,13 +30,13 @@ const store={
 async function loadOrders(){S.orders=(await chk(sb.from('orders').select('data').eq('day',TODAY))).map(r=>r.data)}
 async function loadStock(){const o={};(await chk(sb.from('stock').select('id,data'))).forEach(r=>o[r.id]=r.data);S.stock=o}
 async function loadDay(){const r=await chk(sb.from('days').select('data').eq('day',TODAY));S.day=r[0]?.data||null}
-async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge();if(S.ready)autoTables()}
+async function loadMsgs(){S.msgs=await chk(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200));badge()}
 async function loadCaisse(){S.caisseOrders=S.caisseDay===TODAY?null:(await chk(sb.from('orders').select('data').eq('day',S.caisseDay))).map(r=>r.data);render()}
 const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.background=c}};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY){TODAY=d;S.caisseDay=d}
   try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
-  S.ready=true;render();autoTables();
+  S.ready=true;render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
@@ -124,6 +124,11 @@ const KIND={reservation:'Réservation',message:'Message',commande:'Commande'};
 const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='216'+d;return d};
 const when=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/60000);return m<60?ago(+d):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const pushState=()=>!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)?'none':Notification.permission==='granted'&&ls.get('push',false)?'on':Notification.permission==='denied'?'denied':'off';
+/* commande de l'app : Accepter / Refuser, puis Prête ; le client voit chaque étape sur son téléphone */
+const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'sent');
+  return st==='sent'?`<div class="btns" style="margin-bottom:8px"><button class="acc" data-macc="${m.id}">Accepter${knownTable(d)?' · '+esc(knownTable(d)):''}</button><button class="dan" data-mref="${m.id}">Refuser</button></div>`
+  :st==='preparing'?`<p class="note">En préparation${d.order_id?' · ajoutée à la caisse':''}</p><button class="acc" data-mready="${m.id}" style="width:100%;margin-bottom:8px">Prête ✓</button>`
+  :`<p class="note">${st==='ready'?'✓ Prête, le client est prévenu':'Refusée, le client est prévenu'}</p>`};
 V.messages=()=>{
   const ps=pushState();
   const list=S.msgF==='new'?S.msgs.filter(m=>m.status!=='done'):S.msgs;
@@ -133,7 +138,7 @@ V.messages=()=>{
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
-      ${m.kind==='commande'?(d.order_id?'<p class="note">✓ Ajoutée à la caisse</p>':`<button class="acc" data-mcaisse="${m.id}" style="width:100%;margin-bottom:8px">Ajouter à la caisse</button>`):''}
+      ${m.kind==='commande'?ordAct(m):''}
       <div class="btns">${wa?`<a class="ebtn wa" data-mread="${m.id}" href="https://wa.me/${wa}?text=${encodeURIComponent('Bonjour '+first+', ici Kodas Biblio ! ')}" target="_blank" rel="noopener">WhatsApp</a><a class="ebtn" data-mread="${m.id}" href="tel:${esc(m.phone)}">Appeler</a>`:''}
       ${m.status!=='done'?`<button class="pri" data-mst="done" data-mid="${m.id}">Traité ✓</button>`:`<button data-mst="read" data-mid="${m.id}">Remettre à traiter</button>`}
       <button class="dan" data-mdel="${m.id}">Supprimer</button></div></div>`};
@@ -145,14 +150,14 @@ V.messages=()=>{
 function guessTable(d){const T=tables();if(d.mode!=='sur place')return T.find(t=>/emport/i.test(t))||'À emporter';const n=String(d.table||'').trim();if(!n)return T[0];return T.find(t=>t.toLowerCase()===n.toLowerCase())||T.find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||T[0]}
 function caisseSheet(m){
   const d=m.data||{},T=[...new Set([...tables(),'À emporter'])],g=guessTable(d);
-  $('eqSheetIn').innerHTML=`<h2>Ajouter à la caisse</h2><p class="note">Commande de ${esc(m.name||'client')} · ${fmt(d.total)}</p>
+  $('eqSheetIn').innerHTML=`<h2>Accepter la commande</h2><p class="note">Commande de ${esc(m.name||'client')} · ${fmt(d.total)}</p>
   <label class="note">Table</label><select id="mcT">${T.map(t=>`<option ${t===g?'selected':''}>${esc(t)}</option>`).join('')}</select>
   <p class="note" style="margin-top:8px">Si la table a déjà une commande ouverte, les articles s'ajoutent dessus.</p>
-  <div class="btns" style="margin-top:14px"><button class="pri" id="mcOk">Ajouter</button><button id="mcNo">Fermer</button></div>`;
+  <div class="btns" style="margin-top:14px"><button class="pri" id="mcOk">Accepter</button><button id="mcNo">Fermer</button></div>`;
   $('eqSheet').classList.add('on');
   $('mcNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('mcOk').onclick=async()=>{
-    try{await addToTable(m,$('mcT').value);$('eqSheet').classList.remove('on');toast('Ajoutée à '+$('mcT').value);render()}catch(e){writeErr(e)}
+    try{await addToTable(m,$('mcT').value);$('eqSheet').classList.remove('on');toast('Acceptée · ajoutée à '+$('mcT').value);render()}catch(e){writeErr(e)}
   };
 }
 /* commande de l'app → articles sur la table (ouverte ou nouvelle) */
@@ -163,19 +168,13 @@ async function addToTable(m,t){
       const mi=M.find(x=>x.name===n||x.name===flat)||M.find(x=>x.price===p&&(n.endsWith(x.short)||flat.endsWith(x.name)));
       const id=mi?mi.id:'client-'+n,ex=o.items.find(i=>i.id===id);ex?ex.qty+=q:o.items.push({id,name:mi?mi.name:n,price:mi?mi.price:p,qty:q})});
     const note=[d.note,'App : '+(m.name||'client')+(m.phone?' '+m.phone:'')].filter(Boolean).join(' · ');o.note=o.note?o.note+' · '+note:note;
-    await store.saveOrder(o);await chk(sb.from('messages').update({status:'done',data:{...d,order_id:o.id}}).eq('id',m.id));
-    const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],status:'done',data:{...d,order_id:o.id}};
+    await store.saveOrder(o);const patch={status:'read',order_status:'preparing',data:{...d,order_id:o.id}};await chk(sb.from('messages').update(patch).eq('id',m.id));
+    const k=S.msgs.findIndex(x=>x.id===m.id);if(k>=0)S.msgs[k]={...S.msgs[k],...patch};
     badge();
 }
-/* sur place + table connue → ajoutée toute seule. Le premier appareil qui « réserve » le message (new → read) s'en charge,
-   les autres voient 0 ligne modifiée et ne font rien : pas de doublon même avec plusieurs téléphones ouverts */
+/* commande de l'app : l'équipe l'accepte (→ table, « En préparation » chez le client), puis « Prête » ; ou la refuse */
 const knownTable=d=>{if(d.mode!=='sur place')return null;const n=String(d.table||'').trim().toLowerCase();if(!n)return null;
   return tables().find(t=>t.toLowerCase()===n)||tables().find(t=>(t.match(/\d+/)||[])[0]===n.replace(/\D/g,''))||null};
-async function autoTables(){if(!S.ready||!CTX.dataReady?.())return; // tables et carte de l'admin chargées, sinon « Table 1 » par défaut ferait de faux rapprochements
-  for(const m of S.msgs){const d=m.data||{},t=m.kind==='commande'&&m.status==='new'&&!d.order_id&&Date.now()-new Date(m.created_at)<12*36e5&&knownTable(d);if(!t)continue;
-    try{const got=await chk(sb.from('messages').update({status:'read'}).eq('id',m.id).eq('status','new').select('id'));if(!got.length)continue;
-      await addToTable(m,t);toast('Commande de '+(m.name||'client')+' ajoutée à '+t);render()}catch(e){console.warn(e)}}
-}
 async function loadCode(){try{const {data}=await sb.rpc('code_du_jour');const e=$('eqCode');if(e)e.textContent=data?'🎟 '+data:''}catch(e){}}
 async function setMsg(id,patch){const k=S.msgs.findIndex(m=>m.id==id);try{await chk(sb.from('messages').update(patch).eq('id',id));if(k>=0)S.msgs[k]={...S.msgs[k],...patch};badge();render()}catch(e){writeErr(e)}}
 let actx;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch{}}
@@ -339,7 +338,10 @@ function bind(){
     if(d.deldep!==undefined){const v=structuredClone(dayData());v.dep.splice(+d.deldep,1);store.saveDay(v).catch(writeErr);return}
     if(b.id==='copyZ'){copyZ();return}
     if(d.mf){S.msgF=d.mf;render();return}
-    if(d.mcaisse){const m=S.msgs.find(x=>x.id==d.mcaisse);if(m)caisseSheet(m);return}
+    if(d.macc){const m=S.msgs.find(x=>x.id==d.macc);if(!m)return;const t=knownTable(m.data||{});if(!t){caisseSheet(m);return} // table inconnue ou à emporter : on choisit
+      b.disabled=true;try{await addToTable(m,t);toast('Acceptée · ajoutée à '+t);render()}catch(er){b.disabled=false;writeErr(er)}return}
+    if(d.mready){setMsg(d.mready,{order_status:'ready',status:'done'});toast('Le client voit « Prête »');return}
+    if(d.mref){if(confirm('Refuser cette commande ? Le client verra un message lui proposant de passer au comptoir.'))setMsg(d.mref,{order_status:'refused',status:'done'});return}
     if(d.mst){setMsg(d.mid,{status:d.mst});return}
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}
@@ -388,6 +390,6 @@ return {
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
   pre(staffOnly){CTX={staffOnly};if(staffOnly&&S.tab==='gestion')S.tab='tables';$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
-  refresh:()=>{render();autoTables()},close:closeEq,go:t=>setTab(t)
+  refresh:()=>render(),close:closeEq,go:t=>setTab(t)
 };
 })();

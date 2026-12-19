@@ -448,6 +448,12 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .hl:active .hp,.hall:active{background:var(--vert);color:var(--creme)}
 .hab :focus-visible{outline:2px solid var(--vert);outline-offset:3px;border-radius:6px}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
+.suivi{display:grid;gap:10px;padding:2px 0 14px;margin-bottom:4px;border-bottom:1px dashed var(--trait)}
+.setp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;list-style:none;font:700 11px var(--texte);letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
+.setp li{padding-top:8px;border-top:3px solid var(--trait)}.setp li.ok{border-color:var(--encre);color:var(--encre)}
+.setp li.on{animation:sPulse 1.6s ease-in-out infinite}@keyframes sPulse{50%{border-color:var(--trait)}}@media(prefers-reduced-motion:reduce){.setp li.on{animation:none}}
+.suivi p{margin:0;font-size:17px;font-weight:600;color:var(--encre)}
+.sok{justify-self:start;min-height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--encre);background:none;color:var(--encre);font-weight:600;cursor:pointer}
 #cLines .hab{margin:14px 0 0;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:1px dashed var(--trait);color:var(--encre)}
 .rep button{flex:none;min-height:44px;padding:8px 18px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:var(--encre);font-weight:600}
 .bl{padding:26px 0 4px}
@@ -1345,7 +1351,18 @@ const WA='21654116928';
 let OPEN=true,OPENTXT='';
 let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:30','22:00'],[5,'09:30','22:00'],[6,'09:30','22:00']];
 const closedDow=()=>HRS.filter(h=>!h[1]).map(h=>h[0]);
-const sendMsg=async m=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return false;const hd={apikey:C.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;try{const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(m)});return r.ok}catch(e){return false}};
+const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return null;const hd={apikey:C.key,'Content-Type':'application/json'};if(p==='messages')hd.Prefer='return=minimal';if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{method:'POST',headers:hd,body:JSON.stringify(b)})};
+const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}catch(e){return false}};
+/* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
+const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
+const suivi=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return v&&Date.now()-v.at<6*36e5?v:null}catch(e){return null}};
+const setSuivi=v=>{try{v?localStorage.setItem(SUIVI_K,JSON.stringify(v)):localStorage.removeItem(SUIVI_K)}catch(e){}drawCart()};
+const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
+const suiviTxt=v=>({sent:'Envoyée au comptoir, on la regarde tout de suite.',preparing:'C\'est parti, on prépare ta commande.',ready:v.sp?'Ta commande est prête, on te l\'apporte.':'Ta commande est prête, passe la récupérer au comptoir.',
+  refused:'Désolé, on ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
+const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st);return `<div class="suivi${v.st==='refused'?' non':''}" role="status" aria-live="polite">${v.st==='refused'?'':`<ol class="setp">${ETAPES.map(([e,l],i)=>`<li class="${i<=k?'ok':''}${i===k&&!FINI.includes(e)?' on':''}">${l}</li>`).join('')}</ol>`}<p>${suiviTxt(v)}</p>${FINI.includes(v.st)?'<button type="button" class="sok" id="sOk">OK</button>':''}</div>`};
+const suiviTick=async()=>{const v=suivi();if(!v||FINI.includes(v.st)||document.hidden)return;
+  try{const r=await sbPost('rpc/suivi_commande',{t:v.t});if(!r?.ok)return;const st=await r.json();if(st&&st!==v.st){setSuivi({...v,st});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 
@@ -1359,7 +1376,7 @@ const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=money(cartTot())+' DT';$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const drawCartBar=()=>{const n=cartN(),sv=!n&&suivi();$('cartbar').classList.toggle('on',(n>0||!!sv)&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=sv?(sv.st==='refused'?'Refusée':ETAPES.find(e=>e[0]===sv.st)?.[1]||''):n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?(/^table\s*\d+$/i.test(t)?'T'+t.replace(/\D/g,''):t):''}$('cbT').textContent=sv?'':money(cartTot())+' DT';if(sv)$('cbTab').hidden=true;$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
 {const T=$('theme'),H=document.documentElement,pos=()=>{const l=T.querySelector(':checked').parentNode;if(!l.offsetWidth)return;T.style.setProperty('--x',l.offsetLeft+'px');T.style.setProperty('--w',l.offsetWidth+'px')};
 T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new ResizeObserver(pos).observe(T.querySelector('span'));
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
@@ -1379,7 +1396,8 @@ const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  $('cLines').innerHTML=cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):''));
+  const sv=suivi();
+  $('cLines').innerHTML=(sv?suiviHtml(sv):'')+(cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||(sv?'':'<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
@@ -1411,13 +1429,16 @@ $('oSend').addEventListener('click',async()=>{
   if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Touche ta table';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTables').querySelector('button')?.focus();return}
   delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
-  const ok=await sendMsg({kind:'commande',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
+  const track=crypto.randomUUID();
+  const ok=await sendMsg({kind:'commande',track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
   $('oSend').disabled=false;
-  if(ok){keepLast();CART=[];saveCart();drawCart();$('cLines').innerHTML='<p class="msg" style="font-size:17px;color:var(--encre);font-weight:600">C\'est parti, on prépare ta commande.</p>';$('omsg').textContent=''}
+  if(ok){keepLast();CART=[];saveCart();$('omsg').textContent='';setSuivi({t:track,at:Date.now(),st:'sent',sp})}
   else $('omsg').textContent='Envoi impossible pour le moment. Utilise le bouton WhatsApp.';
 });
 addEventListener('hashchange',()=>{$('cart').classList.remove('on');drawCartBar()});
 drawCart();
+$('cLines').addEventListener('click',e=>{if(e.target.id==='sOk')setSuivi(null)});
+setInterval(suiviTick,10000);suiviTick();addEventListener('visibilitychange',suiviTick);
 /* ---- La carte : moment (petit-déj le matin, pause l'après-midi), offres, signatures, toute la carte ---- */
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
