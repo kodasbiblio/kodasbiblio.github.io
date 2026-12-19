@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Kodas Admin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
+<link rel="preload" href="img/logo-lettres.png" as="image"><link rel="preload" href="img/logo-lambda.png" as="image">
 <script>/* menu réduit appliqué avant l'affichage, sinon il s'ouvre puis se ferme */try{if(localStorage.getItem('kodas-fold')==='true')document.documentElement.classList.add('fold')}catch(e){}</script>
 <meta name="theme-color" content="#163026">
 <style>
@@ -86,6 +87,11 @@ textarea{min-height:70px}
 .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 9px;font-size:13px}
 .tg{border:0;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:600;background:#e7f3ec;color:#1f6b46;white-space:nowrap}
 .tg.no{background:#fbe9e7;color:var(--red)}
+ /* loader : lignes grises qui pulsent, le temps que les données arrivent */
+.ld{display:grid;gap:10px;padding:6px 0}.ld i{display:block;height:44px;border-radius:12px;background:light-dark(#ece6da,#22332a);animation:ldp 1.2s ease-in-out infinite}
+.ld i:nth-child(2){width:85%;animation-delay:.15s}.ld i:nth-child(3){width:65%;animation-delay:.3s}
+.ld.big i{height:96px}
+@keyframes ldp{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
 /* formulaires. Téléphone/tablette : feuille qui monte du bas, avec encoche, glisser vers le bas pour fermer ; ordinateur : panneau à droite, la liste reste visible */
@@ -288,7 +294,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <button class="back" data-home>← Réglages</button>
     <div class="chips" id="cats"></div>
     <div id="catbar" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-    <div class="card" id="items"></div>
+    <div class="card" id="items"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addItem">+ Ajouter un article</button>
     <button class="btn o" id="addCat">+ Nouvelle catégorie</button>
   </section>
@@ -296,13 +302,13 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   <section class="pad" id="t-offres" hidden>
     <button class="back" data-home>← Réglages</button>
     <p class="msg">Les offres s'affichent sur l'accueil de l'app, dans cet ordre.</p>
-    <div class="card" id="offers"></div>
+    <div class="card" id="offers"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addOffer">+ Ajouter une offre</button>
   </section>
 
   <section class="pad" id="t-horaires" hidden>
     <button class="back" data-home>← Réglages</button>
-    <div class="card" id="hours"></div>
+    <div class="card" id="hours"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn" id="saveHours">Enregistrer les horaires</button>
   </section>
 
@@ -331,7 +337,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <div class="card">
       <h3>Comptes de l'équipe</h3>
       <p class="msg">Un employé voit Tables, Messages, Caisse, Stock et Journée, mais pas Gestion (menu, prix, offres…).</p>
-      <div id="staffList"></div>
+      <div id="staffList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
       <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
       <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
       <button class="btn y" id="stAdd">+ Ajouter à l'équipe</button>
@@ -342,7 +348,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   <section class="pad" id="t-infos" hidden>
     <button class="back" data-home>← Réglages</button>
     <p class="msg">Les blocs de la page « Infos » de l'app (les horaires sont dans l'onglet Horaires).</p>
-    <div class="card" id="infos"></div>
+    <div class="card" id="infos"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addInfo">+ Ajouter un bloc</button>
   </section>
  </div>
@@ -361,7 +367,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   <div class="card">
     <h3>Épuisé ?</h3>
     <input id="koQ" type="search" placeholder="Chercher un article…" aria-label="Chercher un article">
-    <div id="koList"></div>
+    <div id="koList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
   </div>
 </div>
 <div class="sheet" id="sheet"><div><div id="sheetBody"></div></div></div>
@@ -410,22 +416,28 @@ $('npf').addEventListener('submit',async e=>{e.preventDefault();
 /* menu compte : se ferme dès qu'on choisit (sinon il reste par-dessus la feuille « Qui travaille ? ») */
 $('acct').addEventListener('toggle',()=>$('acAv').textContent=($('eqWho').textContent.trim()[0]||'?').toUpperCase());
 $('acct').addEventListener('click',e=>{if(e.target.closest('button,a'))$('acct').hidePopover()});
-$('out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('out').addEventListener('click',async()=>{localStorage.removeItem('kodas-role');await sb.auth.signOut();location.reload()});
 
 async function start(){
   if(recovering)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session){show('login');$('acBtn').hidden=true;return}
   $('acBtn').hidden=false;$('acEm').textContent=session.user.email||'';
-  const {data:ok}=await sb.rpc('is_admin');
-  let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
-  show('app');await loadAll();if(!staff)loadStaff();
+  /* rôle retenu sur l'appareil : l'admin s'affiche tout de suite (menu compris) au lieu d'attendre le réseau,
+     puis on vérifie en arrière-plan ; s'il a changé, on recharge */
+  const role=async()=>{const {data:ok}=await sb.rpc('is_admin');if(ok)return 'admin';const {data:st}=await sb.rpc('is_staff');return st?'staff':''};
+  let known=localStorage.getItem('kodas-role');
+  if(!known){known=await role();if(!known){show('noadmin');return}localStorage.setItem('kodas-role',known)}
+  else role().then(r=>{if(r!==known){if(r)localStorage.setItem('kodas-role',r);else localStorage.removeItem('kodas-role');location.reload()}}).catch(()=>{});
+  const staff=known==='staff';
+  show('app');
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,staffOnly:staff,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
       afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}
+  await loadAll();if(!staff)loadStaff();
 }
 let eqStarted=false;const TD=$('today');
 /* Menu pour l'équipe : catégories visibles ou réservées à l'équipe, articles visibles */

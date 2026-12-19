@@ -36,7 +36,7 @@ const sync=(t,c)=>{const e=$('eqSync');if(e){e.textContent=t;$('eqDot').style.ba
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY){TODAY=d;S.caisseDay=d}
   try{await Promise.all([loadOrders(),loadStock(),loadDay(),loadMsgs(),loadCode()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
-  render();
+  S.ready=true;render();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
@@ -225,7 +225,10 @@ function stockSheet(id){
 function render(){
   nav();if(S.tab==='gestion')return;
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
-  $('eqView').dataset.tab=S.tab;$('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
+  $('eqView').dataset.tab=S.tab;
+  /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
+  if(!S.ready){$('eqView').innerHTML=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
+  $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
 }
 function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
