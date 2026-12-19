@@ -645,6 +645,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .papier .ftable.hide{display:none}
 .papier .ftable em{font-style:normal;font-size:13px;font-weight:600;color:#a4472f}
 .papier .ftable em:empty{display:none}
+/* table : on touche son numéro parmi les tables du café (Réglages admin), au lieu de le taper */
+.papier .tlab{font-size:13px;font-weight:600;color:var(--doux)}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.tchips button{min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--trait);border-radius:12px;background:transparent;color:var(--encre);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s,border-color .15s}
+.tchips button[aria-checked=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
+@media(hover:hover){.tchips button:hover{border-color:var(--encre)}}
+.tchips button:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
 .papier .cl{border-color:var(--trait)}
 /* chiffres tapés à la machine : prix, quantités, total, table */
 .papier .cl small,.papier .q b,.papier #cTot,.cartbar #cbT,.cartbar .cbt{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
@@ -1273,7 +1280,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div class="fcorps">
   <div class="mode" role="group" aria-label="Sur place ou à emporter"><button type="button" data-m="sur place">Sur place</button><button type="button" data-m="à emporter">À emporter</button></div>
   <select id="oMode" hidden><option value="sur place">Sur place</option><option value="à emporter">À emporter</option></select>
-  <label id="oTableL" class="ftable"><input id="oTable" inputmode="numeric" maxlength="10" placeholder="N° de table" aria-label="Numéro de table"><em id="oTableQ" aria-live="polite"></em></label>
+  <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
   <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro WhatsApp" aria-label="Numéro WhatsApp">
@@ -1348,7 +1355,7 @@ const cartOrd=()=>{const O=[];CART.forEach((c,i)=>{if(c.of&&CART.some(d=>d.k===c
 const cartTot=()=>CART.reduce((a,c)=>a+c.p*c.q,0);
 const cartN=()=>CART.reduce((a,c)=>a+c.q,0);
 const saveCart=()=>{try{localStorage.setItem(CART_K,JSON.stringify(CART))}catch(e){}};
-const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?'T'+t:''}$('cbT').textContent=money(cartTot())+' DT';$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
+const drawCartBar=()=>{const n=cartN();$('cartbar').classList.toggle('on',n>0&&['#carte','#accueil',''].includes(location.hash));$('cbN').textContent=n+' article'+(n>1?'s':'');{const t=$('oMode').value==='sur place'&&$('oTable').value.trim();$('cbTab').hidden=!t;$('cbTab').textContent=t?'T'+(t.replace(/^table\s*/i,'')||t):''}$('cbT').textContent=money(cartTot())+' DT';$('fOngN').textContent=n?n+' · '+money(cartTot())+' DT':''};
 {const T=$('theme'),H=document.documentElement,pos=()=>{const l=T.querySelector(':checked').parentNode;if(!l.offsetWidth)return;T.style.setProperty('--x',l.offsetLeft+'px');T.style.setProperty('--w',l.offsetWidth+'px')};
 T.querySelector(`input[value="${H.dataset.theme||''}"]`).checked=true;new ResizeObserver(pos).observe(T.querySelector('span'));
 T.addEventListener('change',e=>{const v=e.target.value,go=()=>{if(v)H.dataset.theme=v;else delete H.dataset.theme};try{localStorage.setItem('kodas-theme',v)}catch(e){}pos();
@@ -1366,7 +1373,7 @@ const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?</p>${H.map((c,i)
   +(H.length>1?`<button type="button" class="hall" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'} · ${money(H.reduce((a,c)=>a+ +c.p,0))} DT</button>`:'')+'</div>';
 const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
-  return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · table '+tb:''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
+  return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
   $('cLines').innerHTML=cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habits().length?habHtml(habits()):''));
   $('cTot').textContent=money(cartTot())+' DT';
@@ -1397,7 +1404,7 @@ $('oSend').addEventListener('click',async()=>{
   if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
   const sp=$('oMode').value==='sur place';
   /* sur place sans table : le tampon tremble une fois (« Ta table ? ») ; un 2e clic envoie quand même */
-  if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Ta table ?';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTable').focus();return}
+  if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Touche ta table';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTables').querySelector('button')?.focus();return}
   delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
   const ok=await sendMsg({kind:'commande',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}});
@@ -1438,7 +1445,13 @@ const MODE_K='kodas-mode',TABLE_K='kodas-table';
 try{const m=localStorage.getItem(MODE_K),t=localStorage.getItem(TABLE_K);if(m)$('oMode').value=m;if(t)$('oTable').value=t}catch(e){}
 const drawMode=()=>{const m=$('oMode').value;document.querySelectorAll('.mode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 document.querySelector('#cart .mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('oMode').value=b.dataset.m;try{localStorage.setItem(MODE_K,b.dataset.m)}catch(e){}drawMode();drawCart()});
-$('oTable').addEventListener('input',()=>{try{localStorage.setItem(TABLE_K,$('oTable').value.trim())}catch(e){}$('oTableQ').textContent='';drawCartBar()});
+/* tables du café (Réglages de l'admin) en boutons ; valeur = le nom exact, pour que l'admin la reconnaisse */
+const tablesList=()=>String(SET.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean);
+const drawTables=()=>{const T=tablesList(),v=$('oTable').value.trim(),hit=T.find(t=>t===v)||T.find(t=>(t.match(/\d+/)||[])[0]===v.replace(/\D/g,'')&&/\d/.test(v));
+  $('oTable').value=hit||'';
+  $('oTables').innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t===hit}" data-t="${esc(t)}" aria-label="${esc(t)}">${esc(t.replace(/^table\s*/i,'')||t)}</button>`).join('')};
+$('oTables').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('oTable').value=b.dataset.t;try{localStorage.setItem(TABLE_K,b.dataset.t)}catch(e){}
+  $('oTableQ').textContent='';drawTables();drawCartBar()});
 /* ordinateur : sur La carte, le panier vit dans la colonne « Ta commande » (fiche) au lieu de la fenêtre */
 {const box=$('cart').firstElementChild,mq=matchMedia('(min-width:1024px)');
   const place=()=>{const f=mq.matches&&['#carte','#menu'].includes(location.hash);const to=f?$('fiche'):$('cart');if(box.parentNode!==to){to.appendChild(box);if(f)$('cart').classList.remove('on')}};
@@ -1672,7 +1685,7 @@ const apply=D=>{
   SIGS=D.items.filter(i=>i.visible&&i.signature_position!=null).sort((a,b)=>a.signature_position-b.signature_position).map(i=>[i.signature_title||i.name,String(+i.price),i.signature_text||i.description||'',i.photo_url||'',i.signature_from]);
   OFFERS=(D.offers||[]).filter(o=>o.active&&(!o.starts_on||o.starts_on<=t)&&(!o.ends_on||o.ends_on>=t)).map(o=>({img:o.photo_url||'',k:o.kicker,t:o.title,p:o.price_text,s:o.subtitle}));
   if(D.hours&&D.hours.length)HRS=D.hours.map(h=>h.closed?[h.dow]:[h.dow,(h.opens||'').slice(0,5),(h.closes||'').slice(0,5)]);
-  SET=(D.settings&&D.settings[0])||{};
+  SET=(D.settings&&D.settings[0])||{};drawTables();
   if(SET.hero_title!=null){$('heroT').textContent=SET.hero_title;$('heroH').textContent=SET.hero_highlight||'';$('heroS').textContent=SET.hero_subtitle||''}
   window.heroAnim&&heroAnim();
   if(SET.hero_photo&&$('heroImg').getAttribute('src')!==ph(SET.hero_photo))$('heroImg').src=ph(SET.hero_photo);
