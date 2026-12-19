@@ -204,6 +204,12 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tbl.st-prep{background:light-dark(#e3efe7,#1f3a2c);border-color:light-dark(#b9d6c4,#2c6b4f);color:var(--ink)}.eq .tbl.st-prep .s{color:var(--gt);font-weight:600}.eq .tbl.st-prep .amt{color:var(--gt);font-weight:700;font-size:18px} /* en préparation : vert tendre, entre libre et à encaisser */
 .eq .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-4px 0 12px;font-size:12px;color:var(--mut)}.eq .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 .eq .legend .l-free{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.eq .legend .l-acc{background:var(--y)}.eq .legend .l-prep{background:light-dark(#e3efe7,#1f3a2c);box-shadow:inset 0 0 0 1px light-dark(#b9d6c4,#2c6b4f)}.eq .legend .l-busy{background:var(--g)}
+.eq .thist{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.eq .thist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--gt)}
+.eq .hday{display:flex;justify-content:space-between;margin:12px 0 4px;font:700 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.eq .hday b{color:var(--ink)}
+.eq .hord{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.eq .hord .ht{flex:none;width:44px;color:var(--mut);font-variant-numeric:tabular-nums}
+.eq .hord .grow{flex:1}.eq .hord small{display:block;color:var(--mut);font-size:12px}.eq .hord b{flex:none;white-space:nowrap}
+@media(min-width:1024px){.eq .tdet .thist{grid-column:1/-1}}
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .sheet.full #payBar{position:sticky;bottom:0;z-index:3;margin:auto -16px 0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)} /* barre Enregistrer / Encaisser collée en bas de l'écran */.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */

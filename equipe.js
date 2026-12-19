@@ -12,7 +12,7 @@ const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.
 const DEF_TASKS=['Ouvrir la salle et allumer les lumières','Machine à café chaude + test express','Vitrine remplie (cookies, viennoiseries)','Photo de la vitrine pour la story','Fond de caisse compté','Wifi + prises coworking vérifiées','Tables essuyées à la fermeture','Caisse comptée et notée'];
 
 let sb, CTX, toast;
-const S={tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
+const S={histC:{},tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
 const menu=()=>CTX.getMenu(), tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const dayData=()=>S.day||{tasks:DEF_TASKS.map(t=>({t,done:false})),notes:'',fond:0,dep:[]};
@@ -221,6 +221,13 @@ V.journee=()=>{
 };
 
 // ---------- commande ----------
+/* historique d'une table : ses commandes encaissées des 30 derniers jours, chargé quand on ouvre « Historique » */
+async function loadHist(t){const since=dt(new Date(Date.now()-30*864e5));
+  const L=(await chk(sb.from('orders').select('data').gte('day',since).eq('data->>table',t).limit(300))).map(r=>r.data).filter(o=>o.status==='paid').sort((a,b)=>(b.paidAt||0)-(a.paidAt||0));
+  S.histC[t]=L;if(S.open===t&&$('tHistIn'))$('tHistIn').innerHTML=histHtml(L)}
+const histHtml=L=>{if(!L.length)return '<p class="note">Aucune commande encaissée ces 30 derniers jours.</p>';const by={};L.forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
+  return Object.entries(by).map(([d,os])=>`<p class="hday">${d===TODAY?"Aujourd'hui":new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}<b>${fmt(os.reduce((a,o)=>a+sum(o),0))}</b></p>`
+    +os.map(o=>`<div class="hord"><span class="ht">${o.paidAt?new Date(o.paidAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}</span><span class="grow">${esc(o.items.map(i=>i.qty+' × '+i.name).join(', '))}<small>${o.method==='offert'?'Offert':'Espèces'}${o.paidBy?' · '+esc(o.paidBy):''}</small></span><b>${fmt(sum(o))}</b></div>`).join('')).join('')};
 const uniqNote=n=>[...new Set(String(n||'').split(' · ').map(x=>x.trim()).filter(Boolean))].join(' · ');
 function openTable(t){S.detAnim=!$('tDet');const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,note:uniqNote(o.note),items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
@@ -269,6 +276,7 @@ function sheet(){
     <div class="chips">${cats.map(k=>`<button data-cat="${esc(k)}" class="${k===S.cat?'on':''}">${catIco(k)}${esc(k)}</button>`).join('')}</div>
     <div class="menu">${m.filter(i=>i.cat===S.cat).map(i=>{const q=inCart(i.id);return `<button class="item${i.available===false?' off':''}" data-add="${esc(i.id)}"><b>${esc(i.short)}</b><span>${fmt(i.price)}${i.available===false?' · épuisé':''}</span>${q?`<em class="iq" aria-label="${q} dans la commande">${q}</em>`:''}</button>`}).join('')}</div>
   </section>
+  <details class="thist" id="tHist" ${S.histOpen?'open':''}><summary>Historique de ${esc(c.table)}</summary><div id="tHistIn">${S.histC[c.table]?histHtml(S.histC[c.table]):'<p class="note">Chargement…</p>'}</div></details>
   ${appFor(c.table)?.order_status==='sent'?'':`<div class="btns" id="payBar">${barHtml(c)}</div>`}`; // commande à accepter : seulement Accepter / Refuser, pas Enregistrer / Encaisser
   if(!T)sh.classList.add('on','full');
 }
@@ -279,7 +287,7 @@ async function pay(method){
   try{await store.saveOrder(c)}catch(e){return writeErr(e)}
   const need={};c.items.forEach(i=>{const mi=menu().find(m=>m.id===i.id);if(mi?.stock)need[mi.stock]=(need[mi.stock]||0)+i.qty});
   for(const [id,q] of Object.entries(need)){const s=S.stock[id];if(s&&typeof s.qty==='number'){try{await store.saveStock(id,{...s,qty:Math.max(0,s.qty-q)})}catch(e){console.warn(e)}}}
-  toast(`${c.table} encaissée · ${fmt(sum(c))}`);S.open=null;S.cart=null;sheet();
+  delete S.histC[c.table];toast(`${c.table} encaissée · ${fmt(sum(c))}`);S.open=null;S.cart=null;sheet();
 }
 function stockSheet(id){
   const s=S.stock[id];
@@ -380,6 +388,7 @@ function bind(){
       const cur=openOrders().find(o=>o.table===old);if(S.open===old){S.open=n;if(S.cart)S.cart.table=n}
       if(cur)await store.saveOrder({...cur,table:n});else render();
       markSel();toast('Renommée en '+n)}catch(er){undo();writeErr(er)}});
+  root.addEventListener('toggle',e=>{if(e.target.id!=='tHist')return;S.histOpen=e.target.open;if(S.histOpen&&S.open&&!S.histC[S.open])loadHist(S.open).catch(writeErr)},true);
   root.addEventListener('change',e=>{
     const t=e.target,d=t.dataset;
     if(t.id==='cday'){S.caisseDay=t.value||TODAY;t.blur();loadCaisse().catch(writeErr);return}
