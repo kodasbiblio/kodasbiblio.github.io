@@ -248,8 +248,8 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   /* cartes en colonnes (Messages, Stock) ; titres, chiffres et filtres sur toute la largeur */
   #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
   #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
-  #t-reglages:not([hidden]),#t-equipe:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
-  #t-reglages>.back,#t-equipe>.back{grid-column:1/-1;justify-self:start}
+  #t-reglages:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
+  #t-reglages>.back{grid-column:1/-1;justify-self:start}
   .eq .tables{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.eq .tbl{min-height:120px}
   .sheet{left:auto;width:min(480px,42vw);background:none;border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
   .sheet.on{display:block;animation:none}
@@ -320,7 +320,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
       <button data-t="horaires"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horaires</button>
       <button data-t="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Page Infos</button>
       <button data-t="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>Accueil de l'app<small>Fermeture, annonce, grande photo, réservations, Instagram, tables</small></button>
-      <button data-t="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Comptes de la team</button>
     </div>
   </section>
 
@@ -372,18 +371,6 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     </div>
   </section>
 
-  <section class="pad" id="t-equipe" hidden>
-    <button class="back" data-home>← Réglages</button>
-    <div class="card">
-      <h3>Comptes de l'équipe</h3>
-      <p class="msg">Un employé voit Tables, Messages et Stock, mais pas Gestion (menu, prix, offres…).</p>
-      <div id="staffList"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
-      <label>Email de l'employé<input id="stE" type="email" placeholder="ex. amine@gmail.com"></label>
-      <label>Prénom<input id="stN" placeholder="ex. Amine"></label>
-      <button class="btn y" id="stAdd">+ Ajouter à l'équipe</button>
-      <p class="msg">Ensuite, crée son compte dans Supabase (Authentication → Users → Add user) avec cet email et un mot de passe à lui donner.</p>
-    </div>
-  </section>
 
   <section class="pad" id="t-infos" hidden>
     <button class="back" data-home>← Réglages</button>
@@ -404,7 +391,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 <script>/* l'admin attend la bibliothèque Supabase (chargée depuis internet) : si on était déjà connecté sur cet appareil,
    on affiche tout de suite le menu, l'onglet et la page de Réglages retenus, avec des loaders ; start() prend le relais */
 try{const r=localStorage.getItem('kodas-role'),tok=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));
-  if(r&&tok){document.getElementById('v-app').hidden=false;document.getElementById('acBtn').hidden=false;KodasEquipe.pre(r==='staff');
+  if(r&&tok){document.getElementById('v-app').hidden=false;document.getElementById('acBtn').hidden=false;KodasEquipe.pre();
     const pg=localStorage.getItem('kodas-page');if(pg&&document.getElementById('t-'+pg))document.querySelectorAll('#gestion>section').forEach(x=>x.hidden=x.id!=='t-'+pg)}}catch(e){}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 <script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').hidden=false});document.getElementById('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;document.getElementById('inst').hidden=true});addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true);</script>
@@ -453,18 +440,17 @@ async function start(){
   $('acBtn').hidden=false;$('acEm').textContent=session.user.email||'';
   /* rôle retenu sur l'appareil : l'admin s'affiche tout de suite (menu compris) au lieu d'attendre le réseau,
      puis on vérifie en arrière-plan ; s'il a changé, on recharge */
-  const role=async()=>{const {data:ok}=await sb.rpc('is_admin');if(ok)return 'admin';const {data:st}=await sb.rpc('is_staff');return st?'staff':''};
+  const role=async()=>{const {data:ok}=await sb.rpc('is_admin');return ok?'admin':''};
   let known=localStorage.getItem('kodas-role');
   if(!known){known=await role();if(!known){show('noadmin');return}localStorage.setItem('kodas-role',known)}
   else role().then(r=>{if(r!==known){if(r)localStorage.setItem('kodas-role',r);else localStorage.removeItem('kodas-role');location.reload()}}).catch(()=>{});
-  const staff=known==='staff';
   show('app');
   if(!eqStarted){eqStarted=true;
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
-    window.KodasEquipe.start({sb,toast,staffOnly:staff,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
-      setTables:staff?null:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
+    window.KodasEquipe.start({sb,toast,dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+      setTables:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false}});}
-  await loadAll();if(!staff)loadStaff();
+  await loadAll();
 }
 let eqStarted=false,adminLoaded=false;
 
@@ -487,7 +473,7 @@ async function loadAll(){
 }
 
 /* ---------- Onglets ---------- */
-const PAGES=['home','menu','offres','horaires','infos','reglages','equipe'];
+const PAGES=['home','menu','offres','horaires','infos','reglages'];
 /* onglet et page de Réglages retenus : au rechargement on revient au même endroit */
 const page=t=>{if(!PAGES.includes(t))t='home';PAGES.forEach(x=>$('t-'+x).hidden=x!==t);try{localStorage.setItem('kodas-page',t)}catch(e){}scrollTo(0,0)};
 let firstTab=true;
@@ -712,14 +698,6 @@ document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',a
 }));
 
 /* ---------- Équipe (comptes employés) ---------- */
-let STAFF=[];
-async function loadStaff(){try{STAFF=await q(sb.from('staff').select('*').order('created_at'));drawStaff()}catch(e){console.warn(e)}}
-function drawStaff(){$('staffList').innerHTML=STAFF.map(m=>`<div class="row"><div class="t"><b>${esc(m.name||m.email)}</b><small>${esc(m.email)}</small></div><button class="btn o" style="width:auto;min-height:40px" data-stdel="${esc(m.email)}">Retirer</button></div>`).join('')||'<p class="msg">Aucun employé pour le moment.</p>'}
-$('stAdd').addEventListener('click',async()=>{const email=$('stE').value.trim().toLowerCase(),name=$('stN').value.trim()||null;
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Écris un email valide');return}
-  try{await q(sb.from('staff').upsert({email,name}));$('stE').value='';$('stN').value='';await loadStaff();toast('Ajouté à l\'équipe')}catch(e){fail(e)}});
-$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b)return;if(!confirm('Retirer '+b.dataset.stdel+' de l\'équipe ?'))return;
-  try{await q(sb.from('staff').delete().eq('email',b.dataset.stdel));await loadStaff();toast('Retiré')}catch(er){fail(er)}});
 
 /* ---------- Infos ---------- */
 function drawInfos(){

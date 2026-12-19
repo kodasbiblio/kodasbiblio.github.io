@@ -49,7 +49,7 @@ const msgs=()=>shown().filter(m=>m.kind!=='commande'); // onglet Messages : seul
 const unread=()=>msgs().filter(m=>m.status==='new').length;
 const toAccept=()=>shown().filter(m=>m.kind==='commande'&&m.order_status==='sent').length; // pastille sur Tables : commandes de l'app à accepter
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
-function nav(){const TT=TABS.filter(([k])=>CTX.staffOnly?k!=='gestion':k!=='stock'),on=k=>S.tab===k||(k==='gestion'&&S.tab==='stock'&&!CTX.staffOnly);$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
+function nav(){const TT=TABS.filter(([k])=>k!=='stock'),on=k=>S.tab===k||(k==='gestion'&&S.tab==='stock');$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
 
 // ---------- calculs ----------
 const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
@@ -90,7 +90,7 @@ function delTable(t){
   render()}
 V.stock=()=>{
   const l=stockList();const low=lowStock();
-  return `${CTX.staffOnly?'':'<button class="back" data-go="gestion">← Réglages</button>'}<h2>Stock</h2>
+  return `<button class="back" data-go="gestion">← Réglages</button><h2>Stock</h2>
   ${low.length?`<div class="card" style="border-color:var(--red)"><b class="low">À racheter : </b>${low.map(s=>esc(s.name)).join(', ')}</div>`:''}
   <div class="card">${l.map(s=>`<div class="row"><div class="grow">${esc(s.name)}<small>${typeof s.qty==='number'?(s.qty<=s.min?'<span class="low">Bas</span> · ':'')+'alerte à '+s.min+' '+esc(s.unit):'Pas encore compté'} · <a href="#" data-stedit="${esc(s.id)}" style="color:inherit">modifier</a></small></div>
    <div class="qty"><button data-st="${esc(s.id)}" data-d="-1" aria-label="Moins">−</button><input style="width:64px;text-align:center;padding:8px 4px" inputmode="decimal" data-stv="${esc(s.id)}" value="${typeof s.qty==='number'?s.qty:''}" placeholder="?" aria-label="Quantité ${esc(s.name)}"><button data-st="${esc(s.id)}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="note">Aucun article.</p>'}</div>
@@ -287,10 +287,10 @@ function askName(after){
 }
 
 return {
-  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
-  pre(staffOnly){CTX={staffOnly};if(staffOnly&&S.tab==='gestion')S.tab='tables';$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
+  pre(){CTX={};$('eq').hidden=S.tab==='gestion';$('gestion').hidden=S.tab!=='gestion';render()},
   refresh:()=>render(),close:closeEq,go:t=>setTab(t)
 };
 })();
