@@ -738,13 +738,13 @@ textarea{min-height:80px;resize:vertical}
 /* dans la fiche papier : primaire à l'encre (comme « Sur place » choisi), pas en jaune */
 .papier .btn:not(.o){background:var(--encre);color:var(--creme)}
 /* survol commun : la couleur s'éclaircit, contour jaune pour les boutons vides, petit enfoncement au clic */
-.btn,.pied .pact a,.rep button,.mode button,.vars button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
+.btn,.pied .pact a,.rep button,.mode button,.vars button,.hisl button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
 .btn:focus-visible,.rep button:focus-visible,.mode button:focus-visible,.vars button:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 @media(hover:hover){
   .btn:hover,.pied .pavis:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}
   .btn.o:hover,.rep button:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
   /* dans la fiche papier : survol à l'encre, pas en jaune */
-  .papier .btn.o:hover{border-color:var(--encre)}
+  .papier .btn.o:hover,.hisl button:hover{background:transparent;border-color:var(--encre)}
   .papier .btn:not(.o):hover{background:color-mix(in oklab,var(--encre) 85%,white)}
 }
 .btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
