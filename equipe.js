@@ -223,7 +223,9 @@ V.journee=()=>{
 // ---------- commande ----------
 function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=o?{...o,items:o.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};const cats=[...new Set(menu().map(i=>i.cat))];if(!cats.includes(S.cat))S.cat=cats[0];sheet();$('tDet')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* barre du bas de la table : enregistrer / encaisser le montant ; puis, dans la même barre, le mode de paiement */
-const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
+/* « Enregistrer » seulement s'il y a quelque chose de nouveau (ex. juste après Accepter, tout est déjà enregistré) */
+const dirty=c=>{const o=openOrders().find(x=>x.id===c.id);return o?JSON.stringify([o.items,o.note||''])!==JSON.stringify([c.items,c.note||'']):c.items.length>0};
+const barHtml=c=>`${dirty(c)?'<button class="pri" id="saveO">Enregistrer sans encaisser</button>':''}<button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
 const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
 const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.toggle('sel',b.dataset.table===S.open));
 /* icônes des catégories : les mêmes que la carte du site (index.html, ICO) */
@@ -365,7 +367,8 @@ function bind(){
   });
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
-  root.addEventListener('input',e=>{if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
+  root.addEventListener('input',e=>{if(e.target.id==='onote'&&S.cart&&$('saveO')?.isConnected!==dirty({...S.cart,note:e.target.value})&&!$('payBar').querySelector('[data-pay]')){S.cart.note=e.target.value;$('payBar').innerHTML=barHtml(S.cart);return}
+    if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
   const isName=t=>t.id==='tName'||t.dataset?.tren!==undefined; // titre du panneau ou nom d'une tuile en mode édition
   root.addEventListener('keydown',e=>{if(isName(e.target)&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
   root.addEventListener('focusout',async e=>{if(!isName(e.target))return;const h=e.target,old=h.id==='tName'?S.open:h.dataset.tren,n=h.textContent.replace(/\s+/g,' ').trim();
