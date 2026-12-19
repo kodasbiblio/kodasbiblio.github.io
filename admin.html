@@ -176,7 +176,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .rdlg::backdrop{background:#0007}.eq .rdlg h2{margin:0 0 4px}.eq .rdlg textarea{margin:6px 0 4px;resize:vertical}.eq .rdlg .btns{margin-top:14px}
 .eq .rdlg .rno{background:var(--soft)}.eq .rdlg .rfill{background:var(--red);border-color:var(--red);color:#fff}
 @media(prefers-reduced-motion:no-preference){.eq .rdlg[open]{animation:tdIn .2s ease}}
-.eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
+.vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.vhd h2{flex:1;margin:0;font-size:22px;line-height:1.1} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .x.back{padding:0 6px;margin-inline-start:-6px}.eq .x.back svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .eq .tbl.sel{outline:2px solid var(--gt);outline-offset:3px} /* table dont le panneau est ouvert */
@@ -211,7 +211,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .sheet .x{flex:none;background:none;border:0;font-weight:600} /* « ✕ Fermer » bien visible en haut à droite */
 .eq .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 
-.eq main{max-width:900px;margin:auto;padding:16px}
+.eq main,#gestion{max-width:900px;margin:auto;padding:16px}#gestion>.pad{padding:0}
 header,.bnav{transition:transform .25s ease,top .25s ease}
 .hidebars header{transform:translateY(-100%)}.hidebars .bnav{transform:translateY(100%)}
 @media(prefers-reduced-motion:reduce){header,.bnav{transition:none}}
@@ -223,9 +223,8 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 @media(min-width:768px){
   .app{max-width:none}
   header{padding-inline:24px}
-  #gestion{max-width:960px;margin:0 auto}
   .pad{padding:8px 24px}
-  .eq main{padding:24px}
+  .eq main,#gestion{padding:24px}
   .pad>.btn{display:inline-block;width:auto;padding:12px 22px;margin-right:8px}
   .login{margin-top:80px}
 }
@@ -244,7 +243,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
-  .eq main{max-width:1400px;padding:24px 32px}#gestion{max-width:1400px}
+  .eq main,#gestion{max-width:1400px;padding:24px 32px}
   /* cartes en colonnes (Messages, Stock) ; titres, chiffres et filtres sur toute la largeur */
   #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
   #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
@@ -312,6 +311,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   </section>
 
   <section class="pad" id="t-menu" hidden>
+    <div class="vhd"><h2>La carte</h2></div>
     <div class="chips" id="cats"></div>
     <div id="catbar" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     <div class="card" id="items"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
@@ -320,17 +320,20 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   </section>
 
   <section class="pad" id="t-offres" hidden>
+    <div class="vhd"><h2>Offres</h2></div>
     <p class="msg">Les offres s'affichent sur l'accueil de l'app, dans cet ordre.</p>
     <div class="card" id="offers"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addOffer">+ Ajouter une offre</button>
   </section>
 
   <section class="pad" id="t-horaires" hidden>
+    <div class="vhd"><h2>Horaires</h2></div>
     <div class="card" id="hours"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn" id="saveHours">Enregistrer les horaires</button>
   </section>
 
   <section class="pad" id="t-reglages" hidden>
+    <div class="vhd"><h2>Accueil de l'app</h2></div>
     <div class="card">
       <h3>Le café aujourd'hui</h3>
       <label class="sw"><input type="checkbox" id="ct"><span>Fermé exceptionnellement aujourd'hui</span></label>
@@ -357,6 +360,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 
   <section class="pad" id="t-infos" hidden>
+    <div class="vhd"><h2>Page Infos</h2></div>
     <p class="msg">Les blocs de la page « Infos » de l'app (les horaires sont dans l'onglet Horaires).</p>
     <div class="card" id="infos"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addInfo">+ Ajouter un bloc</button>
