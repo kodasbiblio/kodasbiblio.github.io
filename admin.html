@@ -100,7 +100,11 @@ textarea{min-height:70px}
 .ld{display:grid;gap:10px;padding:6px 0}.ld i{display:block;height:44px;border-radius:12px;background:light-dark(#ece6da,#22332a);animation:ldp 1.2s ease-in-out infinite}
 .ld i:nth-child(2){width:85%;animation-delay:.15s}.ld i:nth-child(3){width:65%;animation-delay:.3s}
 .ld.big i{height:96px}
-@keyframes ldp{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
+@keyframes ldp{50%{opacity:.45}}
+.btn.busy{color:transparent;position:relative;pointer-events:none}.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+:is(input.bad,.login input:user-invalid){border-color:var(--red)!important;outline-color:var(--red)}
+#lmsg:not(:empty){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
 .msg{font-size:14px;color:var(--mut);min-height:1.4em}
 .err{color:var(--red)}
 /* formulaires. Téléphone/tablette : feuille qui monte du bas, avec encoche, glisser vers le bas pour fermer ; ordinateur : panneau à droite, la liste reste visible */
@@ -296,7 +300,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   <form id="lf">
     <label>Email ou identifiant<input id="em" autocomplete="username" autocapitalize="none" required></label>
     <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
-    <button class="btn">Se connecter</button>
+    <button class="btn" id="lbtn">Se connecter</button>
   </form>
   <button class="btn o" id="forgot">Mot de passe oublié</button>
   <p class="msg" id="lmsg"></p>
@@ -412,9 +416,13 @@ const sb=createClient(CFG.url,CFG.key);
 /* ---------- Connexion ---------- */
 let recovering=false;
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw')}});
-$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Connexion…';
+const lbad=on=>['em','pw'].forEach(x=>$(x).classList.toggle('bad',on));
+['em','pw'].forEach(x=>$(x).addEventListener('input',()=>{lbad(false);$('lmsg').textContent=''}));
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';lbad(false);
+  const b=$('lbtn');b.disabled=true;b.classList.add('busy');
   const {error}=await sb.auth.signInWithPassword({email:(v=>v.includes('@')?v:v+'@kodas.app')($('em').value.trim().toLowerCase()),password:$('pw').value});
-  if(error){$('lmsg').textContent='Identifiant ou mot de passe incorrect.';return}
+  b.disabled=false;b.classList.remove('busy');
+  if(error){$('lmsg').textContent='Identifiant ou mot de passe incorrect.';lbad(true);$('pw').select();return}
   $('lmsg').textContent='';start();
 });
 $('forgot').addEventListener('click',async()=>{const em=$('em').value.trim();if(!em){$('lmsg').textContent='Écris ton email d\'abord.';return}
