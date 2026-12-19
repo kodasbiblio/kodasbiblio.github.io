@@ -433,7 +433,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .rep p{flex:1;margin:0;font-size:14px}.rep p b{display:block}
 .item:has(.add){cursor:pointer}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
-.his{margin-top:18px;padding-top:14px;border-top:1px dashed var(--trait)}.hishd{margin:0 0 6px;font-weight:600;color:var(--encre)}.hisl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.hisl>div{flex:1;min-width:0;display:grid;gap:2px}.hisl small{color:var(--doux)}.hisl button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font-weight:600;cursor:pointer}
+.his{margin-top:18px;padding-top:14px;border-top:1px dashed var(--trait)}.hishd{min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--encre);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.hisl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.hisl>div{flex:1;min-width:0;display:grid;gap:2px}.hisl small{color:var(--doux)}.hisl button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font-weight:600;cursor:pointer}
 .suivi{display:grid;gap:14px;padding:6px 0 4px}.suivi .setp{margin-block:6px}.suivi .srecap{margin-top:14px}.suivi+.suivi{margin-top:10px;padding-top:18px;border-top:2px solid var(--trait)}
 /* le tampon : encre qui change avec l'étape, un peu de travers, re-tamponné à chaque changement */
 .stamp{justify-self:start;margin:4px 0 0;padding:6px 14px;border:3px solid currentColor;border-radius:6px;rotate:-4deg;font:800 22px/1.1 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}
@@ -1313,7 +1313,8 @@ try{['kodas-historique','kodas-hab-off','kodas-mode'].forEach(k=>localStorage.re
    ponytail: prix et extras d'époque, pas revérifiés sur la carte */
 const HIS_K='kodas-commandes',his=()=>{try{return JSON.parse(localStorage.getItem(HIS_K))||[]}catch(e){return []}};
 const hisAdd=o=>{try{localStorage.setItem(HIS_K,JSON.stringify([o,...his()].slice(0,10)))}catch(e){}};
-const hisHtml=()=>{const L=his();return L.length?`<div class="his"><p class="hishd">Tes dernières commandes</p>${L.map((o,i)=>`<div class="hisl"><div><b>${new Date(o.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${hAt(o.at)}</b><small>${o.items.map(c=>esc(c.q+' × '+c.n)).join(', ')} · ${money(o.total)} DT</small></div><button type="button" data-rec="${i}">Recommander</button></div>`).join('')}</div>`:''};
+let hisOpen=false; // panier non vide : l'historique est un lien repliable en bas
+const hisHtml=(plie)=>{const L=his();return L.length?`<details class="his"${!plie||hisOpen?' open':''}><summary class="hishd">Tes dernières commandes (${L.length})</summary>${L.map((o,i)=>`<div class="hisl"><div><b>${new Date(o.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${hAt(o.at)}</b><small>${o.items.map(c=>esc(c.q+' × '+c.n)).join(', ')} · ${money(o.total)} DT</small></div><button type="button" data-rec="${i}">Recommander</button></div>`).join('')}</details>`:''};
 const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
 /* plusieurs commandes à la fois : une liste (la plus récente d'abord), chacune avec son jeton */
 const suivis=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return (Array.isArray(v)?v:v?[v]:[]).filter(x=>new Date(x.at).toDateString()===new Date().toDateString())}catch(e){return []}}; // les commandes du jour
@@ -1365,7 +1366,7 @@ const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').valu
 const drawCart=()=>{
   const SV=recus(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
-    :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+hisHtml()));
+    :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+hisHtml())+(cartN()?hisHtml(1):''));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
@@ -1374,6 +1375,7 @@ const drawCart=()=>{
   $('oSend').disabled=!OPEN;$('oNext').hidden=!cartN()||!(cartTot()>0);if(!cartN())document.documentElement.classList.remove('etape2');
   drawCartBar();
 };
+$('cLines').addEventListener('toggle',e=>{if(e.target.classList?.contains('his')&&cartN())hisOpen=e.target.open},true);
 $('cLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rec){his()[+b.dataset.rec]?.items.forEach(c=>put(c.n,c.p,c.q));return}const c=CART[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)CART.splice(+b.dataset.i,1);saveCart();drawCart();if(!CART.length)$('cart').classList.remove('on')});
 $('cartOpen').addEventListener('click',()=>{$('omsg').textContent='';drawCart();$('cart').classList.add('on')});
 $('fRange').addEventListener('click',()=>ranger(true));$('fOng').addEventListener('click',()=>ranger(false));
