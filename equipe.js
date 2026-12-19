@@ -224,8 +224,9 @@ async function sortable(box){
   if(!box.isConnected)return;
   Sortable.create(box,{handle:'[data-tmove]',draggable:'.tbl[data-name]',animation:220,forceFallback:true,ghostClass:'ghost',fallbackClass:'drag',
     onStart:()=>S.dragging=true,
-    onEnd:()=>{S.dragging=false;const L=[...box.querySelectorAll('.tbl[data-name]:not(.drag)')].map(x=>x.dataset.name);
-      if(L.join('\n')!==tables().join('\n'))CTX.setTables(L).catch(er=>{writeErr(er);render()})}});
+    // une table supprimée pendant le glisser est encore dans le DOM : on la filtre, sinon elle revient
+    onEnd:()=>{S.dragging=false;const T=tables(),L=[...box.querySelectorAll('.tbl[data-name]:not(.drag)')].map(x=>x.dataset.name).filter(n=>T.includes(n));
+      if(L.join('\n')!==T.join('\n'))CTX.setTables(L).then(render,er=>{writeErr(er);render()});else render()}});
 }
 function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
