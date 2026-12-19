@@ -284,7 +284,7 @@ function editName(){
   const fld=(id,l,v,t='text',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v||'')}" ${x}></label>`;
   f.innerHTML=fld('acF','Prénom et nom',[P.first_name,P.last_name].filter(Boolean).join(' '),'text','autocomplete="name"')
     +fld('acU','Identifiant',P.username,'text','autocomplete="username" autocapitalize="none"')+fld('acE','Email',P.email,'email','autocomplete="email" required')
-    +fld('acP','Nouveau mot de passe','','password','minlength="8" placeholder="Laisser vide pour garder l\'actuel" autocomplete="new-password"')
+    +fld('acP','Nouveau mot de passe','','password','minlength="6" placeholder="Laisser vide pour garder l\'actuel" autocomplete="new-password"')
     +`<div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
   f.hidden=false;$('acF').focus();
   const close=()=>{f.hidden=true;f.innerHTML=''};
