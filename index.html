@@ -661,6 +661,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box
 .tchips button{min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--trait);border-radius:12px;background:transparent;color:var(--encre);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s,border-color .15s}
 .tchips button[aria-checked=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
 @media(hover:hover){.tchips button:hover{border-color:var(--encre)}}
+.tchips .tcur{align-self:center;font-size:18px;font-variant-numeric:tabular-nums}.tchips .tchg{min-width:0;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500;color:var(--doux)}
 .tchips button:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
 .papier .cl{border-color:var(--trait)}
 /* chiffres tapés à la machine : prix, quantités, total, table */
@@ -1449,10 +1450,15 @@ const TABLE_K='kodas-table';
 try{const t=localStorage.getItem(TABLE_K);if(t)$('oTable').value=t}catch(e){}
 /* tables du café (Réglages de l'admin) en boutons ; valeur = le nom exact, pour que l'admin la reconnaisse */
 const tablesList=()=>String(SET.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean);
+let tOpen=false;
 const drawTables=()=>{const T=tablesList(),v=$('oTable').value.trim(),hit=T.find(t=>t===v)||T.find(t=>(t.match(/\d+/)||[])[0]===v.replace(/\D/g,'')&&/\d/.test(v));
   $('oTable').value=hit||'';
-  $('oTables').innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t===hit}" data-t="${esc(t)}" aria-label="${esc(t)}">${esc(t.replace(/^table\s*/i,'')||t)}</button>`).join('')};
-$('oTables').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('oTable').value=b.dataset.t;try{localStorage.setItem(TABLE_K,b.dataset.t)}catch(e){}
+  const nom=t=>esc(t.replace(/^table\s*/i,'')||t);
+  /* table déjà connue : une seule ligne « 3 · Changer » ; la grille ne s'ouvre que pour choisir */
+  if(hit&&!tOpen){$('oTables').innerHTML=`<b class="tcur">${nom(hit)}</b><button type="button" class="tchg" data-tchg>Changer</button>`;return}
+  $('oTables').innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t===hit}" data-t="${esc(t)}" aria-label="${esc(t)}">${nom(t)}</button>`).join('')};
+$('oTables').addEventListener('click',e=>{if(e.target.closest('[data-tchg]')){tOpen=true;drawTables();$('oTables').querySelector('[aria-checked=true]')?.focus();return}
+  const b=e.target.closest('[data-t]');if(!b)return;tOpen=false;$('oTable').value=b.dataset.t;try{localStorage.setItem(TABLE_K,b.dataset.t)}catch(e){}
   $('oTableQ').textContent='';drawTables();drawCartBar()});
 /* ordinateur : sur La carte, le panier vit dans la colonne « Ta commande » (fiche) au lieu de la fenêtre */
 {const box=$('cart').firstElementChild,mq=matchMedia('(min-width:1024px)');
