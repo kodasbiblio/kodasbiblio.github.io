@@ -292,7 +292,7 @@ function bind(){
     const sl=e.target.closest('[data-stedit]');if(sl){e.preventDefault();stockSheet(sl.dataset.stedit);return}
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
-    if(d.table!==undefined){openTable(d.table);return}
+    if(d.table!==undefined){if(S.open===d.table&&$('tDet')){closeEq();return}openTable(d.table);return} // re-cliquer la table ouverte replie son détail
     if(b.id==='tEdit'){S.tEdit=!S.tEdit;render();return}
     if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;const n='Table '+k;CTX.setTables([...tables(),n]).then(()=>{render();
       const el=[...document.querySelectorAll('.tables.editing [data-tren]')].find(x=>x.dataset.tren===n);if(el){el.focus();const g=getSelection();g.selectAllChildren(el);g.collapseToEnd()}},writeErr);return} // nouvelle table : curseur à la fin du nom
