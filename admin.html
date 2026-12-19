@@ -116,6 +116,12 @@ textarea{min-height:70px}
 .eq .sheet>div{background:var(--bg)}
 @keyframes fdIn{from{background:#0000}}@keyframes upIn{from{translate:0 100%}}@keyframes pgIn{from{translate:24px 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.sheet.on,.sheet>div{animation:none}}
+/* menu du compte, téléphone/tablette : même feuille du bas, encoche, glisser vers le bas ferme */
+@media(max-width:1023px){
+  .acct{inset:auto 0 0 0;top:auto;right:auto;width:100%;max-width:640px;margin:0 auto;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 8px calc(12px + env(safe-area-inset-bottom,0px));animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
+  .acct::before{content:"";display:block;width:40px;height:5px;margin:8px auto 4px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
+  .acct::backdrop{background:#0007}
+}
 .sheet [id$=Save],.eq .sheet .btns{position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px -6px #0006}
 .eq .sheet .btns{bottom:0;padding:10px 0;background:var(--bg);box-shadow:none}
 .eq .sheet .in{display:flex;flex-direction:column;min-height:100%}#eqSheetIn{flex:1;display:flex;flex-direction:column}#eqSheetIn>*{flex:none}
@@ -529,6 +535,10 @@ const closeSheet=()=>$('sheet').classList.remove('on');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 /* feuilles (téléphone/tablette) : toucher le voile ou glisser vers le bas depuis le haut ferme */
 const SHEETS={sheet:()=>closeSheet(),eqSheet:()=>window.KodasEquipe.close()},wide=matchMedia('(min-width:1024px)');
+{const p=$('acct');let y0=null,dy=0; // menu du compte : glisser vers le bas ferme (téléphone/tablette)
+  p.addEventListener('touchstart',e=>{y0=!wide.matches&&p.scrollTop<=0&&!e.target.closest('input')?e.touches[0].clientY:null;dy=0},{passive:true});
+  p.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';p.style.transform=`translateY(${dy}px)`},{passive:true});
+  p.addEventListener('touchend',()=>{if(y0==null)return;y0=null;p.style.transition='transform .2s';p.style.transform='';if(dy>90)p.hidePopover()});}
 Object.keys(SHEETS).forEach(id=>{const sh=$(id),p=sh.firstElementChild;let y0=null,dy=0;
   sh.addEventListener('click',e=>{if(e.target===sh)SHEETS[id]()});
   p.addEventListener('touchstart',e=>{y0=!wide.matches&&p.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
