@@ -166,6 +166,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tgo .chev{display:none}.eq .tbl.sel .tgo .chev{rotate:180deg}
 @media(min-width:768px){.eq .tgo .plus{display:none}.eq .tgo .chev{display:block}}
 .eq .tdet{grid-column:1/-1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
+.eq .tdet #payBar{margin-top:16px!important} /* détail déplié : de l'air au-dessus de Enregistrer / Encaisser */
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
 .eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .sheet.full #payBar{position:sticky;bottom:0;z-index:3;margin:auto -16px 0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)} /* barre Enregistrer / Encaisser collée en bas de l'écran */.eq .sheet.full>div::before{display:none} /* téléphone : détail de table plein écran */
