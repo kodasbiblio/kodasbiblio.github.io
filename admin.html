@@ -228,7 +228,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 /* ---- responsive : téléphone (base) → tablette → ordinateur ---- */
 :is(#gestion,#sheet,.login,header,.bnav) :focus-visible:not(input,select,textarea){outline:3px solid var(--y);outline-offset:2px} /* jaune : boutons et liens seulement */
 @media(max-width:380px){.hrow{grid-template-columns:64px 1fr 1fr auto;gap:6px}}
-@media(hover:hover){.btn:hover,.eq .pri:hover{filter:brightness(1.1)}.bnav button:hover{color:var(--gt)}#gestion .row .t:hover{color:var(--g2)}}
+@media(hover:hover){.btn:hover,.eq .pri:hover{filter:brightness(1.1)}.btn.o:hover{filter:none;background:var(--soft);border-color:var(--g2)}.bnav button:hover{color:var(--gt)}#gestion .row .t:hover{color:var(--g2)}}
 @media(min-width:768px){
   .app{max-width:none}
   header{padding-inline:24px}
