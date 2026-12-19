@@ -436,7 +436,6 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .ftabs{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:color-mix(in oklab,var(--encre) 7%,transparent)}.ftabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--doux);font-weight:600;cursor:pointer}.ftabs button[aria-pressed=true]{background:var(--creme);color:var(--encre);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#cart .fpied){display:none!important}html.fhis #cLines{display:block!important}
 .hisl:first-child{border-top:0}.hisl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.hisl>div{flex:1;min-width:0;display:grid;gap:2px}.hisl small{color:var(--doux)}.hisl button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font-weight:600;cursor:pointer}
-.pret{max-width:320px;border:0;border-radius:18px;padding:22px;background:var(--creme);color:var(--encre);text-align:center}.pret::backdrop{background:rgba(0,0,0,.5)}.pret p{margin:0 0 16px;font-size:18px;line-height:1.4}
 .suivi{display:grid;gap:14px;padding:6px 0 4px}.suivi .setp{margin-block:6px}.suivi .srecap{margin-top:14px}.suivi+.suivi{margin-top:10px;padding-top:18px;border-top:2px solid var(--trait)}
 /* le tampon : encre qui change avec l'étape, un peu de travers, re-tamponné à chaque changement */
 .stamp{justify-self:start;margin:4px 0 0;padding:6px 14px;border:3px solid currentColor;border-radius:6px;rotate:-4deg;font:800 22px/1.1 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}
@@ -1252,7 +1251,6 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
 </div>
 
 
-<dialog class="pret" id="pret"><p><b>Ta commande est prête !</b><br>Passe la récupérer au comptoir.</p><form method="dialog"><button class="btn">OK</button></form></dialog>
 <div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span><span class="cbl">Ta commande · </span><span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
 <div class="dlg" id="cart"><div class="papier" role="dialog" aria-label="Ta commande">
   <span class="poignee" aria-hidden="true"></span>
@@ -1372,7 +1370,6 @@ const ranger=r=>{document.documentElement.classList.toggle('rangee',r);try{local
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
-  {const L=suivis();if(L.some(x=>x.st==='ready'&&!x.vu)){try{localStorage.setItem(SUIVI_K,JSON.stringify(L.map(x=>x.st==='ready'?{...x,vu:1}:x)))}catch(e){}if(!$('pret').open)$('pret').showModal()}} // une fois par commande prête
   document.documentElement.classList.toggle('fhis',FT==='his');document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===FT));
   const SV=recus(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=FT==='his'?hisHtml():(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
