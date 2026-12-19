@@ -188,6 +188,9 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
+  /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
+  .eq main{max-width:1400px;padding:24px 32px}#gestion{max-width:1400px}
+  .eq .tables{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.eq .tbl{min-height:120px}
   .sheet{left:auto;width:min(480px,42vw);background:none;border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
   .sheet.on{display:block;animation:none}
   .sheet>div{height:100%;max-height:none;max-width:none;border-radius:0;padding-top:16px;animation:pgIn .25s cubic-bezier(.2,.8,.2,1)}
