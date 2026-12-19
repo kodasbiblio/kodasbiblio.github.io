@@ -76,7 +76,7 @@ V.tables=()=>{
   const T=tables();
   const orph=appOrders().filter(m=>m.order_status==='sent'&&!T.includes(appTable(m)));
   return `<div class="vhd"><h2>Tables</h2>${CTX.setTables?`<button class="tedit${S.tEdit?' on':''}" id="tEdit">${S.tEdit?'✓ Terminé':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Modifier les tables'}</button>`:''}</div>
-  ${S.tEdit?'':'<p class="legend"><span><i class="l-free"></i>Libre</span><span><i class="l-acc"></i>À accepter</span><span><i class="l-prep"></i>En préparation</span></p>'}
+  ${'<p class="legend"'+(S.tEdit?' style="visibility:hidden"':'')+'><span><i class="l-free"></i>Libre</span><span><i class="l-acc"></i>À accepter</span><span><i class="l-prep"></i>En préparation</span></p>'}
   <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':orph.map(orphanHtml).join('')+T.map(tileHtml).join('')}</div>`;
 };
 /* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
