@@ -40,6 +40,8 @@ Deno.serve(async (req) => {
     if (body.message_id) {
       const { data: m } = await sb.from("messages").select("*").eq("id", body.message_id).maybeSingle();
       if (!m || m.notified) return json({ sent: 0, skipped: true });
+      // commande WhatsApp enregistrée par le site : pas de notification, l'équipe la voit quand elle colle le message reçu
+      if (m.data?.wa && !m.data?.ok) return json({ sent: 0, skipped: true });
       await sb.from("messages").update({ notified: true }).eq("id", m.id);
       title = `${KIND[m.kind] || "Message"} · ${m.name || "Client"}`;
       text = String(m.body || "").slice(0, 180);

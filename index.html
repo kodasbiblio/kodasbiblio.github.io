@@ -1382,15 +1382,16 @@ const saveSuivis=L=>{try{L.length?localStorage.setItem(SUIVI_K,JSON.stringify(L)
 const addSuivi=v=>saveSuivis([v,...suivis()]);
 const updSuivi=(t,p)=>saveSuivis(suivis().map(x=>x.t===t?{...x,...p}:x));
 const dropSuivi=t=>updSuivi(t,{hid:true}); // « Masquer » : quitte le haut de la fiche, reste dans « Mes commandes du jour »
-const recus=()=>suivis().filter(x=>!x.hid&&Date.now()-x.at<6*36e5);
+const recus=()=>suivis().filter(x=>!x.hid&&!waLost(x)&&Date.now()-x.at<6*36e5);
 let mescOpen=false;
-const mesHtml=L=>L.length?`<details class="mesc" ${mescOpen?'open':''}><summary>Mes commandes du jour (${L.length})</summary>${L.map(v=>`<div class="mc"><p class="mch"><b>${hAt(v.at)}</b>${v.tb?' · '+esc(v.tb):''}<span class="mst s-${v.st}">${TAMP[v.st]||''}</span></p>
+const mesHtml=L=>L.length?`<details class="mesc" ${mescOpen?'open':''}><summary>Mes commandes du jour (${L.length})</summary>${L.map(v=>`<div class="mc"><p class="mch"><b>${hAt(v.at)}</b>${v.tb?' · '+esc(v.tb):''}<span class="mst s-${v.st}">${waLost(v)?'Non reçue':TAMP[v.st]||''}</span></p>
   ${v.items?.length?`<p class="mci">${v.items.map(c=>esc(c.q+' × '+c.n)).join(', ')}</p>`:''}<p class="mcf"><b>${v.total?money(v.total)+' DT':''}</b>${v.items?.length?`<button type="button" class="sok" data-again="${v.t}">Recommander</button>`:''}</p></div>`).join('')}</details>`:'';
 const hAt=at=>{const d=new Date(at);return d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}; // 17h02, comme les horaires du site
 const ETAPES=[['sent','Envoyée'],['preparing','En préparation'],['ready','Prête']];
 /* reçu tamponné : la fiche devient la preuve de la commande, l'état est un tampon (re-tamponné à chaque étape) */
 const TAMP={sent:'Envoyée',preparing:'En préparation',ready:'Prête',refused:'À voir au comptoir'};
-const suiviTxt=v=>({sent:'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
+const waLost=v=>v.wa&&v.st==='sent'&&Date.now()-v.at>WA_MS; // WhatsApp jamais reçu par le comptoir
+const suiviTxt=v=>({sent:v.wa?'Envoie le message WhatsApp qui vient de s\'ouvrir. Dès que le comptoir le reçoit, ta commande avance ici.':'Le comptoir a reçu ta commande. On te dit ici dès qu\'on la prépare.',preparing:'On prépare ta commande.',
   ready:'Ta commande est prête, passe la récupérer au comptoir.', // self-service : sur place aussi, on vient la chercher
   refused:'On ne peut pas préparer ta commande pour le moment. Passe nous voir au comptoir, on trouve une solution ensemble.'})[v.st]||'';
 const lastSt={};
@@ -1403,7 +1404,7 @@ const suiviHtml=v=>{const k=ETAPES.findIndex(e=>e[0]===v.st),fin=FINI.includes(v
   ${v.items?.length?`<div class="srecap"><p class="shd">Commande de ${hAt(v.at)}${v.tb?' · '+esc(v.tb):''}</p>${v.items.map(c=>`<p class="sl"><span>${c.q} × ${esc(c.n)}</span><b>${money(c.p*c.q)} DT</b></p>`).join('')}<p class="sl stot"><span>Total</span><b>${money(v.total)} DT</b></p></div>`:''}
   ${fin?`<button type="button" class="sok" data-sok="${v.t}">Masquer</button>`:''}</div>`};
 const suiviTick=async()=>{if(document.hidden)return;
-  for(const v of suivis().filter(x=>!FINI.includes(x.st)||x.st==='refused'&&x.msg===undefined)) // refusée sans mot récupéré : on redemande une fois
+  for(const v of suivis().filter(x=>(!FINI.includes(x.st)||x.st==='refused'&&x.msg===undefined)&&!(x.wa&&x.st==='sent'&&Date.now()-x.at>2*36e5))) // refusée sans mot récupéré : on redemande une fois
     try{const r=await sbPost('rpc/suivi',{t:v.t});if(!r?.ok)continue;const j=await r.json(),st=j?.st;if(st&&(st!==v.st||st==='refused'&&v.msg===undefined)){updSuivi(v.t,{st,msg:j.msg||''});if(st==='ready')navigator.vibrate?.([200,100,200])}}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -1439,6 +1440,11 @@ const habOff=()=>{try{localStorage.setItem(HABX_K,habKey(habits()))}catch(e){}dr
 const habHtml=H=>`<div class="hab"><p class="hhd">Comme d'hab ?<button type="button" class="hx" data-hx aria-label="Masquer « Comme d'hab ? »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></p>${H.map((c,i)=>`<button type="button" class="hl" data-h="${i}" aria-label="Ajouter ${esc(c.n)}, ${fp(c.p)} DT"><span>${esc(c.n)}</span><i></i><b>${fp(c.p)} DT</b><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg></button>`).join('')}`
   +(H.length>1?`<button type="button" class="hall" data-h="tout">${H.length===2?'Ajouter les deux':'Tout ajouter'} · ${money(H.reduce((a,c)=>a+ +c.p,0))} DT</button>`:'')+'</div>';
 const onHab=b=>{const H=habits(),h=b.dataset.h;(h==='tout'?H:[H[+h]]).forEach(c=>c&&put(c.n,c.p))};
+/* commande WhatsApp : une référence courte en fin de message (« Réf. K7F3 ») ; le site l'enregistre en attente, invisible pour l'équipe
+   tant qu'elle n'a pas collé le message reçu dans l'admin. Sans message dans les 15 min, elle s'efface côté client. */
+const newRef=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
+let WAREF=newRef();
+const WA_MS=15*6e4;
 const orderText=()=>{const sp=$('oMode').value==='sur place',tb=$('oTable').value.trim();
   return 'Bonjour Kodas ! Ma commande :\n'+cartOrd().map(([c,,x])=>`${x?'   + ':''}${c.q} × ${c.n} (${money(c.p*c.q)} DT)`).join('\n')+`\nTotal : ${money(cartTot())} DT\n${sp?'Sur place'+(tb?' · '+(/^table/i.test(tb)?tb:'table '+tb):''):'À emporter'}\nPrénom : ${$('oNom').value.trim()||'…'}${$('oTel').value.trim()?'\nTél : '+$('oTel').value.trim():''}${$('oNote').value.trim()?'\nNote : '+$('oNote').value.trim():''}`};
 const drawCart=()=>{
@@ -1447,7 +1453,7 @@ const drawCart=()=>{
     :SV.map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(cartN()?'':mesHtml(ALL))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'+(habVis().length?habHtml(habVis()):'')));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
-  $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText());
+  $('oWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(orderText()+'\nRéf. '+WAREF);
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
   $('oClosed').hidden=OPEN;$('oClosed').textContent=OPEN?'':(/^ouvre/.test(t)?'On r'+t:'On rouvre bientôt')+'.';
   $('oSend').textContent=OPEN?'Envoyer au comptoir':h?'Commander dès '+h:'Commander à l\'ouverture'}
@@ -1649,7 +1655,13 @@ $('cNav').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CS.t=b.dataset.t;CS.s=false;CS.q='';$('cQ').value='';if(CS.t==='carte')CS.c=-1;drawVue()});
 $('cQ').addEventListener('input',()=>{CS.q=$('cQ').value;drawVue();enHaut()});
 addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!$('v-carte').classList.contains('on'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();ouvre()});
-$('oWa').addEventListener('click',keepLast);
+$('oWa').addEventListener('click',()=>{if(!cartN())return;keepLast();
+  const sp=$('oMode').value==='sur place',track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)),ref=WAREF;
+  const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
+  sendMsg({kind:'commande',track,order_status:'sent',name:$('oNom').value.trim()||null,phone:$('oTel').value.trim()||null,body:orderText()+'\nRéf. '+ref,
+    data:{items:rec.items.map(c=>({n:c.n,p:c.p,q:c.q})),total:rec.total,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim(),wa:true,ref}});
+  setTimeout(()=>{CART=[];saveCart();WAREF=newRef();addSuivi({t:track,at:Date.now(),st:'sent',sp,wa:true,...rec})}); // après l'ouverture de WhatsApp (le lien garde le texte de la commande)
+});
 drawCarte();document.documentElement.classList.add('pret');
 
 let TYPES=['Une table','Un match','Du coworking','Un anniversaire'];
