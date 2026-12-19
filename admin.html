@@ -370,7 +370,7 @@ async function start(){
   show('app');await loadAll();if(!staff)loadStaff();
   if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
     window.KodasEquipe.start({sb,toast,staffOnly:staff,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
-      onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page('home');TD.hidden=true;document.body.append(TD)},
+      onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
       afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}
 }
@@ -404,7 +404,9 @@ async function loadAll(){
 
 /* ---------- Onglets ---------- */
 const PAGES=['home','menu','offres','horaires','infos','reglages','equipe'];
-const page=t=>{PAGES.forEach(x=>$('t-'+x).hidden=x!==t);scrollTo(0,0)};
+/* onglet et page de Réglages retenus : au rechargement on revient au même endroit */
+const page=t=>{if(!PAGES.includes(t))t='home';PAGES.forEach(x=>$('t-'+x).hidden=x!==t);try{localStorage.setItem('kodas-page',t)}catch(e){}scrollTo(0,0)};
+let firstTab=true;
 $('gestion').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t)page(b.dataset.t);else if(b.hasAttribute('data-home'))page('home');else if(b.dataset.go)window.KodasEquipe.go(b.dataset.go)});
 

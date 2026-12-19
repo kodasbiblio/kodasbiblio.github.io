@@ -12,7 +12,7 @@ const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.
 const DEF_TASKS=['Ouvrir la salle et allumer les lumières','Machine à café chaude + test express','Vitrine remplie (cookies, viennoiseries)','Photo de la vitrine pour la story','Fond de caisse compté','Wifi + prises coworking vérifiées','Tables essuyées à la fermeture','Caisse comptée et notée'];
 
 let sb, CTX, toast;
-const S={msgs:[],msgF:'new',tab:'tables',cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
+const S={msgs:[],msgF:'new',tab:ls.get('tab','tables'),cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
 const menu=()=>CTX.getMenu(), tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const dayData=()=>S.day||{tasks:DEF_TASKS.map(t=>({t,done:false})),notes:'',fond:0,dep:[]};
@@ -224,7 +224,7 @@ function render(){
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
   $('eqView').innerHTML=V[S.tab]();CTX.afterRender?.(S.tab);
 }
-function setTab(t){S.tab=t;CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
+function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
 // ---------- événements ----------
 const num=v=>+String(v).replace(',','.');
@@ -287,7 +287,7 @@ async function copyZ(){
 }
 
 return {
-  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   refresh:render,go:t=>setTab(t)
 };
