@@ -362,6 +362,8 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .cfield:focus-within span{color:var(--jaune)}
 .cfield input{min-height:53px;padding:10px 48px 10px 16px;border:0;background:transparent;font-size:18px}
 .cfield input::-webkit-search-cancel-button{display:none}
+.cfield input::placeholder{color:transparent} /* ordinateur : le libellé est sur le cadre */
+.cback{display:none}
 .cfield svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--doux);pointer-events:none}
 .ctop.srch .csbtn{display:none}
 .ctop.srch .cfield{display:block}
@@ -387,6 +389,19 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .ctop.srch .csh{display:flex}
 /* en recherche, les onglets disparaissent mais gardent leur place (rien ne bouge) */
 #v-carte:has(.ctop.srch) .ctabs{visibility:hidden}
+/* téléphone : comme Google, la recherche prend la place du header (champ plat, flèche pour revenir), les résultats dessous */
+@media(max-width:767px){
+  .ctop.srch .cfield{position:fixed;inset:0 0 auto;z-index:21;width:auto;height:var(--hh,60px);display:flex;align-items:center;
+    padding:env(safe-area-inset-top,0px) 0 0 52px;border:0;border-radius:0;background:var(--entete);color:var(--sur-entete);box-shadow:inset 0 -1px var(--trait-entete)}
+  .ctop.srch .cfield span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ctop.srch .cfield input{min-height:44px;padding:0 48px 0 0;font-size:18px}
+  .ctop.srch .cfield input::placeholder{color:var(--sur-entete-doux)}
+  .ctop.srch .cfield svg{color:var(--sur-entete-doux);top:calc(50% + env(safe-area-inset-top,0px) / 2)}
+  .ctop.srch .cback{position:fixed;top:env(safe-area-inset-top,0px);left:4px;z-index:22;display:grid;place-items:center;width:44px;height:calc(var(--hh,60px) - env(safe-area-inset-top,0px));padding:0;border:0;background:none;color:var(--sur-entete)}
+  .cback svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ctop.srch :is(.ctl,.csh){display:none}
+  #v-carte:has(.ctop.srch) .ctabs{display:none}
+}
 .ctabs button.vif::before{content:"";position:absolute;right:-12px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--jaune)}
 .ctabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--jaune)}
 .cgrp{margin:0 16px 28px}
@@ -724,7 +739,8 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
     <div class="ctl"><h2 id="cTitre">La carte</h2></div>
     <h3 class="csh">Rechercher</h3>
     <button type="button" class="csbtn" id="cSOpen" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher dans la carte</button>
-    <label class="cfield"><span>Chercher dans la carte</span><input id="cQ" type="search" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></label>
+    <button type="button" class="cback" data-back aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="cfield"><span>Chercher dans la carte</span><input id="cQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Chercher dans la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></label>
   </div>
   <div class="cwrap">
     <div class="cnav">
