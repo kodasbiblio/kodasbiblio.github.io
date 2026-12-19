@@ -141,7 +141,7 @@ function caisseSheet(m){
   $('eqSheet').classList.add('on');
   $('mcNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('mcOk').onclick=async()=>{
-    if(!S.me){$('eqSheet').classList.remove('on');askName(()=>caisseSheet(m));return}
+    
     const t=$('mcT').value,M=menu(),cur=openOrders().find(o=>o.table===t);
     const o=cur?{...cur,items:cur.items.map(i=>({...i}))}:{id:rid(),table:t,items:[],status:'open',day:TODAY,createdAt:Date.now(),by:S.me};
     (d.items||[]).forEach(it=>{const n=String(it.n||''),p=+it.p||0,q=+it.q||1,flat=n.replace(' · ',' ');
@@ -237,7 +237,7 @@ function bind(){
     const sl=e.target.closest('[data-stedit]');if(sl){e.preventDefault();stockSheet(sl.dataset.stedit);return}
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
-    if(d.table!==undefined){if(!S.me){askName(()=>openTable(d.table));return}openTable(d.table);return}
+    if(d.table!==undefined){openTable(d.table);return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
     if(d.add){const mi=menu().find(i=>i.id===d.add);const ex=S.cart.items.find(i=>i.id===mi.id);ex?ex.qty++:S.cart.items.push({id:mi.id,name:mi.name,price:+mi.price,qty:1});S.cart.note=$('onote').value;sheet();return}
@@ -272,11 +272,11 @@ function bind(){
 }
 function askName(after){
   const names=ls.get('names',[]);
-  $('eqSheetIn').innerHTML=`<h2>Qui travaille sur ce téléphone ?</h2><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
+  $('eqSheetIn').innerHTML=`<h2>Qui utilise ce téléphone ?</h2><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
   ${names.length?`<div class="btns" style="margin-bottom:10px">${names.map(n=>`<button data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
   <input id="nm" placeholder="Prénom" value="${esc(S.me)}"><button class="pri" id="nmOk" style="width:100%;margin-top:10px">C'est moi</button>`;
   $('eqSheet').classList.add('on');
-  const done=n=>{n=n.trim();if(!n)return;S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;$('eqSheet').classList.remove('on');after&&after()};
+  const done=n=>{n=n.trim();if(!n){$('nm').focus();toast('Écris ton prénom');return}S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;$('eqSheet').classList.remove('on');after&&after()};
   $('nmOk').onclick=()=>done($('nm').value);
   $('eqSheetIn').querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>done(x.dataset.name));
 }
@@ -287,7 +287,7 @@ async function copyZ(){
 }
 
 return {
-  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!V[S.tab]&&S.tab!=='gestion'||ctx.staffOnly&&S.tab==='gestion')S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   refresh:render,go:t=>setTab(t)
 };

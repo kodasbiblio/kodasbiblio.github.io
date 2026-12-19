@@ -369,7 +369,8 @@ async function start(){
   let staff=false;if(!ok){const {data:st}=await sb.rpc('is_staff');if(!st){show('noadmin');return}staff=true}
   show('app');await loadAll();if(!staff)loadStaff();
   if(!eqStarted){eqStarted=true;$('eqToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
-    window.KodasEquipe.start({sb,toast,staffOnly:staff,getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
+    const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
+    window.KodasEquipe.start({sb,toast,staffOnly:staff,me:nm.charAt(0).toUpperCase()+nm.slice(1),getMenu:staffMenu,getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       onTab:t=>{$('eq').hidden=t==='gestion';$('gestion').hidden=t!=='gestion';if(t==='gestion')page(firstTab?localStorage.getItem('kodas-page'):'home');firstTab=false;TD.hidden=true;document.body.append(TD)},
       /* le bloc du jour (patron) survit aux re-rendus de l'équipe : on le remet dans « Aujourd'hui » après chacun */
       afterRender:t=>{const sl=$('todaySlot');if(t==='journee'&&sl&&!staff){sl.append(TD);TD.hidden=false}else{TD.hidden=true;document.body.append(TD)}}});}
