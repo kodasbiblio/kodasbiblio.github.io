@@ -22,7 +22,7 @@ h1,h2,h3{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;m
 h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
-.eqcode{margin-left:auto;background:var(--y);color:var(--g);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}.eqcode:empty{display:none}
+.eqcode{background:var(--y);color:var(--g);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}.eqcode:empty{display:none}
 .acbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}.acbtn .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--y);border:2px solid var(--g)}
 .acsync{font-size:12px;color:var(--mut)}
 .acbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -42,7 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));min-height:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;/* hauteur fixe : l'icône compte (40px) qui apparaît ne la change plus */position:sticky;top:0;z-index:5}
-.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
+.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{margin-right:auto;/* pousse code + compte à droite, même avant que le code arrive */font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y)}
 header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
 .list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
