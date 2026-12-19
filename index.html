@@ -86,7 +86,7 @@ html:not([data-v=accueil]) .pied{display:none} /* pied de page : seulement sur l
 .pied .pgo{border:1.5px solid var(--sur-entete-doux);color:var(--sur-entete)}
 .pied .pavis{background:var(--jaune);color:var(--vert)}
 .pied .pgo:hover,.pied .pgo:focus-visible{background:var(--sur-entete);color:var(--entete)}
-.pied .pavis:hover,.pied .pavis:focus-visible{color:var(--vert);filter:brightness(1.08)}
+.pied .pavis:hover,.pied .pavis:focus-visible{color:var(--vert)}
 .pied :focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 .pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:22px;font-size:14px}
 .pied nav:not(:has(a)){display:none}
@@ -625,10 +625,22 @@ textarea{min-height:80px;resize:vertical}
 .chips label{display:flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid var(--trait);border-radius:99px;background:var(--carte);cursor:pointer}
 .chips input:checked+label{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
 .chips input:focus-visible+label{outline:3px solid var(--jaune);outline-offset:2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:14px;background:var(--jaune);color:var(--vert);font-weight:600;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:99px;background:var(--jaune);color:var(--vert);font-weight:600;text-decoration:none}
 .btn.g{background:var(--vert);color:var(--sur-vert)}
 .btn.o{background:transparent;border:1px solid var(--trait);color:var(--encre)}
 .btn.wa{background:#25d366;color:#fff}
+/* survol commun : la couleur s'éclaircit, contour jaune pour les boutons vides, petit enfoncement au clic */
+.btn,.pied .pact a,.rep button,.mode button,.vars button{transition:background-color .2s,border-color .2s,color .2s,transform .15s}
+.btn:focus-visible,.rep button:focus-visible,.mode button:focus-visible,.vars button:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+@media(hover:hover){
+  .btn:hover,.pied .pavis:hover{background:color-mix(in oklab,var(--jaune) 82%,white)}
+  .btn.g:hover,.rep button:hover{background:color-mix(in oklab,var(--vert) 80%,white)}
+  .btn.o:hover,.mode button:hover,.vars button:hover{background:transparent;border-color:var(--jaune)}
+  .btn.wa:hover{background:#1fb855}
+  .rfiche .btn.wa:hover{background:none;text-decoration-thickness:2px}
+}
+.btn:active,.pied .pact a:active,.rep button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.btn:active,.pied .pact a:active,.rep button:active{transform:none}}
 .prev{padding:14px;border:1px dashed var(--trait);border-radius:14px;background:var(--carte);white-space:pre-line;font-size:15px}
 .msg{margin:0;min-height:21px;color:var(--doux);font-size:14px}
 /* Réserver : même langage que La carte (gros titre, champs à étiquette encochée, focus jaune, récap en fiche papier) */
