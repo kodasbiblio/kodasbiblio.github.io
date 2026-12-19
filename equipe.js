@@ -232,7 +232,7 @@ function bind(){
   $('bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-fold')){const f=document.documentElement.classList.toggle('fold');ls.set('fold',f);nav();return}
     setTab(b.dataset.tab)});
-  $('eqWho').addEventListener('click',()=>askName());
+  $('eqWho').addEventListener('click',editName);
   $('pushSw')?.addEventListener('change',e=>e.target.checked?enablePush():disablePush());
   const root=$('eq');
   root.addEventListener('click',async e=>{
@@ -278,6 +278,17 @@ function bind(){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&($('eqSheet').classList.contains('on')||$('tDet')))closeEq()});
 }
 function closeEq(){S.open=null;markSel();$('tDet')?.remove();$('eqSheet').classList.remove('on','full')}
+/* menu du compte : « Modifier » ouvre le prénom sur place, avec Annuler */
+function editName(){
+  const names=ls.get('names',[]),f=$('acName');
+  f.innerHTML=`${names.length?`<div class="acnames">${names.map(n=>`<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<input id="acNm" placeholder="Prénom" value="${esc(S.me)}" autocomplete="off"><div class="acnb"><button type="button" id="acNo">Annuler</button><button class="pri">Enregistrer</button></div>`;
+  f.hidden=false;$('acNm').focus();
+  const close=()=>{f.hidden=true;f.innerHTML=''};
+  const done=n=>{n=n.trim();if(!n){$('acNm').focus();toast('Écris ton prénom');return}S.me=n;ls.set('me',n);ls.set('names',[...new Set([n,...names])].slice(0,6));$('eqWho').textContent=n;close()};
+  f.onsubmit=e=>{e.preventDefault();done($('acNm').value)};
+  $('acNo').onclick=close;
+  f.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>done(x.dataset.name));
+}
 function askName(after){
   const names=ls.get('names',[]);
   $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Qui utilise ce téléphone ?</h2><button class="x" id="nmNo">✕ Fermer</button></div><p class="note">Ton prénom apparaît sur les commandes et la checklist.</p>
