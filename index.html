@@ -1487,6 +1487,9 @@ const route=()=>{
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',route);route();
+/* déjà sur l'accueil : le logo (ou « Accueil » du pied de page) ne change pas l'adresse, donc on remonte en haut nous-mêmes */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#accueil"]');if(!a||document.documentElement.dataset.v!=='accueil')return;
+  e.preventDefault();if(location.hash!=='#accueil')history.replaceState(null,'','#accueil');scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 }
 </script>
 <script>{if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
