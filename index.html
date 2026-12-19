@@ -685,13 +685,47 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 .stamps svg{width:60%;height:60%;stroke:var(--vert);fill:none;stroke-width:2}
 .sample{margin:0;padding:4px 16px 18px;color:var(--doux);font-size:13px}
 
-/* ===== Infos ===== */
-.info{margin:0 16px 12px;padding:16px;border:1px solid var(--trait);border-radius:16px;background:var(--carte)}
-.info p{margin:4px 0 0;color:var(--doux)}
-.info p a{display:inline-block;padding:11px 0;margin:-11px 0}
-.hours div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--trait)}
+/* ===== Infos : même langage que Réserver (gros titre, traits 1,5 px, focus jaune) ; horaires en fiche papier ; icônes en masque CSS (data-i) ===== */
+#v-infos .pad{padding:22px 16px 8px}
+#v-infos h2{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+#v-infos .rintro{margin:12px 0 8px}
+.igrid{display:grid;gap:28px;padding:8px 16px 24px}
+#v-infos [data-i]::before{content:"";flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#v-infos [data-i=cafe]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2'/%3E%3C/svg%3E")}
+#v-infos [data-i=pc]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5h14v10H5zM2.5 19h19'/%3E%3C/svg%3E")}
+#v-infos [data-i=match]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4zM12 3v4.5M21 10.4l-5 0M16 15l2.8 3.6M8 15l-2.8 3.6M3 10.4h5'/%3E%3C/svg%3E")}
+#v-infos [data-i=livre]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14'/%3E%3C/svg%3E")}
+#v-infos [data-i=horloge]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+#v-infos [data-i=wa]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.5A8.5 8.5 0 1 1 20.5 12z'/%3E%3C/svg%3E")}
+#v-infos [data-i=ig]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='5'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M17 7h.01'/%3E%3C/svg%3E")}
+#v-infos [data-i=avis]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z'/%3E%3C/svg%3E")}
+#v-infos [data-i=tel]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E")}
+.ihoraires{border-radius:4px;align-self:start}
+.ihoraires .fhead{display:flex;align-items:center;gap:8px}#v-infos .fhead::before{width:16px;height:16px}
+.hours{font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.hours div{display:flex;justify-content:space-between;gap:12px;padding:8px 6px;border-bottom:1px solid var(--trait)}
 .hours div:last-child{border:0}
-.hours .today{font-weight:600;color:var(--encre)}
+.hours .today{font-weight:700;color:var(--encre);background:linear-gradient(transparent 20%,color-mix(in oklab,var(--jaune) 70%,transparent) 20% 85%,transparent 85%)}
+.icol,#infos{display:grid;gap:12px}.icol{gap:28px}
+.info{display:flex;gap:14px;padding:16px;border:1.5px solid var(--trait);border-radius:16px}
+.info>i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--jaune-pale);color:light-dark(var(--vert),var(--jaune))}
+.info>i::before{content:""}
+.info h3{margin:0;font-size:18px;font-weight:800}
+.info p{margin:4px 0 0;color:var(--doux)}
+.icontact{display:grid;gap:10px}
+.icontact a{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border:1.5px solid var(--trait);border-radius:16px;color:var(--encre);text-decoration:none;transition:border-color .2s}
+.icontact a:hover{border-color:var(--jaune)}
+.icontact a:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.icontact b{display:block;font-weight:700}.icontact small{display:block;color:var(--doux);font-size:14px}
+.icontact a::after{content:"→";margin-left:auto;color:var(--doux)}
+.iapp{display:flex;gap:12px;margin:0;color:var(--doux);font-size:14px}
+@media(min-width:600px){.icontact{grid-template-columns:repeat(3,minmax(0,1fr))}.icontact a{flex-direction:column;align-items:flex-start;gap:8px}.icontact a::after{display:none}}
+@media(min-width:900px){
+  .app>section#v-infos{max-width:1040px}
+  #v-infos .pad{padding:56px 32px 8px}
+  .igrid{grid-template-columns:340px minmax(0,1fr);gap:40px;padding:24px 32px 56px;align-items:start}
+  .ihoraires{position:sticky;top:calc(var(--stick) + 24px)}
+}
 
 /* ===== Tablette (≥ 768 px) : onglets dans le header, grilles ===== */
 @media(min-width:768px){
@@ -868,17 +902,24 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
 </section>
 
 <section id="v-infos">
-  <div class="pad" style="padding-bottom:12px"><h2>Infos pratiques</h2></div>
-  <div class="info"><h3>Horaires</h3><div class="hours" id="hours" style="margin-top:8px"></div></div>
-  <div id="infos">
-  <div class="info"><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div>
-  <div class="info"><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div>
-  <div class="info"><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table dans l'app.</p></div>
+  <div class="pad"><h2>Infos pratiques</h2><p class="rintro">Quand venir, ce qu'on y fait, comment nous joindre.</p></div>
+  <div class="igrid">
+    <div class="papier ihoraires"><p class="fhead" data-i="horloge">Horaires</p><div class="hours" id="hours"></div></div>
+    <div class="icol">
+      <div id="infos">
+  <div class="info"><i data-i="cafe" aria-hidden="true"></i><div><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div></div>
+  <div class="info"><i data-i="pc" aria-hidden="true"></i><div><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div></div>
+  <div class="info"><i data-i="match" aria-hidden="true"></i><div><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table dans l'app.</p></div></div>
+      </div>
+      <div><h3 class="rk">Nous joindre</h3>
+      <div class="icontact">
+        <a href="https://wa.me/21654116928" target="_blank" rel="noopener" data-i="wa"><span><b>WhatsApp</b><small>+216 54 116 928</small></span></a>
+        <a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener" data-i="ig"><span><b>Instagram</b><small id="igTxt">@kodas_biblio</small></span></a>
+        <a href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener" data-i="avis"><span><b>Ton avis compte</b><small>Laisser un avis sur Google</small></span></a>
+      </div></div>
+      <p class="iapp" data-i="tel"><span><b>Installer l'app</b> · iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</span></p>
+    </div>
   </div>
-  <div class="info"><h3>Ton avis compte</h3><p><a href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Laisser un avis sur Google ★★★★★</a></p></div>
-  <div class="info"><h3>Nous écrire sur WhatsApp</h3><p><a href="https://wa.me/21654116928" target="_blank" rel="noopener">+216 54 116 928</a></p></div>
-  <div class="info"><h3>Nous suivre</h3><p><a id="igLink" href="https://instagram.com/kodas_biblio" target="_blank" rel="noopener">@kodas_biblio sur Instagram</a></p></div>
-  <div class="info"><h3>Installer l'app</h3><p>iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Android : menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></div>
 </section>
 <footer class="pied"><div class="pfiche"><p class="pcote">KODAS · café bibliothèque</p><div class="pcarte"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3209.449718179137!2d10.7510059!3d36.4466867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x130299d6613ef661%3A0x70e60b9129595bf4!2sKODAS%20caf%C3%A9%20biblioth%C3%A8que!5e0!3m2!1sfr!2stn!4v1797673957439!5m2!1sfr!2stn" title="Kodas sur Google Maps" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="pact"><a class="pgo" href="https://www.google.com/maps/dir/?api=1&amp;destination=KODAS%20caf%C3%A9%20biblioth%C3%A8que&amp;destination_place_id=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener">Y aller</a><a class="pavis" href="https://search.google.com/local/writereview?placeid=ChIJYfY-YdaZAhMR9FtZKZEL5nA" target="_blank" rel="noopener"><span aria-hidden="true">★</span>Laisser un avis</a></div></div><nav aria-label="Pied de page"><a href="#fidelite">Fidélité</a><a href="#infos">Infos</a></nav></footer>
 <div id="vide"><div class="fond" aria-hidden="true"><div class="rideau"></div><b></b><b></b><b></b><div class="noir"></div><div class="etoiles"></div><span class="flotte" style="--x:5%;--t:56px;--r:90s" data-v=".35" data-o="0"><svg viewBox="0 0 24 24"><path d="M4 10h13v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c.8.8.8 1.7 0 2.5M11 3.5c.8.8.8 1.7 0 2.5M14 3.5c.8.8.8 1.7 0 2.5"/></svg></span><span class="flotte" style="--x:84%;--t:64px;--r:120s" data-v=".22" data-o=".4"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5zM12 7v12"/></svg></span><span class="flotte" style="--x:74%;--t:44px;--r:70s" data-v=".5" data-o=".7"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H5zM3 18h18"/></svg></span><span class="flotte" style="--x:14%;--t:30px;--r:40s" data-v=".6" data-o=".55"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><span class="flotte" style="--x:90%;--t:34px;--r:50s" data-v=".42" data-o=".15"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/></svg></span><span class="flotte" style="--x:28%;--t:22px;--r:30s" data-v=".75" data-o=".85"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span class="flotte" style="--x:64%;--t:18px;--r:25s" data-v=".9" data-o=".3"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><span class="flotte" style="--x:46%;--t:80px;--r:160s" data-v=".12" data-o=".95"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/></svg></span><div class="halo"></div></div></div>
@@ -1493,9 +1534,11 @@ const apply=D=>{
   window.heroAnim&&heroAnim();
   if(SET.hero_photo&&$('heroImg').getAttribute('src')!==ph(SET.hero_photo))$('heroImg').src=ph(SET.hero_photo);
   if(SET.fidelity_code)CODE=String(SET.fidelity_code).trim();
-  if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igLink').textContent='@'+IG+' sur Instagram'}
+  if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igTxt').textContent='@'+IG}
   if(SET.reservation_types){const T=SET.reservation_types.split(',').map(x=>x.trim()).filter(Boolean);if(T.length&&T.join()!==TYPES.join()){TYPES=T;drawTypes();prev()}}
-  if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('');
+  /* icône d'un bloc Infos d'après son titre (sinon : un livre) */
+  const icoInfo=t=>/d[ée]j|caf|brunch/i.test(t)?'cafe':/cowork|travail|wi-?fi|pc/i.test(t)?'pc':/match|foot|direct/i.test(t)?'match':'livre';
+  if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><i data-i="${icoInfo(i.title)}" aria-hidden="true"></i><div><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div></div>`).join('');
   drawHours();etat();drawCarte();
 };
 const CFG=window.KODAS_SUPABASE||{};
