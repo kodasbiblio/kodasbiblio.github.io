@@ -61,6 +61,7 @@ html[data-v=accueil] body.photo #nav a[aria-current=page]::after{top:0;bottom:au
   /* téléphone : menu moins haut (≈ 68 px au lieu de 104), la hauteur réelle est mesurée en JS (--hh) */
   header{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}}
 /* pied de page : les liens sortis du header */
+html:not([data-v=accueil]) .pied{display:none} /* pied de page : seulement sur l'accueil */
 .pied{margin-top:40px;padding:28px 16px;background:var(--entete);border-top:1px solid var(--trait-entete)}
 .pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px}
 .pied a{color:var(--sur-entete-doux);text-decoration:none;font-weight:500}
