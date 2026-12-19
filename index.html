@@ -1653,7 +1653,9 @@ document.querySelectorAll('.ico').forEach(b=>{
     T.style.width='';const r=document.createRange();r.selectNodeContents(T);const c=getComputedStyle(T);
     T.style.width=Math.ceil(Math.max(...[...r.getClientRects()].map(x=>x.width))+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+parseFloat(c.borderLeftWidth)*2+2)+'px';
     document.querySelectorAll('.ico').forEach(x=>x.classList.toggle('vu',x===b));
-    T.classList.remove('on');void T.offsetWidth;T.classList.add('on');clearTimeout(t);t=setTimeout(()=>{T.classList.remove('on');b.classList.remove('vu')},2600)})})}</script>
+    T.classList.remove('on');void T.offsetWidth;T.classList.add('on');clearTimeout(t);t=setTimeout(()=>{T.classList.remove('on');b.classList.remove('vu')},2600)})});
+/* un tap ailleurs referme la phrase */
+document.addEventListener('pointerdown',e=>{if(!T.classList.contains('on')||e.target.closest('.ico'))return;clearTimeout(t);T.classList.remove('on');document.querySelectorAll('.ico.vu').forEach(x=>x.classList.remove('vu'))})}</script>
 <script>{/* header sur la photo tant que le hero est visible (accueil) */
 const H=document.querySelector('header'),hero=document.querySelector('.hero'),an=document.getElementById('annonce');let t=0;
 const run=()=>{t=0;const home=!!hero.offsetParent&&an.hidden,bas=hero.offsetHeight-H.offsetHeight;document.body.classList.toggle('photo',home&&scrollY<bas);
