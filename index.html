@@ -434,7 +434,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .item:has(.add){cursor:pointer}
 /* dans la commande vide : déjà sur le papier, donc pas de second ticket, juste un trait pointillé */
 .ftabs{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:color-mix(in oklab,var(--encre) 7%,transparent)}.ftabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--doux);font-weight:600;cursor:pointer}.ftabs button[aria-pressed=true]{background:var(--creme);color:var(--encre);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,#cart .fpied){display:none!important}html.fhis #cLines{display:block!important}
+html.fhis :is(#oBack,#oTableL,#oNom,#oTel,#oNote,.fpied){display:none!important}html.fhis #cLines{display:block!important}
 .hisl:first-child{border-top:0}.hisl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.hisl>div{flex:1;min-width:0;display:grid;gap:2px}.hisl small{color:var(--doux)}.hisl button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:99px;background:transparent;color:var(--encre);font-weight:600;cursor:pointer}
 .suivi{display:grid;gap:14px;padding:6px 0 4px}.suivi .setp{margin-block:6px}.suivi .srecap{margin-top:14px}.suivi+.suivi{margin-top:10px;padding-top:18px;border-top:2px solid var(--trait)}
 /* le tampon : encre qui change avec l'étape, un peu de travers, re-tamponné à chaque changement */
