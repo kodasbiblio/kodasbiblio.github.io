@@ -102,7 +102,7 @@ textarea{min-height:70px}
 .ld.big i{height:96px}
 @keyframes ldp{50%{opacity:.45}}
 .btn.busy{color:transparent;position:relative;pointer-events:none}.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{rotate:360deg}}
+@keyframes spin{to{rotate:360deg}}.btn.o.busy::after{border-color:var(--line);border-top-color:var(--gt)}
 :is(input.bad,.login input:user-invalid){border-color:var(--red)!important;outline-color:var(--red)}
 #lmsg{min-height:1.4em;line-height:1.4;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--red)}
 .login label:has(input.bad,input:user-invalid){color:var(--red)}@media(prefers-reduced-motion:reduce){.ld i{animation:none}}
