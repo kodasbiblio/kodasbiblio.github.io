@@ -486,7 +486,6 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
   .ctop.srch{padding:0}
   #v-carte:has(.ctop.srch) .cwrap{padding-top:8px;gap:0}
 }
-.ctabs button.vif::before{content:"";position:absolute;right:-12px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--jaune)}
 .ctabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--jaune)}
 .cgrp{margin:0 16px 28px}
 .cgrp>h3{margin-bottom:18px;font-size:28px;font-weight:800}
@@ -1599,8 +1598,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 const V=['accueil','carte','reserver','fidelite','infos'];
 const route=()=>{
   const h0=location.hash.slice(1),h=h0==='menu'||h0==='petit-dej'?'carte':h0;const v=V.includes(h)?h:'accueil';
-  /* #petit-dej (bouton de l'accueil) : La carte, ouverte sur la catégorie Petit-déj */
-  if(h0==='petit-dej'){const i=MENU.findIndex(m=>/petit/i.test(m.c));if(i>=0){CS.t='carte';CS.s=false;CS.c=i;drawVue()}}
+  /* #petit-dej (bouton de l'accueil) : La carte, sur l'onglet Petit-déj */
+  if(h0==='petit-dej'){CS.t='moment';CS.s=false;CS.q='';drawVue()}
   document.documentElement.dataset.v=v;
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
