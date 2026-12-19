@@ -211,8 +211,8 @@ function openTable(t){const o=openOrders().find(o=>o.table===t);S.open=t;S.cart=
 const barHtml=c=>`<button class="pri" id="saveO">Enregistrer sans encaisser</button><button class="acc" id="payO" ${c.items.length?'':'disabled'}>Encaisser ${fmt(sum(c))}</button>`;
 const payHtml=c=>`<p class="note" style="flex:1 1 100%;margin:0">Le client paie ${fmt(sum(c))} en :</p><button class="acc" data-pay="especes">Espèces</button><button data-pay="offert">Offert</button><button id="payNo" style="flex:0 1 auto;background:none">Retour</button>`;
 const markSel=()=>document.querySelectorAll('.eq .tbl').forEach(b=>b.classList.toggle('sel',b.dataset.table===S.open));
-/* détail d'une table : tablette/ordinateur → déplié sous la ligne de la table, dans la grille ; téléphone → panneau plein écran avec flèche retour */
-const INL=matchMedia('(min-width:768px)');
+/* détail d'une table : ordinateur → déplié sous la ligne de la table, dans la grille ; téléphone/tablette → panneau plein écran avec flèche retour */
+const INL=matchMedia('(min-width:1024px)');
 function placeDet(){const tile=[...document.querySelectorAll('.eq .tables>.tbl')].find(b=>b.dataset.table===S.open);if(!tile)return null;
   let last=tile;while(last.nextElementSibling?.classList.contains('tbl')&&last.nextElementSibling.offsetTop===tile.offsetTop)last=last.nextElementSibling;
   last.insertAdjacentHTML('afterend','<div class="tdet" id="tDet"></div>');return $('tDet')}
@@ -222,7 +222,7 @@ function sheet(){
   const T=INL.matches&&S.tab==='tables'&&($('tDet')||placeDet());
   if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
   const c=S.cart,m=menu(),cats=[...new Set(m.map(i=>i.cat))];
-  (T||$('eqSheetIn')).innerHTML=`<div style="display:flex;align-items:center;gap:8px">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}${T?'<button class="x" id="closeS">✕ Fermer</button>':''}</div>
+  (T||$('eqSheetIn')).innerHTML=`<div style="display:flex;align-items:center;gap:8px">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 style="margin:0;flex:1" ${CTX.setTables&&tables().includes(c.table)?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(c.table)}</h2>${CTX.setTables&&tables().includes(c.table)?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
   <p class="note" style="margin:4px 0 0">Servi par <b>${esc(S.me||'…')}</b> · <button class="lnk" id="whoS">Qui travaille ?</button></p>
   <div class="card" style="margin-top:12px">${c.items.length?c.items.map((i,k)=>`<div class="row"><div class="grow">${esc(i.name)}<small>${fmt(i.price)}</small></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Moins">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Plus">+</button></div></div>`).join(''):'<p class="note" style="margin:0">Touche un produit pour l\'ajouter.</p>'}
   <div class="total"><span>Total</span><span>${fmt(sum(c))}</span></div></div>

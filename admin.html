@@ -151,7 +151,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tact .tmove{cursor:grab;touch-action:none}.eq .tact .tbin{color:var(--red)}
 .eq .tact svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eq .tbl.ghost{opacity:.35}.eq .tbl.drag{opacity:1!important;transition:none!important;box-shadow:0 14px 30px -10px #0006} /* tuile qui suit le doigt */
-.eq .sheet .tren{padding:0 10px}.eq .tren svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eq .tren{padding:0 10px;background:none!important;border:0!important}.eq .tren svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eq .tedit{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
 .eq .tedit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eq .tedit.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -164,7 +164,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tbl{position:relative}.eq .tgo{position:absolute;top:10px;right:10px;width:22px;height:22px;opacity:.6}
 .eq .tgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .25s}
 .eq .tgo .chev{display:none}.eq .tbl.sel .tgo .chev{rotate:180deg}
-@media(min-width:768px){.eq .tgo .plus{display:none}.eq .tgo .chev{display:block}}
+@media(min-width:1024px){.eq .tgo .plus{display:none}.eq .tgo .chev{display:block}}
 .eq .tdet{grid-column:1/-1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
 .eq .tdet #payBar{margin-top:16px!important} /* détail déplié : de l'air au-dessus de Enregistrer / Encaisser */
 .eq .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.eq .vhd h2{flex:1;margin:0} /* titre + bouton : même hauteur pendant le chargement et après */
