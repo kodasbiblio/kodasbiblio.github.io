@@ -259,7 +259,7 @@ function render(){
 /* glisser les tables : SortableJS (tactile + souris, animations), chargé seulement en mode édition */
 let Sortable;
 async function sortable(box){
-  Sortable||=(await import('https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/+esm')).default;
+  Sortable||=(await import('./vendor/sortable.esm.js')).default;
   if(!box.isConnected)return;
   Sortable.create(box,{handle:'[data-tmove]',draggable:'.tbl[data-name]',animation:220,forceFallback:true,ghostClass:'ghost',fallbackClass:'drag',
     onStart:()=>S.dragging=true,
