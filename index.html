@@ -540,7 +540,11 @@ html[data-glisse=avant]::view-transition-old(pdj){animation-name:gsortG}html[dat
 html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[data-glisse=retour]::view-transition-new(pdj){animation-name:gentreG}
 @keyframes gsortG{to{translate:-100% 0}}@keyframes gentreD{from{translate:100% 0}}@keyframes gsortD{to{translate:100% 0}}@keyframes gentreG{from{translate:-100% 0}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
-.pback:hover{color:var(--lien)}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
+.pback:hover{color:var(--lien)}
+/* extras : « ← Les duos » au bout de la ligne du titre, pour que « Ajoute tes extras » tombe pile à la place de « Petit-déj » (pas de saut en glissant) */
+.pdjx{position:relative}
+.pdjx>.pback{position:absolute;right:16px;top:-7px;margin:0;font-size:15px} /* centré sur la ligne du titre (28px × 1.05) */
+.pdjx>h3{padding-right:124px}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
 .btn.pfin{width:auto;margin:20px 16px 0}
 @media(min-width:1100px){.pback,.btn.pfin{margin-inline:0}}
 .pok{margin:6px 16px 4px;padding:8px 12px;border-radius:10px;background:var(--jaune-pale);font-size:14px;font-weight:600;animation:tabin .3s ease}
@@ -572,7 +576,7 @@ html[data-glisse=retour]::view-transition-old(pdj){animation-name:gsortD}html[da
   .cmain .item,.cmain .vars,.cmain .offre,.cmain .rep{margin-inline:0;padding-inline:0}
   /* encadré de choix : bords alignés sur les lignes de la carte, mais l'intérieur garde son air */
   .cmain .vars{padding:16px 18px}
-  .cmain .bl>h3,.cmain .bl>.bn,.cmain .pdjv>h3,.cmain .pdjv>.bn{padding-inline:0;margin-inline:0}
+  .cmain .bl>h3,.cmain .bl>.bn,.cmain .pdjv>h3,.cmain .pdjv>.bn{padding-inline:0;margin-inline:0}.cmain .pdjx>h3{padding-right:124px}.cmain .pdjx>.pback{right:0}
   body:has(#v-carte.on) .cartbar{display:none}
 }
 @media(min-width:1400px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1419,7 +1423,7 @@ const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
   else{const X=pdjItems(D),dir=PS===2&&X.length?'pdj2':'pdj1';
     /* 2 écrans : 1. les duos ; après un duo, 2. les extras (avec Retour) */
     h=dir==='pdj2'
-      ?`<div class="pdjv"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
+      ?`<div class="pdjv pdjx"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
         +`<h3>${esc((D.xs[0]&&D.xs[0].h)||'Ajoute tes extras').replace(/^\d+\.\s*/,'')}</h3>${CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
         +X.map(x=>row(x.n,x.p,x.d,x.img,0,`data-x="${esc(x.k)}"`)).join('')
         +`<button type="button" class="btn pfin" data-retour>C'est tout</button></div>`
