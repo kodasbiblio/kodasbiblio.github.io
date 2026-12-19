@@ -1307,6 +1307,7 @@ let HRS=[[0,'09:30','22:00'],[1],[2,'09:30','22:00'],[3,'09:30','22:00'],[4,'09:
 const sbPost=(p,b)=>{const C=window.KODAS_SUPABASE||{};if(!C.url||!C.key)return null;const hd={apikey:C.key,'Content-Type':'application/json'};if(p==='messages')hd.Prefer='return=minimal';if(/^eyJ/.test(C.key))hd.Authorization='Bearer '+C.key;return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{method:'POST',headers:hd,body:JSON.stringify(b)})};
 const sendMsg=async m=>{try{const r=await sbPost('messages',m);return !!r?.ok}catch(e){return false}};
 /* suivi de la commande envoyée : le téléphone garde un jeton tiré au hasard et demande où en est SA commande (Envoyée → En préparation → Prête, ou Refusée) */
+try{['kodas-historique','kodas-hab-off','kodas-mode'].forEach(k=>localStorage.removeItem(k))}catch(e){} // restes de « Comme d'hab » et sur place / à emporter
 const SUIVI_K='kodas-suivi',FINI=['ready','refused'];
 /* plusieurs commandes à la fois : une liste (la plus récente d'abord), chacune avec son jeton */
 const suivis=()=>{try{const v=JSON.parse(localStorage.getItem(SUIVI_K));return (Array.isArray(v)?v:v?[v]:[]).filter(x=>new Date(x.at).toDateString()===new Date().toDateString())}catch(e){return []}}; // les commandes du jour
