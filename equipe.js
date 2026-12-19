@@ -12,7 +12,7 @@ const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.
 const DEF_TASKS=['Ouvrir la salle et allumer les lumières','Machine à café chaude + test express','Vitrine remplie (cookies, viennoiseries)','Photo de la vitrine pour la story','Fond de caisse compté','Wifi + prises coworking vérifiées','Tables essuyées à la fermeture','Caisse comptée et notée'];
 
 let sb, CTX, toast;
-const S={msgs:[],msgF:'new',tab:ls.get('tab','tables'),cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
+const S={tDel:{},msgs:[],msgF:'new',tab:ls.get('tab','tables'),cat:null,me:ls.get('me',''),orders:[],stock:{},day:null,caisseDay:TODAY,caisseOrders:null,open:null,cart:null};
 const menu=()=>CTX.getMenu(), tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const dayData=()=>S.day||{tasks:DEF_TASKS.map(t=>({t,done:false})),notes:'',fond:0,dep:[]};
@@ -75,10 +75,22 @@ const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
 const V={};
 V.tables=()=>{
   const op=openOrders(),st=stats(S.orders);
-  return `<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Tables</h2>${CTX.setTables?'<button class="lnk" id="tEdit">Modifier les tables</button>':''}</div>
+  return `<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Tables</h2>${CTX.setTables?`<button class="lnk" id="tEdit">${S.tEdit?'Terminé':'Modifier les tables'}</button>`:''}</div>
   <div class="kpis"><div class="kpi big"><span>Caisse du jour</span><b>${fmt(st.ca)}</b></div><div class="kpi"><span>Tables ouvertes</span><b>${op.length}</b></div><div class="kpi"><span>À encaisser</span><b>${fmt(op.reduce((a,o)=>a+sum(o),0))}</b></div></div>
-  <div class="tables">${[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
+  <div class="tables${S.tEdit?' editing':''}">${S.tEdit&&CTX.setTables?tables().map(tTile).join('')+'<button class="tbl add" id="tAdd"><span class="n">+ Ajouter</span><span class="s">une table</span></button>':[...tables(),...new Set(op.map(o=>o.table).filter(t=>!tables().includes(t)))].map(t=>{const o=op.find(o=>o.table===t);const sel=t===S.open?' sel':'';return o?`<button class="tbl busy${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="amt">${fmt(sum(o))}</span><span class="s">${o.items.reduce((a,i)=>a+i.qty,0)} articles · ${ago(o.createdAt)}</span></button>`:`<button class="tbl${sel}" data-table="${esc(t)}"><span class="n">${esc(t)}</span><span class="s">Libre</span></button>`}).join('')}</div>`;
 };
+/* mode « Modifier les tables » (patron) : poignée pour déplacer, corbeille → « Annuler 5s » avec fond qui se vide, puis suppression */
+const DEL_MS=5000,left=p=>Math.max(0,p.at-Date.now());
+const tTile=t=>{const p=S.tDel[t],n=`<span class="n">${esc(t)}</span>`;
+  return p?`<div class="tbl del" data-name="${esc(t)}" style="--d:${left(p)-DEL_MS}ms">${n}<button class="tundo" data-tundo="${esc(t)}">Annuler <b>${Math.ceil(left(p)/1000)}s</b></button></div>`
+  :`<div class="tbl" data-name="${esc(t)}">${n}<div class="tact"><span class="tmove" data-tmove title="Glisser pour déplacer" aria-label="Déplacer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><button class="tbin" data-tdel="${esc(t)}" aria-label="Supprimer ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></div></div>`};
+function delTable(t){
+  if(openOrders().some(o=>o.table===t)){toast(t+' a une commande ouverte : encaisse-la d\'abord');return}
+  if(tables().filter(x=>!S.tDel[x]).length<2){toast('Garde au moins une table');return}
+  S.tDel[t]={at:Date.now()+DEL_MS,id:setTimeout(()=>{delete S.tDel[t];CTX.setTables(tables().filter(x=>x!==t)).then(render,writeErr)},DEL_MS)};
+  if(!S.tTick)S.tTick=setInterval(()=>{if(!Object.keys(S.tDel).length){clearInterval(S.tTick);S.tTick=0;return}
+    document.querySelectorAll('[data-tundo]').forEach(b=>{const p=S.tDel[b.dataset.tundo];if(p)b.querySelector('b').textContent=Math.ceil(left(p)/1000)+'s'})},200);
+  render()}
 V.caisse=()=>{
   const list=S.caisseDay===TODAY?S.orders:(S.caisseOrders||[]);const st=stats(list);const d=S.caisseDay===TODAY?dayData():null;
   const max=st.top[0]?.[1].v||1;
@@ -236,7 +248,7 @@ function stockSheet(id){
 
 // ---------- rendu ----------
 function render(){
-  nav();if(S.tab==='gestion')return;
+  nav();if(S.tab==='gestion'||document.querySelector('.eq .tbl.drag'))return; // pas de re-rendu en plein glisser
   const a=document.activeElement;if(a&&a.closest&&a.closest('#eqView')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='date')return;
   $('eqView').dataset.tab=S.tab;
   /* tant que le 1er chargement n'est pas fini : loader plutôt que de fausses valeurs (« Libre », 0 DT) */
@@ -259,13 +271,10 @@ function bind(){
     const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(d.go){setTab(d.go);return}
     if(d.table!==undefined){openTable(d.table);return}
-    if(b.id==='tEdit'){editTables();return}
-    if(b.id==='tAdd'){$('tList').insertAdjacentHTML('beforeend',tRow(''));$('tList').lastElementChild.querySelector('input').focus();return}
-    if(d.tup!==undefined){const r=b.closest('.row');r.previousElementSibling?.before(r);return}
-    if(d.tdown!==undefined){const r=b.closest('.row');r.nextElementSibling?.after(r);return}
-    if(d.tdel!==undefined){b.closest('.row').remove();return}
-    if(b.id==='tSave'){const L=[...new Set([...$('tList').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean))];if(!L.length){toast('Garde au moins une table');return}
-      try{await CTX.setTables(L);closeEq();render();toast('Tables enregistrées')}catch(er){writeErr(er)}return}
+    if(b.id==='tEdit'){S.tEdit=!S.tEdit;render();return}
+    if(b.id==='tAdd'){let k=tables().length+1;while(tables().includes('Table '+k))k++;CTX.setTables([...tables(),'Table '+k]).then(render,writeErr);return}
+    if(d.tdel){delTable(d.tdel);return}
+    if(d.tundo){clearTimeout(S.tDel[d.tundo]?.id);delete S.tDel[d.tundo];render();return}
     if(b.id==='whoS'){askName(()=>sheet());return}
     if(b.id==='closeS'){S.open=null;S.cart=null;sheet();return}
     if(d.cat!==undefined&&S.cart){S.cat=d.cat;S.cart.note=$('onote').value;sheet();return}
@@ -292,6 +301,14 @@ function bind(){
     if(d.mdel){if(confirm('Supprimer ce message ?'))try{await chk(sb.from('messages').delete().eq('id',d.mdel));S.msgs=S.msgs.filter(m=>m.id!=d.mdel);badge();render();toast('Supprimé')}catch(er){writeErr(er)}return}
     if(b.id==='pushOn'){enablePush();return}
   });
+  /* glisser la poignée : la tuile change de place sous le doigt, l'ordre est enregistré au lâcher */
+  root.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-tmove]');if(!h)return;e.preventDefault();
+    const el=h.closest('.tbl'),box=el.parentNode,before=tables().join('\n');el.classList.add('drag');h.setPointerCapture(e.pointerId);
+    const mv=ev=>{const o=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.tbl[data-name]');if(!o||o===el||o.parentNode!==box)return;
+      el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING?o.after(el):o.before(el)};
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);el.classList.remove('drag');
+      const L=[...box.querySelectorAll('.tbl[data-name]')].map(x=>x.dataset.name);if(L.join('\n')!==before)CTX.setTables(L).catch(er=>{writeErr(er);render()})};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
   /* titre du panneau = nom de la table (patron) : la tuile suit pendant la frappe, enregistré en quittant le titre ou avec Entrée */
   const tile=t=>[...document.querySelectorAll('.eq .tbl')].find(b=>b.dataset.table===t);
   root.addEventListener('input',e=>{if(e.target.id!=='tName')return;const n=tile(S.open)?.querySelector('.n');if(n)n.textContent=e.target.textContent.trim()||S.open});
@@ -311,15 +328,6 @@ function bind(){
     if(t.id==='fond'){const v=structuredClone(dayData());v.fond=num(t.value)||0;t.blur();store.saveDay(v).catch(writeErr);return}
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eqSheet').classList.contains('on'))closeEq()});
-}
-/* tables du café (patron) : ajouter, renommer, supprimer — enregistré dans Réglages (settings.tables) */
-const tRow=t=>`<div class="row"><input class="grow" value="${esc(t)}" placeholder="Ex. Table 7, Terrasse"><button class="x" data-tup aria-label="Monter">↑</button><button class="x" data-tdown aria-label="Descendre">↓</button><button class="x" data-tdel aria-label="Supprimer">✕</button></div>`;
-function editTables(){
-  $('eqSheetIn').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">Tables du café</h2><button class="x" id="closeS">✕ Fermer</button></div>
-  <p class="note">Touche un nom pour le modifier, ↑ ↓ pour changer l'ordre, ✕ pour supprimer. Les clients choisissent parmi ces tables.</p>
-  <div class="card" id="tList">${tables().map(tRow).join('')}</div>
-  <div class="btns" style="margin-top:12px"><button id="tAdd">+ Ajouter une table</button><button class="pri" id="tSave">Enregistrer</button></div>`;
-  $('eqSheet').classList.add('on');
 }
 function closeEq(){S.open=null;S.cart=null;markSel();$('eqSheet').classList.remove('on')}
 function askName(after){
