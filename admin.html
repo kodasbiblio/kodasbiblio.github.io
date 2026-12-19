@@ -13,13 +13,11 @@
 <meta name="robots" content="noindex">
 <script>/* menu réduit appliqué avant l'affichage, sinon il s'ouvre puis se ferme */try{if(localStorage.getItem('kodas-fold')==='true')document.documentElement.classList.add('fold')}catch(e){}</script>
 <meta name="theme-color" content="#163026">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--g:#163026;--g2:#1f4436;--y:#f5c518;--cr:#f6efe2;--card:#fff;--ink:#163026;--mut:#5a6b63;--line:#e6dcc8;--red:#b3261e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.45 Poppins,system-ui,sans-serif}
-h1,h2,h3{font-family:Montserrat,Poppins,sans-serif;margin:0;line-height:1.1}
+body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;margin:0;line-height:1.1}
 h2{font-size:24px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;padding-bottom:90px}
@@ -31,19 +29,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 @keyframes acIn{from{opacity:0;translate:0 -6px}}@media(prefers-reduced-motion:reduce){.acct{animation:none}}
 /* en-tête : pastille avec l'initiale, prénom (touchable pour le changer) et email */
 .ach{display:flex;align-items:center;gap:12px;padding:12px 12px 14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-.av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--g);color:var(--y);font:800 18px Montserrat,sans-serif}
+.av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--g);color:var(--y);font:800 18px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 .acid{display:flex;flex-direction:column;min-width:0}
-.acid .eqwho{padding:0;border:0;background:none;color:var(--ink);font:600 16px Poppins,sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px}
+.acid .eqwho{padding:0;border:0;background:none;color:var(--ink);font:600 16px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px}
 .acid .eqwho::after{content:"Modifier";font-size:12px;font-weight:500;color:var(--g2);text-decoration:underline}
 #acEm{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct>a,.acct>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:inherit;font:500 15px Poppins,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
+.acct>a,.acct>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:inherit;font:500 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
 .acct>[hidden]{display:none}
 .acct svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}
 .acct .acout{color:var(--red);margin-top:4px}.acct .acout svg{color:var(--red)}
 @media(hover:hover){.acct :is(button,a):hover{background:var(--cr)}}
 #gestion{padding-bottom:20px}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
-.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px Montserrat;color:var(--y);margin-right:auto}
+.logo{position:relative;display:block;width:96px;height:20px}.logo::before,.logo::after{content:"";position:absolute;inset:0}.logo::before{background:#fff;-webkit-mask:url(img/logo-lettres.png) center/contain no-repeat;mask:url(img/logo-lettres.png) center/contain no-repeat}.logo::after{background:var(--y);-webkit-mask:url(img/logo-lambda.png) center/contain no-repeat;mask:url(img/logo-lambda.png) center/contain no-repeat}header b{font:800 15px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--y);margin-right:auto}
 header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
 .list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}
@@ -73,7 +71,7 @@ header button{background:none;border:1px solid #ffffff55;color:#fff;border-radiu
 #gestion .row .t{flex:1;cursor:pointer}#gestion .row .t small{display:block;color:var(--mut);font-size:13px}
 #gestion .row .t.off{opacity:.45}
 .price{font-weight:700;white-space:nowrap}
-.sec{font:700 13px Montserrat;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 0}
+.sec{font:700 13px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 0}
 #gestion label,#sheet label,.login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 /* 16px minimum : en dessous, l'iPhone zoome sur le champ touché et reste zoomé (les champs héritaient des 14px de leur label) */
 input,select,textarea{font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
