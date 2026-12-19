@@ -125,6 +125,7 @@ textarea{min-height:70px}
 .bnav button{position:relative;border:0;cursor:pointer;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mut)}
 .bnav button svg{width:24px;height:24px}
 .bnav button.on{color:var(--g);font-weight:600}
+.bnav .fold{display:none!important}
 .bnav .bdg{position:absolute;top:0;left:calc(50% + 4px);background:var(--red);color:#fff;font:700 11px/18px sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 4px;font-style:normal}
 .eq .ebtn{flex:1 1 120px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);color:inherit;text-decoration:none;font-weight:500}
 .eq .ebtn.wa{background:#25d366;color:#fff}
@@ -173,6 +174,12 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .bnav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;font-size:15px}
   .bnav button[data-tab=gestion]{margin-top:auto}
   .bnav .bdg{position:static;margin-left:auto;order:2}
+  /* menu réduit : icônes seules (choix retenu) */
+  .bnav .fold{display:flex!important;order:-1;margin-bottom:8px;color:var(--mut)}
+  .fold .app{padding-left:76px}.fold .bnav{width:76px}
+  .fold .bnav button{justify-content:center;padding:0}.fold .bnav button>span{display:none}
+  .fold .bnav .bdg{position:absolute;top:4px;left:calc(50% + 4px)}
+  .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
   .sheet{left:auto;width:min(480px,42vw);border-left:1px solid var(--line);box-shadow:-12px 0 32px -16px #0004}
