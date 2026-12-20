@@ -209,11 +209,9 @@ function stockSheet(id){
   <label class="note">Nom</label><input id="seN" autocomplete="off" value="${s?esc(s.name):''}" placeholder="ex. Sucre">
   <div class="grid2" style="margin-top:8px"><div><label class="note">Unité</label><input id="seU" value="${s?esc(s.unit||''):''}" placeholder="kg, pièces…"></div><div><label class="note">Alerte quand ≤</label><input id="seM" inputmode="decimal" value="${s?+s.min||0:0}"></div></div>
   ${s?'':`<div style="margin-top:8px"><label class="note">Quantité actuelle</label><input id="seQ" inputmode="decimal" value="0"></div>`}
-  <div class="btns" style="margin-top:14px"><button class="pri" id="seOk">${s?'Enregistrer':'Ajouter'}</button><button id="seNo">Fermer</button></div>
-  ${s?'<button class="dan" id="seDel" style="width:100%;margin-top:10px">Supprimer cet article du stock</button>':''}`;
+  <div class="btns" style="margin-top:14px">${s?'<button class="dan" id="seDel">Supprimer</button>':''}<button class="pri" id="seOk">${s?'Enregistrer':'Ajouter'}</button></div>`;
   $('eqSheet').classList.remove('full');$('eqSheet').classList.add('on'); // pas le plein écran de la fiche table
   if(!s&&INL.matches)$('seN').focus(); // téléphone : pas de clavier d'office, sinon iOS pousse le panneau vers le haut
-  $('seNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('seOk').onclick=()=>{
     const name=$('seN').value.trim();
     if(!name){$('seN').focus();return}
