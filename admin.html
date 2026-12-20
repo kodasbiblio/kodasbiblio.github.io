@@ -435,6 +435,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 try{const r=localStorage.getItem('kodas-role'),tok=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));
   if(r&&tok){document.getElementById('v-app').hidden=false;document.getElementById('acBtn').hidden=false;KodasEquipe.pre();
     const pg=localStorage.getItem('kodas-page');if(pg&&document.getElementById('t-'+pg))document.querySelectorAll('#gestion>section').forEach(x=>x.hidden=x.id!=='t-'+pg)}}catch(e){}</script>
+<script>{/* 5 touches rapides sur le logo : retour au site client */let n=0,t;document.querySelector('header .logo').addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5)location.href='./'})}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 <script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').hidden=false});document.getElementById('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;document.getElementById('inst').hidden=true});addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true);</script>
 <script type="module">
