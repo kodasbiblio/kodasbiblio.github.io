@@ -282,6 +282,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
+  #sheetBody.inl{margin:6px 0 14px;padding:4px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--cr)}#sheetBody.inl>h2{display:none}
   .bnav .x{display:flex}.bnav [data-more],.more{display:none}
 
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
@@ -558,8 +559,10 @@ function bindPic(obj,x='pic'){
     catch(err){$(x+'Msg').textContent='Erreur photo : '+err.message}});
   if($(x+'Rm'))$(x+'Rm').addEventListener('click',()=>{obj.photo_url=null;$(x+'Img').style.visibility='hidden';$(x+'Msg').textContent='Photo enlevée. Pense à enregistrer.'});
 }
-const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.add('on');$('sheet').firstElementChild.scrollTop=0};
-const closeSheet=()=>$('sheet').classList.remove('on');
+/* row (ordi) : le formulaire s'ouvre sous la ligne au lieu du panneau de droite */
+const openSheet=(h,row)=>{const b=$('sheetBody');b.innerHTML=h;if(row&&wide.matches){b.className='inl';row.after(b);return}
+  if(b.className){b.className='';$('sheet').firstElementChild.append(b)}$('sheet').classList.add('on');$('sheet').firstElementChild.scrollTop=0};
+const closeSheet=()=>{const b=$('sheetBody');if(b.className){b.className='';b.innerHTML='';$('sheet').firstElementChild.append(b)}$('sheet').classList.remove('on')};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 /* feuilles (téléphone/tablette) : toucher le voile ou glisser vers le bas depuis le haut ferme */
 const SHEETS={sheet:()=>closeSheet(),eqSheet:()=>window.KodasEquipe.close()},wide=matchMedia('(min-width:1024px)');
@@ -577,6 +580,7 @@ Object.keys(SHEETS).forEach(id=>{const sh=$(id),p=sh.firstElementChild;let y0=nu
 
 /* ---------- Menu ---------- */
 function drawMenu(){
+  closeSheet(); // le formulaire sous une ligne serait effacé par le nouveau rendu
   $('cats').innerHTML=C.map(c=>`<button data-id="${esc(c.id)}" class="${c.id===cur?'on':''}">${esc(c.name)}${c.staff_only?' (équipe)':c.visible?'':' (cachée)'}</button>`).join('');
   const c=C.find(x=>x.id===cur);
   $('catbar').innerHTML=c?`<button class="mini" id="editCat">Modifier « ${esc(c.name)} »</button><button class="mini" data-mv="-1">◀ Avant</button><button class="mini" data-mv="1">Après ▶</button>`:'';
@@ -603,12 +607,14 @@ $('items').addEventListener('click',async e=>{
   const av=e.target.closest('[data-av]');
   if(av){const it=I.find(x=>x.id==av.dataset.av);
     try{await q(sb.from('items').update({available:!it.available}).eq('id',it.id));it.available=!it.available;drawMenu();toast(it.available?'Disponible':'Marqué épuisé')}catch(err){fail(err)}return}
-  const ed=e.target.closest('[data-edit]');if(ed)itemSheet(I.find(x=>x.id==ed.dataset.edit));
+  const ed=e.target.closest('[data-edit]');if(!ed)return;const row=ed.closest('.row');
+  if($('sheetBody').previousElementSibling===row)return closeSheet(); // re-clic : referme
+  itemSheet(I.find(x=>x.id==ed.dataset.edit),row);
 });
 $('addItem').addEventListener('click',()=>{const list=I.filter(i=>i.category_id===cur);
   itemSheet({category_id:cur,section:list.at(-1)?.section||'',name:'',price:'',description:'',photo_url:null,visible:true,available:true,position:(list.at(-1)?.position||0)+10})});
 
-function itemSheet(it){
+function itemSheet(it,row){
   const o={...it};
   const secs=[...new Set(I.filter(i=>i.category_id===o.category_id&&i.section).map(i=>i.section))];
   openSheet(`<h2>${o.id?'Modifier':'Nouvel article'}</h2>
@@ -630,7 +636,7 @@ function itemSheet(it){
   <p class="msg err" id="fMsg"></p>
   <button class="btn" id="fSave">Enregistrer</button>
   <button class="btn o" id="fCancel">Annuler</button>
-  ${o.id?'<button class="btn r" id="fDel">Supprimer cet article</button>':''}`);
+  ${o.id?'<button class="btn r" id="fDel">Supprimer cet article</button>':''}`,row);
   bindPic(o);
   $('fSig').addEventListener('change',e=>$('sigF').hidden=!e.target.checked);
   $('fCancel').onclick=closeSheet;
