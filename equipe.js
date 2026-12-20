@@ -55,7 +55,7 @@ const unread=()=>msgs().filter(m=>m.status==='new').length;
 const toAccept=()=>shown().filter(m=>m.kind==='commande'&&m.order_status==='sent').length; // pastille sur Tables : commandes de l'app à accepter
 function badge(){const n=unread();document.title=(n?'('+n+') ':'')+'Kodas Team';try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
 function nav(){const sw=$('pushSw');if(sw){const p=pushState();sw.checked=p==='on';sw.parentNode.hidden=p==='none'}
-const TT=TABS,on=k=>S.tab===k;$('bnav').style.gridTemplateColumns=`repeat(${TT.length},minmax(0,1fr))`;$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
+const TT=TABS.slice(0,5),MORE=TABS.slice(5),on=k=>S.tab===k;$('bnav').style.gridTemplateColumns=`repeat(${TT.length+1},minmax(0,1fr))`;$('moreList').innerHTML=MORE.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('');$('bnav').innerHTML=TT.map(([k,l])=>`<button data-tab="${k}" class="${on(k)?'on':''}" aria-label="${l}">${(k==='messages'?unread():k==='tables'?toAccept():0)?`<i class="bdg">${k==='messages'?unread():toAccept()}</i>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('')+`<button data-more class="${MORE.some(([k])=>on(k))?'on':''}" aria-label="Plus" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Plus</span></button>`+`<button class="fold" data-fold aria-label="${document.documentElement.classList.contains('fold')?'Ouvrir':'Fermer'} le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Réduire</span></button>`}
 
 // ---------- calculs ----------
 const lowStock=()=>stockList().filter(s=>typeof s.qty==='number'&&s.qty<=s.min);
@@ -259,7 +259,14 @@ const num=v=>+String(v).replace(',','.');
 function bind(){
   $('bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-fold')){const f=document.documentElement.classList.toggle('fold');ls.set('fold',f);nav();return}
+    if(b.hasAttribute('data-more')){$('more').showModal();return}
     setTab(b.dataset.tab)});
+  {const d=$('more'),sh=d.firstElementChild;let y0=null,dy=0;
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===d||b?.hasAttribute('data-close'))d.close();else if(b?.dataset.tab){d.close();setTab(b.dataset.tab)}});
+  /* glisser vers le bas pour fermer */
+  sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
+  sh.addEventListener('touchend',()=>{sh.style.transition=sh.style.transform='';if(dy>80)d.close();y0=null})}
   $('eqWho').addEventListener('click',editName);
   $('pushSw')?.addEventListener('change',e=>e.target.checked?enablePush():disablePush());
   const root=$('eq');

@@ -220,6 +220,15 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .bnav button svg{width:24px;height:24px}
 .bnav button.on{color:var(--gt);font-weight:600}
 .bnav .fold{display:none!important}
+.more{color:light-dark(#16221c,#eef2ec);border:0;padding:0;background:none;max-width:none;max-height:none;width:100%;margin:auto 0 0;--card:light-dark(#fff,#18251e);--line:light-dark(#e3ded0,#2a3a31);--mut:light-dark(#5d6b63,#9db0a5);--soft:light-dark(#e9f1ec,#203329)}
+.more::backdrop{background:#0006}
+.msh{background:var(--card);border-radius:20px 20px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom));transition:transform .25s ease}
+.more[open] .msh{animation:mup .25s ease}@keyframes mup{from{transform:translateY(100%)}}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.more button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 14px;border:0;border-radius:12px;background:none;font-size:16px;color:inherit;cursor:pointer}
+.more button svg{width:24px;height:24px;color:var(--mut)}.more button.on{background:var(--soft);font-weight:600}
+.more .mclose{justify-content:center;margin-top:6px;border:1px solid var(--line);color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.more[open] .msh{animation:none}}
 .bnav .bdg{position:absolute;top:0;left:calc(50% + 4px);background:var(--red);color:#fff;font:700 11px/18px sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 4px;font-style:normal}
 .eq .ebtn{flex:1 1 120px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);color:inherit;text-decoration:none;font-weight:500}
 .eq .mcard.done{opacity:.7}
@@ -273,6 +282,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
+  .more{width:260px;margin:auto 0 16px 228px}.fold .more{margin-left:84px}.msh{border-radius:16px}.grab{display:none}.more::backdrop{background:transparent}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
   .eq main,#gestion{max-width:1400px;padding:24px 32px}
   /* cartes en colonnes (Messages) ; Tables et Stock gardent leur mise en page dédiée */
@@ -403,6 +413,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   </section>
  </div>
  <nav class="bnav" id="bnav"></nav>
+ <dialog class="more" id="more" aria-label="Plus"><div class="msh"><i class="grab"></i><div id="moreList"></div><button class="mclose" data-close>Fermer</button></div></dialog>
 </div>
 </div>
 
