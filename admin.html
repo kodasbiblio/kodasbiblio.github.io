@@ -115,6 +115,8 @@ label :is(input,select,textarea){font-weight:400}
 .sheet{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:flex-end;background:#0007}
 .sheet.on{display:flex;animation:fdIn .2s ease}
 .sheet>div{width:100%;max-width:640px;max-height:92vh;margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--cr);border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
+.fbar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;padding:10px 0;background:var(--cr)}.fbar>.btn{flex:1;margin:0;position:static;box-shadow:none}
+@media(max-width:1023px){#sheet>div{max-height:85dvh}}
 .sheet>div::before{content:"";display:block;position:sticky;top:0;z-index:4;width:40px;height:5px;margin:8px auto 12px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
 .eq .sheet>div{background:var(--bg)}
 @keyframes fdIn{from{background:#0000}}@keyframes upIn{from{translate:0 100%}}@keyframes pgIn{from{translate:24px 0;opacity:0}}
@@ -634,12 +636,10 @@ function itemSheet(it,row){
   </div>
   ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
   <p class="msg err" id="fMsg"></p>
-  <button class="btn" id="fSave">Enregistrer</button>
-  <button class="btn o" id="fCancel">Annuler</button>
-  ${o.id?'<button class="btn r" id="fDel">Supprimer cet article</button>':''}`,row);
+  <div class="fbar">${o.id?'<button class="btn r" id="fDel">Supprimer</button>':''}<button class="btn" id="fSave">Enregistrer</button></div>`,row);
   bindPic(o);
   $('fSig').addEventListener('change',e=>$('sigF').hidden=!e.target.checked);
-  $('fCancel').onclick=closeSheet;
+  
   $('fSave').onclick=async()=>{
     const name=$('fN').value.trim(),price=parseFloat(String($('fP').value).replace(',','.'));
     if(!name||!(price>=0)){$('fMsg').textContent='Il faut un nom et un prix.';return}
