@@ -220,6 +220,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .bnav button svg{width:24px;height:24px}
 .bnav button.on{color:var(--gt);font-weight:600}
 .bnav .fold{display:none!important}
+.more:focus{outline:0}
 .more{color:light-dark(#16221c,#eef2ec);border:0;padding:0;background:none;max-width:none;max-height:none;width:100%;margin:auto 0 0;--card:light-dark(#fff,#18251e);--line:light-dark(#e3ded0,#2a3a31);--mut:light-dark(#5d6b63,#9db0a5);--soft:light-dark(#e9f1ec,#203329)}
 .more::backdrop{background:#0006}
 .msh{background:var(--card);border-radius:20px 20px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom));transition:transform .25s ease}
@@ -413,7 +414,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   </section>
  </div>
  <nav class="bnav" id="bnav"></nav>
- <dialog class="more" id="more" aria-label="Plus"><div class="msh"><i class="grab"></i><div id="moreList"></div><button class="mclose" data-close>Fermer</button></div></dialog>
+ <dialog class="more" id="more" aria-label="Plus" autofocus><div class="msh"><i class="grab"></i><div id="moreList"></div><button class="mclose" data-close>Fermer</button></div></dialog>
 </div>
 </div>
 
