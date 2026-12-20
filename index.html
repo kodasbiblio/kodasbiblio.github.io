@@ -1273,7 +1273,7 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
   <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><button type="button" class="tchg" id="oTableTg" hidden></button><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
   <div id="cLines"></div>
   <input id="oNom" autocomplete="given-name" maxlength="80" placeholder="Prénom" aria-label="Prénom">
-  <input id="oTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro" aria-label="Numéro">
+  <input id="oTel" hidden type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Numéro" aria-label="Numéro">
   <textarea id="oNote" rows="2" maxlength="300" placeholder="Une remarque ? Sans sucre, bien chaud…" aria-label="Une remarque (facultatif)"></textarea>
   </div>
   <div class="fpied">
@@ -1413,14 +1413,14 @@ $('oNext').addEventListener('click',()=>etape(true));$('oBack').addEventListener
 $('oSend').addEventListener('click',async()=>{
   const nom=$('oNom').value.trim(),tel=$('oTel').value.trim();
   if(!CART.length||!OPEN)return;
-  if(!nom||!tel){$('omsg').textContent='Écris ton prénom et ton numéro.';return}
+  if(!nom){$('omsg').textContent='Écris ton prénom.';return} // numéro retiré de la commande (gardé s'il a déjà été tapé pour une réservation)
   const sp=$('oMode').value==='sur place';
   /* sur place sans table : le tampon tremble une fois (« Ta table ? ») ; un 2e clic envoie quand même */
   if(sp&&!$('oTable').value.trim()&&!$('oSend').dataset.nt){$('oSend').dataset.nt=1;const t=$('oTableL');$('oTableQ').textContent='Touche ta table';t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('oTables').querySelector('button')?.focus();return}
   delete $('oSend').dataset.nt;$('oTableQ').textContent='';
   $('oSend').disabled=true;$('omsg').textContent='Envoi…';
   const track=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); // randomUUID n'existe qu'en https (pas sur http://192.168…)
-  const ok=await sendMsg({track,order_status:'sent',name:nom,phone:tel,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}},'commandes');
+  const ok=await sendMsg({track,order_status:'sent',name:nom,phone:tel||null,body:orderText(),data:{items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,mode:sp?'sur place':'à emporter',table:sp?$('oTable').value.trim():'',note:$('oNote').value.trim()}},'commandes');
   $('oSend').disabled=false;
   if(ok){const rec={items:CART.map(c=>({n:c.n,p:c.p,q:c.q})),total:Math.round(cartTot()*100)/100,tb:sp?$('oTable').value.trim():'À emporter'};
     hisAdd({at:Date.now(),items:rec.items,total:rec.total});CART=[];saveCart();$('omsg').textContent='';addSuivi({t:track,at:Date.now(),st:'sent',sp,...rec})}
