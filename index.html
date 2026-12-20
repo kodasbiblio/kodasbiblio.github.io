@@ -1566,7 +1566,7 @@ const drawVue=()=>{
 const drawCarte=()=>{
   drawMoment();
   $('cOffres').innerHTML=OFFERS.length?`<h3>Les offres du moment</h3>`+OFFERS.map(o=>`<div class="offre">${o.k?`<small>${esc(o.k)}</small>`:''}<b>${esc(o.t)}${o.p?`<span>${esc(o.p)}</span>`:''}</b>${o.s?`<p>${esc(o.s)}</p>`:''}</div>`).join(''):'';
-  $('cSigs').innerHTML=SIGS.length?`<h3>Nos signatures</h3>`+SIGS.map(([n,p,d,img,from])=>from?row(n,'',d,img,0,'').replace('<span> DT</span>',`<span>dès ${fp(p)} DT</span>`):row(n,p,d,img,0,addAttr(n,p))).join(''):'';
+  $('cSigs').innerHTML=SIGS.length?`<h3>Nos signatures</h3>`+SIGS.map(([n,p,d,img,from,ko])=>from?row(n,'',d,img,ko,'').replace('<span> DT</span>',`<span>dès ${fp(p)} DT</span>`):row(n,p,d,img,ko,addAttr(n,p))).join(''):'';
   const G={};MENU.forEach((m,i)=>(G[grpOf(m)]=G[grpOf(m)]||[]).push([m,i]));
   $('cNav').innerHTML=[...GRP.map(g=>g[0]),'Et aussi'].filter(k=>G[k]).map(k=>`<h3>${esc(k)}</h3>`+G[k].map(([m,i])=>`<button type="button" data-c="${i}">${esc(m.c)}</button>`).join('')).join('');
   drawVue()};
@@ -1652,7 +1652,7 @@ const apply=D=>{
       last.i.push([i.name,String(+i.price),i.description||'',i.photo_url||'',!i.available]);
     });return {c:c.name,n:c.note||'',g};
   }).filter(c=>c.g.length);
-  SIGS=D.items.filter(i=>i.visible&&i.signature_position!=null).sort((a,b)=>a.signature_position-b.signature_position).map(i=>[i.signature_title||i.name,String(+i.price),i.signature_text||i.description||'',i.photo_url||'',i.signature_from]);
+  SIGS=D.items.filter(i=>i.visible&&i.signature_position!=null).sort((a,b)=>a.signature_position-b.signature_position).map(i=>[i.signature_title||i.name,String(+i.price),i.signature_text||i.description||'',i.photo_url||'',i.signature_from,!i.available]);
   OFFERS=(D.offers||[]).filter(o=>o.active&&(!o.starts_on||o.starts_on<=t)&&(!o.ends_on||o.ends_on>=t)).map(o=>({img:o.photo_url||'',k:o.kicker,t:o.title,p:o.price_text,s:o.subtitle}));
   if(D.hours&&D.hours.length)HRS=D.hours.map(h=>h.closed?[h.dow]:[h.dow,(h.opens||'').slice(0,5),(h.closes||'').slice(0,5)]);
   SET=(D.settings&&D.settings[0])||{};drawTables();
