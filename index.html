@@ -977,7 +977,7 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
       <div id="vMoment" hidden><div class="bl" id="cMoment"></div></div>
       <div id="vOffres" hidden><div class="bl" id="cOffres"></div><div class="bl" id="cSigs"></div></div>
     </div>
-    <aside class="fiche" id="fiche" aria-label="Ta commande"><button type="button" class="fong" id="fOng" aria-label="Sortir la fiche de commande">Ta commande<span id="fOngN"></span></button></aside>
+    <aside class="fiche" id="fiche" aria-label="Mes commandes"><button type="button" class="fong" id="fOng" aria-label="Sortir la fiche de commande">Mes commandes<span id="fOngN"></span></button></aside>
   </div>
 </section>
 
@@ -1263,11 +1263,11 @@ V.addEventListener('pointerdown',e=>{if(RM.matches||vol>60||e.target.closest('bu
 </div>
 
 
-<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span><span class="cbl">Ta commande · </span><span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
-<div class="dlg" id="cart"><div class="papier" role="dialog" aria-label="Ta commande">
+<div class="cartbar" id="cartbar"><button type="button" id="cartOpen"><span><span class="cbl">Mes commandes · </span><span id="cbN"></span></span><span class="cbt" id="cbTab" hidden></span><span id="cbT"></span></button></div>
+<div class="dlg" id="cart"><div class="papier" role="dialog" aria-label="Mes commandes">
   <span class="poignee" aria-hidden="true"></span>
-  <div class="fhd"><h3>Ta commande</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
-  <div class="ftabs" role="group" aria-label="Ta commande"><button type="button" data-ft="cours">En cours</button><button type="button" data-ft="his">Historique</button></div>
+  <div class="fhd"><h3>Mes commandes</h3><button type="button" class="fclose" id="cClose">Fermer</button><button type="button" class="frange" id="fRange" aria-label="Ranger la fiche" title="Ranger la fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button></div>
+  <div class="ftabs" role="group" aria-label="Mes commandes"><button type="button" data-ft="cours">En cours</button><button type="button" data-ft="his">Historique</button></div>
   <div class="fcorps">
   <select id="oMode" hidden><option value="sur place">Sur place</option></select>
   <div id="oTableL" class="ftable"><span class="tlab" id="oTableLab">Ta table</span><button type="button" class="tchg" id="oTableTg" hidden></button><input type="hidden" id="oTable"><div class="tchips" id="oTables" role="radiogroup" aria-labelledby="oTableLab"></div><em id="oTableQ" aria-live="polite"></em></div>
