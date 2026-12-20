@@ -388,7 +388,7 @@ body.vide .cartbar{translate:0 150%;opacity:0;pointer-events:none}
 .add::before,.add::after,.q button::before,.q button::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
 .add::before,.add::after{width:16px;height:2.5px}
 .add::after,.q button[data-d="1"]::after{transform:translate(-50%,-50%) rotate(90deg)}
-.q button[data-d="-1"]::after{display:none}
+.q button[data-d="-1"]::after,.q .del::before{display:none}.q .del svg{width:18px;height:18px} /* quantité 1 : corbeille au lieu de − */
 .add.ok::before{display:none}
 .add.ok::after{width:13px;height:7px;background:none;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:0;transform:translate(-50%,-80%) rotate(-45deg)}
 
@@ -1384,7 +1384,7 @@ const drawCart=()=>{
   document.documentElement.classList.toggle('fhis',FT==='his');document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===FT));document.querySelector('.ftabs [data-ft=cours]').classList.toggle('pr',FT==='his'&&recus().some(x=>x.st==='ready'));
   const SV=recus(),recu=SV.length>0&&!cartN();document.documentElement.classList.toggle('suivant',recu);
   $('cLines').innerHTML=FT==='his'?hisHtml():(recu?SV.map(suiviHtml).join('')+(SV.some(x=>!FINI.includes(x.st))?'<p class="sopen">Garde cette page ouverte : elle se met à jour toute seule. Pour commander autre chose, ajoute-le depuis la carte.</p>':'')
-    :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" aria-label="Moins">−</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'));
+    :SV.filter(v=>!FINI.includes(v.st)).map(v=>`<p class="smini">Commande de ${hAt(v.at)} : <b>${TAMP[v.st]}</b></p>`).join(''))+(recu?'':cartOrd().map(([c,i,x])=>`<div class="cl${x?' clx':''}"><div><b>${esc(c.n)}</b><small>${money(c.p)} DT</small></div><div class="q"><button type="button" data-i="${i}" data-d="-1" ${c.q>1?'aria-label="Moins">−':'class="del" aria-label="Retirer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'}</button><b>${c.q}</b><button type="button" data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||('<p class="msg">Ta commande est vide. Ajoute ce qui te fait envie avec +.</p>'));
   $('cTot').textContent=money(cartTot())+' DT';
   $('oTableL').classList.toggle('hide',$('oMode').value!=='sur place');
   {const t=OPENTXT.replace(/^Fermé ·? ?/,'').trim(),h=(t.match(/\d{1,2}h\d{0,2}/)||[])[0];
