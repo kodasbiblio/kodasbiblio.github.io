@@ -755,14 +755,11 @@ textarea{min-height:80px;resize:vertical}
 @media(prefers-reduced-motion:reduce){.btn:active,.pied .pact a:active,.rep button:active{transform:none}}
 .prev{padding:14px;border:1px dashed var(--trait);border-radius:14px;background:var(--carte);white-space:pre-line;font-size:15px}
 .msg{margin:0;min-height:21px;color:var(--doux);font-size:14px}
-/* Réserver : même langage que La carte (gros titre, champs à étiquette encochée, focus jaune, récap en fiche papier) */
+/* Réserver : même langage que La carte (gros titre, champs à étiquette encochée, focus jaune, confirmation en fiche papier) */
 #v-reserver .pad{padding:22px 16px 8px}
 #v-reserver h2{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
 .rintro{margin:12px 0 28px;color:var(--doux)}
-.rgrid,.rchamps{display:grid;gap:22px}
-.rgrid{gap:28px}
-.r2,.r3{display:grid;gap:22px 12px}
-.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rj{grid-column:1/-1}
+.rform{display:grid;gap:22px;max-width:560px}
 #v-reserver .chips label{background:none;transition:border-color .2s}
 #v-reserver .chips label:hover{border-color:var(--jaune)}
 #v-reserver .chips input:checked+label{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
@@ -771,21 +768,27 @@ textarea{min-height:80px;resize:vertical}
 .rf>span{position:absolute;left:12px;top:0;z-index:1;transform:translateY(-55%);padding:0 6px;background:var(--fond);color:var(--doux);font-size:13px;line-height:1.2;white-space:nowrap}
 .rf:focus-within>span{color:var(--jaune)}
 .rf input,.rf select,.rf textarea{min-height:53px;padding:12px 16px;border:0;border-radius:12px;background:transparent;font-size:18px}
-.rf textarea{min-height:96px}
+.rf textarea{min-height:112px}
 /* chevron du select dessiné par nous : le natif ignore le padding et colle au bord */
 .rf select{appearance:none;-webkit-appearance:none;padding-right:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center/18px no-repeat}
-/* aperçu : la même fiche papier que « Ta commande », avec les boutons d'envoi dedans */
-.rfiche{border-radius:4px}
-#v-reserver .prev{padding:0;border:0;background:none;font:14px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-.rfiche .msg:empty{display:none}
-/* téléphone large et tablette : champs côte à côte */
-@media(min-width:600px){.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.rj{grid-column:auto}}
-/* ordinateur et tablette horizontale : formulaire à gauche, fiche collante à droite, comme La carte */
+.rform .msg:empty{display:none}
+/* confirmation : la même fiche papier tamponnée que « Ta commande » */
+.rok{max-width:560px;gap:16px;padding:28px 24px 26px 36px;border-radius:4px;overflow:visible}
+.rok .stamp{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin:2px 0 0;background:var(--vert);border-color:var(--vert);color:var(--jaune);rotate:-2deg}
+.rok .stamp svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rok h3{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0}
+.rok-txt{margin:0;color:var(--encre);font-size:16px;line-height:1.5;text-wrap:pretty}
+.rok-txt b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:700;white-space:nowrap}
+.rok-mot{margin:0;padding:12px 14px;border-left:3px solid var(--marge);border-radius:0 8px 8px 0;background:color-mix(in oklab,var(--encre) 5%,transparent);color:var(--encre);font:14px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-line;word-break:break-word}
+.rok-act{display:grid;gap:10px;margin-top:4px}
+@media(min-width:520px){.rok-act{grid-template-columns:1fr auto}}
+@media(prefers-reduced-motion:no-preference){.rok:not([hidden]){animation:fpose .38s cubic-bezier(.2,.8,.2,1)}}
+/* ordinateur et tablette horizontale : formulaire centré sous le titre */
 @media(min-width:900px){
   .app>section#v-reserver{max-width:1040px}
   #v-reserver .pad{padding:56px 32px}
-  .rgrid{grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
-  .rfiche{position:sticky;top:calc(var(--stick) + 24px)}
+  #v-reserver h2,#v-reserver .rintro{text-align:center}
+  .rform,.rok{margin-inline:auto}
 }
 
 /* ===== Panier ===== */
@@ -982,21 +985,24 @@ body:has(.cartbar.on) .app{padding-bottom:calc(150px + env(safe-area-inset-botto
   <div class="pad">
     <h2>Réserver ou nous écrire</h2>
     <p class="rintro">Ton message arrive directement chez Kodas. On te répond sur ton numéro.</p>
-    <form id="f" class="rgrid">
-      <div class="rchamps">
-        <div class="r2">
-          <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" enterkeyhint="next" placeholder="ex. Yasmine" maxlength="80" required></label>
-          <label class="rf"><span>Ton numéro</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
-        </div>
-        <label class="rf"><span>Ton message</span><textarea id="mot" maxlength="1500" placeholder="ex. une table pour 4 ce soir vers 20h"></textarea></label>
-      </div>
-      <aside class="papier rfiche" aria-label="Aperçu de ton message">
-        <p class="fhead">Aperçu de ton message</p>
-        <div class="prev" id="prev"></div>
-        <button type="button" class="btn g" id="send">Envoyer à Kodas</button>
-        <p class="msg" id="rmsg" aria-live="polite"></p>
-      </aside>
+    <form id="f" class="rform" novalidate>
+      <label class="rf"><span>Ton prénom</span><input id="nom" autocomplete="given-name" enterkeyhint="next" placeholder="ex. Yasmine" maxlength="80" required></label>
+      <label class="rf"><span>Ton numéro</span><input id="tel" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="ex. 55 123 456" maxlength="30" required></label>
+      <label class="rf"><span>Ton message</span><textarea id="mot" maxlength="1500" placeholder="ex. une table pour 4 ce soir vers 20h"></textarea></label>
+      <button type="submit" class="btn g" id="send">Envoyer à Kodas</button>
+      <p class="msg" id="rmsg" aria-live="polite"></p>
     </form>
+    <div class="papier rok" id="rok" hidden role="status" aria-live="polite">
+      <p class="fhead">Kodas · Message reçu</p>
+      <p class="stamp neuf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Bien reçu</p>
+      <h3>Merci <span id="rokNom" dir="auto"></span>&nbsp;!</h3>
+      <p class="rok-txt">Ton message est bien arrivé chez Kodas. On te répond vite sur le <b id="rokTel"></b>.</p>
+      <blockquote class="rok-mot" id="rokMot" dir="auto"></blockquote>
+      <div class="rok-act">
+        <button type="button" class="btn" id="rokNew">Envoyer un autre message</button>
+        <a class="btn o" href="#carte">Voir la carte</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1591,20 +1597,22 @@ addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!
 drawCarte();document.documentElement.classList.add('pret');
 
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const text=send=>`Bonjour Kodas ! ${$('mot').value.trim()||'…'}`+(send?'':`\n${$('nom').value.trim()||'…'}${$('tel').value.trim()?' · '+$('tel').value.trim():''}`);
-const prev=()=>{$('prev').textContent=text()};
-$('f').addEventListener('input',prev);prev();
-$('send').addEventListener('click',async()=>{
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
   const nom=$('nom').value.trim(),tel=$('tel').value.trim(),mot=$('mot').value.trim();
   if(!nom||!tel){$('rmsg').textContent='Écris ton prénom et ton numéro pour qu\'on puisse te répondre.';$(nom?'tel':'nom').focus();return}
   if(!mot){$('rmsg').textContent='Écris ton message.';$('mot').focus();return}
   $('send').disabled=true;$('rmsg').textContent='Envoi…';
-  const ok=await sendMsg({kind:'message',name:nom,phone:tel,body:text(1),data:{}});
+  const ok=await sendMsg({kind:'message',name:nom,phone:tel,body:`Bonjour Kodas ! ${mot}`,data:{}});
   $('send').disabled=false;
-  if(ok){$('mot').value='';prev()}
-  $('rmsg').textContent=ok?'Merci ! Ton message est bien arrivé chez Kodas. On te répond vite.':'Envoi impossible pour le moment. Réessaie.';
+  if(ok){
+    $('mot').value='';$('rmsg').textContent='';
+    $('rokNom').textContent=nom;$('rokTel').textContent=tel;$('rokMot').textContent=mot;
+    $('f').hidden=true;$('rok').hidden=false;
+    $('rok').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+  }else $('rmsg').textContent='Envoi impossible pour le moment. Réessaie.';
 });
-$('f').addEventListener('submit',e=>e.preventDefault());
+$('rokNew').addEventListener('click',()=>{$('rok').hidden=true;$('f').hidden=false;$('mot').focus()});
 
 let IG='kodas_biblio';
 

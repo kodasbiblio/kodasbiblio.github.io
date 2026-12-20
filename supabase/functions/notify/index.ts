@@ -15,7 +15,8 @@ const json = (b: unknown, s = 200) =>
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
-const APP = "https://kodasbiblio.github.io/admin.html#messages";
+// Chemin relatif : sw.js le résout sur l'origine où l'admin s'est abonné (GitHub Pages, Vercel, etc.).
+const APP = "admin.html#messages";
 const KIND: Record<string, string> = { reservation: "Réservation", message: "Message", commande: "Commande" };
 
 async function keys() {
