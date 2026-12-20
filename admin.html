@@ -288,7 +288,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .fold .bnav .fold svg{scale:-1 1}
   .bnav button.on{background:var(--soft)}
   .hidebars .bnav{transform:none}
-  #items .row{cursor:pointer}#sheetBody.inl{margin:6px 0 14px;padding:4px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--cr)}#sheetBody.inl>h2{display:none}
+  #items .row,#offers .row{cursor:pointer}#sheetBody.inl{margin:6px 0 14px;padding:4px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--cr)}#sheetBody.inl>h2{display:none}
   .bnav .x{display:flex}.bnav [data-more],.more{display:none}
 
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
@@ -695,6 +695,7 @@ $('addCat').addEventListener('click',()=>catSheet(null));
 
 /* ---------- Offres ---------- */
 function drawOffers(){
+  closeSheet(); // le formulaire sous une ligne serait effacé par le nouveau rendu
   $('offers').innerHTML=O.map(o=>`<div class="row">${o.photo_url?`<img src="${esc(ph(o.photo_url))}" alt="">`:'<span class="ph"></span>'}
     <div class="t ${o.active?'':'off'}" data-edit="${o.id}"><b>${esc(o.title)}</b><small>${esc([o.kicker,o.price_text].filter(Boolean).join(' · '))}${o.ends_on?' · jusqu\'au '+o.ends_on.split('-').reverse().join('/'):''}</small></div>
     <button class="tg ${o.active?'':'no'}" data-ac="${o.id}">${o.active?'Active':'Arrêtée'}</button></div>`).join('')||'<p class="msg">Aucune offre.</p>';
@@ -702,12 +703,14 @@ function drawOffers(){
 $('offers').addEventListener('click',async e=>{
   const ac=e.target.closest('[data-ac]');
   if(ac){const o=O.find(x=>x.id==ac.dataset.ac);try{await q(sb.from('offers').update({active:!o.active}).eq('id',o.id));o.active=!o.active;drawOffers();toast(o.active?'Offre activée':'Offre arrêtée')}catch(err){fail(err)}return}
-  const ed=e.target.closest('[data-edit]');if(ed)offerSheet(O.find(x=>x.id==ed.dataset.edit));
+  const row=e.target.closest('.row'),ed=row?.querySelector('[data-edit]');if(!ed)return; // toute la ligne ouvre le détail
+  if($('sheetBody').previousElementSibling===row)return closeSheet(); // re-clic : referme
+  offerSheet(O.find(x=>x.id==ed.dataset.edit),row);
 });
 $('addOffer').addEventListener('click',()=>offerSheet({title:'',kicker:'',price_text:'',subtitle:'',photo_url:null,active:true}));
-function offerSheet(of){
+function offerSheet(of,row){
   const o={...of};
-  openSheet(`<h2>${o.id?'Modifier l\'offre':'Nouvelle offre'}</h2>
+  openSheet(`<h2>${o.id?'Modifier l\'offre':'Nouvelle offre'}<button class="xc" aria-label="Fermer">✕</button></h2>
   <label>Petite ligne du haut<input id="oK" value="${esc(o.kicker)}" placeholder="ex. Pendant les matchs"></label>
   <label>Titre<input id="oT" value="${esc(o.title)}" placeholder="ex. Ton soda offert"></label>
   <label>Prix ou accroche (en jaune)<input id="oP" value="${esc(o.price_text)}" placeholder="ex. 9,9 DT"></label>
@@ -718,9 +721,8 @@ function offerSheet(of){
   <label class="sw"><input type="checkbox" id="oV" ${o.active?'checked':''}><span>Offre active</span></label>
   ${o.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">◀ Avant</button><button class="mini" id="dn">Après ▶</button></div>`:''}
   <p class="msg err" id="oMsg"></p>
-  <button class="btn" id="oSave">Enregistrer</button><button class="btn o" id="oCancel">Annuler</button>
-  ${o.id?'<button class="btn r" id="oDel">Supprimer l\'offre</button>':''}`);
-  bindPic(o);$('oCancel').onclick=closeSheet;
+  <div class="fbar">${o.id?'<button class="btn r" id="oDel">Supprimer</button>':''}<button class="btn" id="oSave">Enregistrer</button></div>`,row);
+  bindPic(o);
   $('oSave').onclick=async()=>{const title=$('oT').value.trim();if(!title){$('oMsg').textContent='Il faut un titre.';return}
     const row={title,kicker:$('oK').value.trim()||null,price_text:$('oP').value.trim()||null,subtitle:$('oS').value.trim()||null,
       photo_url:o.photo_url||null,starts_on:$('oA').value||null,ends_on:$('oB').value||null,active:$('oV').checked};
