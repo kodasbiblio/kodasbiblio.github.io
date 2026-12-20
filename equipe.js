@@ -197,7 +197,7 @@ function sheet(){
   if(!T&&INL.matches){S.open=null;markSel();$('tDet')?.remove();sh.classList.remove('on','full');return} // ordi : jamais le panneau plein écran du téléphone
   if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
   const t=S.open,a=appFor(t),ed=CTX.setTables&&tables().includes(t);
-  (T||$('eqSheetIn')).innerHTML=`<div class="tk-head"><h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(t)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
+  (T||$('eqSheetIn')).innerHTML=`<div class="tk-head"><h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(t)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}${T?'':'<button class="xc" aria-label="Fermer">✕</button>'}</div>
   ${a?appOrders().filter(m=>appTable(m)===t).map(m=>`<div class="tk-app">${appCard(m)}</div>`).join(''):'<p class="note">Aucune commande en cours.</p>'}${T?'':'<div class="btns"><button id="closeS">Fermer</button></div>'}`;
   if(!T)sh.classList.add('on','full');
 }
@@ -205,7 +205,7 @@ INL.addEventListener('change',()=>{if(S.open)sheet()});
 addEventListener('resize',()=>{clearTimeout(S.rz);S.rz=setTimeout(()=>{if(S.open&&$('tDet')){$('tDet').remove();sheet()}},150)}); // le nombre de colonnes change : on replace le détail sous la bonne ligne
 function stockSheet(id){
   const s=id?S.stock[id]:null;
-  $('eqSheetIn').innerHTML=`<h2>${s?esc(s.name):'Nouvel article'}</h2>
+  $('eqSheetIn').innerHTML=`<h2>${s?esc(s.name):'Nouvel article'}<button class="xc" aria-label="Fermer">✕</button></h2>
   <label class="note">Nom</label><input id="seN" autocomplete="off" value="${s?esc(s.name):''}" placeholder="ex. Sucre">
   <div class="grid2" style="margin-top:8px"><div><label class="note">Unité</label><input id="seU" value="${s?esc(s.unit||''):''}" placeholder="kg, pièces…"></div><div><label class="note">Alerte quand ≤</label><input id="seM" inputmode="decimal" value="${s?+s.min||0:0}"></div></div>
   ${s?'':`<div style="margin-top:8px"><label class="note">Quantité actuelle</label><input id="seQ" inputmode="decimal" value="0"></div>`}
