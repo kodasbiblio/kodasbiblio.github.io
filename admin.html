@@ -570,8 +570,9 @@ const SHEETS={sheet:()=>closeSheet(),eqSheet:()=>window.KodasEquipe.close()},wid
 Object.keys(SHEETS).forEach(id=>{const sh=$(id),p=sh.firstElementChild;let y0=null,dy=0;
   sh.addEventListener('click',e=>{if(e.target===sh)SHEETS[id]()});
   p.addEventListener('touchstart',e=>{y0=!wide.matches&&p.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
-  p.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';p.style.transform=`translateY(${dy}px)`},{passive:true});
-  p.addEventListener('touchend',()=>{if(y0==null)return;y0=null;p.style.transition='transform .2s';p.style.transform='';if(dy>90)SHEETS[id]()});
+  /* défilement natif bloqué pendant le glissé vers le bas, sinon iOS reprend la main et le panneau ne se ferme pas */
+  p.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0&&p.scrollHeight>p.clientHeight){y0=null;p.style.transform="";return}dy=Math.max(0,dy);if(e.cancelable)e.preventDefault();p.style.transition='none';p.style.transform=`translateY(${dy}px)`},{passive:false});
+  const end=()=>{if(y0==null)return;y0=null;p.style.transition='transform .2s';p.style.transform='';if(dy>60)SHEETS[id]()};p.addEventListener('touchend',end);p.addEventListener('touchcancel',end);
 });
 
 /* ---------- Menu ---------- */

@@ -197,8 +197,8 @@ function sheet(){
   if(!T&&INL.matches){S.open=null;markSel();$('tDet')?.remove();sh.classList.remove('on','full');return} // ordi : jamais le panneau plein écran du téléphone
   if(T){if(full)sh.classList.remove('on','full')}else $('tDet')?.remove();
   const t=S.open,a=appFor(t),ed=CTX.setTables&&tables().includes(t);
-  (T||$('eqSheetIn')).innerHTML=`<div class="tk-head">${T?'':'<button class="x back" id="closeS" aria-label="Retour aux tables"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}<h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(t)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
-  ${a?appOrders().filter(m=>appTable(m)===t).map(m=>`<div class="tk-app">${appCard(m)}</div>`).join(''):'<p class="note">Aucune commande en cours.</p>'}`;
+  (T||$('eqSheetIn')).innerHTML=`<div class="tk-head"><h2 ${ed?'id="tName" contenteditable="plaintext-only" spellcheck="false" title="Toucher pour renommer"':''}>${esc(t)}</h2>${ed?'<button class="x tren" id="tRen" aria-label="Renommer la table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>':''}</div>
+  ${a?appOrders().filter(m=>appTable(m)===t).map(m=>`<div class="tk-app">${appCard(m)}</div>`).join(''):'<p class="note">Aucune commande en cours.</p>'}${T?'':'<div class="btns"><button id="closeS">Fermer</button></div>'}`;
   if(!T)sh.classList.add('on','full');
 }
 INL.addEventListener('change',()=>{if(S.open)sheet()});
@@ -265,8 +265,8 @@ function bind(){
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===d||b?.hasAttribute('data-close'))d.close();else if(b?.dataset.tab){d.close();setTab(b.dataset.tab)}});
   /* glisser vers le bas pour fermer */
   sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
-  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
-  sh.addEventListener('touchend',()=>{sh.style.transition=sh.style.transform='';if(dy>80)d.close();y0=null})}
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(e.cancelable)e.preventDefault();sh.style.transform=`translateY(${dy}px)`},{passive:false});
+  const end=()=>{sh.style.transition=sh.style.transform='';if(dy>60)d.close();y0=null};sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)}
   $('eqWho').addEventListener('click',editName);
   $('pushSw')?.addEventListener('change',e=>e.target.checked?enablePush():disablePush());
   const root=$('eq');
