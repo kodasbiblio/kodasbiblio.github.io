@@ -115,7 +115,7 @@ label :is(input,select,textarea){font-weight:400}
 .sheet{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:flex-end;background:#0007}
 .sheet.on{display:flex;animation:fdIn .2s ease}
 .sheet>div{width:100%;max-width:640px;max-height:92vh;margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--cr);border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
-.xc{margin-left:auto;flex:none;width:36px;height:36px;padding:0;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}#sheetBody>h2,#eqSheetIn>h2{display:flex;align-items:center;gap:8px}
+.xc,.eq .xc{margin-left:auto;flex:none;width:36px;height:36px;min-height:0;padding:0;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}#sheetBody>h2,#eqSheetIn>h2{display:flex;align-items:center;gap:8px}
 .fbar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;padding:10px 0;background:var(--cr)}.fbar>.btn{flex:1;margin:0;position:static;box-shadow:none}
 @media(max-width:1023px){#sheet>div{max-height:85dvh}
   /* titre collé en haut (couvre la zone de l'encoche, l'encoche reste dessus) ; barre du bas : la marge du panneau passe dans la barre, sinon elle bouge en fin de défilement */
