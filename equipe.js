@@ -11,7 +11,7 @@ const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls = {get(k,d){try{const v=localStorage.getItem('kodas-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('kodas-'+k,JSON.stringify(v))}catch{}}};
 
 let sb, CTX, toast;
-const S={tDel:{},mDel:{},msgs:[],msgF:'new',tab:(t=>t==='gestion'?'tables':t)(ls.get('tab','tables')),me:ls.get('me',''),stock:{},open:null};
+const S={tDel:{},mDel:{},msgs:[],msgF:'new',stockF:'all',tab:(t=>t==='gestion'?'tables':t)(ls.get('tab','tables')),me:ls.get('me',''),stock:{},open:null};
 const tables=()=>CTX.getTables();
 const stockList=()=>Object.entries(S.stock).map(([id,v])=>({id,unit:'',min:0,...v})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 const writeErr=e=>{toast('Pas enregistré : '+(e?.message||'réessaie'));console.warn(e)};
@@ -99,12 +99,14 @@ const tick=()=>{if(!S.tTick)S.tTick=setInterval(()=>{if(!Object.keys(S.tDel).len
 /* message : « Supprimer » → « Annuler 5s » avec fond qui se vide, puis suppression */
 function delMsg(id){S.mDel[id]={at:Date.now()+DEL_MS,id:setTimeout(async()=>{delete S.mDel[id];try{const [t,r]=tbl(id);await chk(sb.from(t).delete().eq('id',r));S.msgs=S.msgs.filter(m=>m.id!=id);badge()}catch(er){writeErr(er)}render()},DEL_MS)};tick();render()}
 V.stock=()=>{
-  const l=stockList();const low=lowStock();
-  return `<div class="vhd"><h2>Stock</h2></div>
-  ${low.length?`<div class="card" style="border-color:var(--red)"><b class="low">À racheter : </b>${low.map(s=>esc(s.name)).join(', ')}</div>`:''}
-  <div class="card">${l.map(s=>`<div class="row"><div class="grow">${esc(s.name)}<small>${typeof s.qty==='number'?(s.qty<=s.min?'<span class="low">Bas</span> · ':'')+'alerte à '+s.min+' '+esc(s.unit):'Pas encore compté'} · <a href="#" data-stedit="${esc(s.id)}" style="color:inherit">modifier</a></small></div>
-   <div class="qty"><button data-st="${esc(s.id)}" data-d="-1" aria-label="Moins">−</button><input style="width:64px;text-align:center;padding:8px 4px" inputmode="decimal" data-stv="${esc(s.id)}" value="${typeof s.qty==='number'?s.qty:''}" placeholder="?" aria-label="Quantité ${esc(s.name)}"><button data-st="${esc(s.id)}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')||'<p class="note">Aucun article.</p>'}</div>
-  <div class="card"><h3 style="margin-top:0">Ajouter un article</h3><div class="grid2"><input id="nsN" placeholder="Nom (ex. Sucre)"><input id="nsU" placeholder="Unité (kg, pièces…)"></div><button id="nsAdd" style="width:100%;margin-top:8px">Ajouter</button></div>`;
+  const l=stockList(),low=lowStock(),f=S.stockF==='low'&&low.length?'low':'all',shown=f==='low'?low:l;
+  const row=s=>{const bas=typeof s.qty==='number'&&s.qty<=s.min;
+    return `<div class="row"><div class="grow"><div class="stname">${esc(s.name)}${bas?' <span class="tag red">Bas</span>':''}</div><small>${typeof s.qty==='number'?'alerte à '+s.min+(s.unit?' '+esc(s.unit):''):'Pas encore compté'} · <a href="#" class="stedit" data-stedit="${esc(s.id)}">modifier</a></small></div>
+   <div class="qty"><button data-st="${esc(s.id)}" data-d="-1" aria-label="Moins">−</button><input style="width:64px;text-align:center;padding:8px 4px" inputmode="decimal" data-stv="${esc(s.id)}" value="${typeof s.qty==='number'?s.qty:''}" placeholder="?" aria-label="Quantité ${esc(s.name)}"><button data-st="${esc(s.id)}" data-d="1" aria-label="Plus">+</button></div></div>`};
+  return `<div class="vhd"><h2>Stock</h2><button class="stadd" id="stAdd">+ Ajouter</button></div>
+  ${low.length?`<div class="card stalert"><b class="low">À racheter (${low.length}) : </b>${low.map(s=>esc(s.name)).join(', ')}</div>`:''}
+  ${l.length?`<div class="chips" style="margin-bottom:10px"><button data-stf="all" class="${f==='all'?'on':''}">Tout (${l.length})</button><button data-stf="low" class="${f==='low'?'on':''}">À racheter (${low.length})</button></div>`:''}
+  <div class="card">${shown.map(row).join('')||'<p class="note">Aucun article. Clique sur « + Ajouter » pour commencer.</p>'}</div>`;
 };
 const KIND={reservation:'Réservation',message:'Message',commande:'Commande'};
 const when=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/60000);return m<60?ago(+d):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
@@ -202,16 +204,30 @@ function sheet(){
 INL.addEventListener('change',()=>{if(S.open)sheet()});
 addEventListener('resize',()=>{clearTimeout(S.rz);S.rz=setTimeout(()=>{if(S.open&&$('tDet')){$('tDet').remove();sheet()}},150)}); // le nombre de colonnes change : on replace le détail sous la bonne ligne
 function stockSheet(id){
-  const s=S.stock[id];
-  $('eqSheetIn').innerHTML=`<h2>${esc(s.name)}</h2>
-  <label class="note">Nom</label><input id="seN" value="${esc(s.name)}">
-  <div class="grid2" style="margin-top:8px"><div><label class="note">Unité</label><input id="seU" value="${esc(s.unit||'')}"></div><div><label class="note">Alerte quand ≤</label><input id="seM" inputmode="decimal" value="${+s.min||0}"></div></div>
-  <div class="btns" style="margin-top:14px"><button class="pri" id="seOk">Enregistrer</button><button id="seNo">Fermer</button></div>
-  <button class="dan" id="seDel" style="width:100%;margin-top:10px">Supprimer cet article du stock</button>`;
+  const s=id?S.stock[id]:null;
+  $('eqSheetIn').innerHTML=`<h2>${s?esc(s.name):'Nouvel article'}</h2>
+  <label class="note">Nom</label><input id="seN" value="${s?esc(s.name):''}" placeholder="ex. Sucre">
+  <div class="grid2" style="margin-top:8px"><div><label class="note">Unité</label><input id="seU" value="${s?esc(s.unit||''):''}" placeholder="kg, pièces…"></div><div><label class="note">Alerte quand ≤</label><input id="seM" inputmode="decimal" value="${s?+s.min||0:0}"></div></div>
+  ${s?'':`<div style="margin-top:8px"><label class="note">Quantité actuelle</label><input id="seQ" inputmode="decimal" value="0"></div>`}
+  <div class="btns" style="margin-top:14px"><button class="pri" id="seOk">${s?'Enregistrer':'Ajouter'}</button><button id="seNo">Fermer</button></div>
+  ${s?'<button class="dan" id="seDel" style="width:100%;margin-top:10px">Supprimer cet article du stock</button>':''}`;
   $('eqSheet').classList.add('on');
+  if(!s)$('seN').focus();
   $('seNo').onclick=()=>$('eqSheet').classList.remove('on');
-  $('seOk').onclick=()=>store.saveStock(id,{...s,name:$('seN').value.trim()||s.name,unit:$('seU').value.trim(),min:+String($('seM').value).replace(',','.')||0}).then(()=>{$('eqSheet').classList.remove('on');toast('Enregistré')}).catch(writeErr);
-  $('seDel').onclick=()=>{if(confirm('Supprimer « '+s.name+' » du stock ?'))store.delStock(id).then(()=>{$('eqSheet').classList.remove('on');toast('Supprimé')}).catch(writeErr)};
+  $('seOk').onclick=()=>{
+    const name=$('seN').value.trim();
+    if(!name){$('seN').focus();return}
+    const unit=$('seU').value.trim(),min=Math.max(0,num($('seM').value)||0);
+    if(s){
+      store.saveStock(id,{...s,name,unit,min}).then(()=>{$('eqSheet').classList.remove('on');toast('Enregistré')}).catch(writeErr);
+    }else{
+      let nid=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||rid();
+      if(S.stock[nid])nid+='-'+rid().slice(-3);
+      const qty=Math.max(0,num($('seQ').value)||0);
+      store.saveStock(nid,{name,unit,min,qty}).then(()=>{$('eqSheet').classList.remove('on');toast('Ajouté')}).catch(writeErr);
+    }
+  };
+  if(s)$('seDel').onclick=()=>{if(confirm('Supprimer « '+s.name+' » du stock ?'))store.delStock(id).then(()=>{$('eqSheet').classList.remove('on');toast('Supprimé')}).catch(writeErr)};
 }
 
 // ---------- rendu ----------
@@ -262,7 +278,8 @@ function bind(){
     if(b.id==='whoS'){askName(()=>sheet());return}
     if(b.id==='closeS'){S.open=null;sheet();return}
     if(d.st){const s=S.stock[d.st];const q=Math.max(0,(typeof s.qty==='number'?s.qty:0)+ +d.d);store.saveStock(d.st,{...s,qty:q}).catch(writeErr);return}
-    if(b.id==='nsAdd'){const n=$('nsN').value.trim();if(!n)return;let id=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||rid();if(S.stock[id])id+='-'+rid().slice(-3);store.saveStock(id,{name:n,unit:$('nsU').value.trim(),min:0,qty:0}).then(()=>toast('Ajouté')).catch(writeErr);$('nsN').value='';$('nsU').value='';return}
+    if(b.id==='stAdd'){stockSheet();return}
+    if(d.stf){S.stockF=d.stf;render();return}
     if(d.mf){S.msgF=d.mf;render();return}
     if(d.macc){const m=S.msgs.find(x=>x.id==d.macc);if(!m)return;const t=knownTable(m.data||{});if(!t){tableSheet(m);return} // table inconnue ou à emporter : on choisit
       b.disabled=true;try{await accept(m,t);toast('Acceptée · '+t)}catch(er){b.disabled=false;writeErr(er)}return}

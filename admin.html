@@ -229,6 +229,11 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .bars .lbl{position:absolute;inset:0 10px;display:flex;align-items:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq .bars .v{text-align:end;font-weight:600;font-size:14px}
 .eq .low{color:var(--red);font-weight:600}
+.eq .stadd{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--y);color:#1b1b1b;font-weight:600;font-size:14px;white-space:nowrap}
+.eq .stalert{border-color:color-mix(in oklab,var(--red) 45%,transparent);border-left:4px solid var(--red);background:light-dark(#fdf3f2,#2c1c1a);line-height:1.45}
+.eq .stname{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500}
+.eq .row .qty{flex:none}
+.eq .row .stedit{color:var(--g2);text-decoration:underline;text-underline-offset:2px}
 .eq .tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 8px;background:var(--soft)}
 .eq .tag.red{background:var(--red);color:#fff}
 .eq .note{font-size:13px;color:var(--mut)}
@@ -270,9 +275,10 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
   .hidebars .bnav{transform:none}
   /* ordinateur : le contenu prend toute la largeur dispo (avant : 900 px, trop serré à côté du menu) */
   .eq main,#gestion{max-width:1400px;padding:24px 32px}
-  /* cartes en colonnes (Messages, Stock) ; titres, chiffres et filtres sur toute la largeur */
-  #eqView:not([data-tab=tables]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
-  #eqView:not([data-tab=tables])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
+  /* cartes en colonnes (Messages) ; Tables et Stock gardent leur mise en page dédiée */
+  #eqView:not([data-tab=tables]):not([data-tab=stock]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
+  #eqView[data-tab=stock]{max-width:860px}
+  #eqView:not([data-tab=tables]):not([data-tab=stock])>:not(.card),#eqView[data-tab=messages]>.card:not(.mcard){grid-column:1/-1}
   #t-reglages:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 20px;align-items:start}
   #t-reglages>.back{grid-column:1/-1;justify-self:start}
   .eq .tables{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.eq .tbl{min-height:120px}
