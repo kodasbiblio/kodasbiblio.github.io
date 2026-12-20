@@ -31,7 +31,7 @@ const sync=(t,c)=>{$('eqDot').style.background=c;$('eqDot').title=t};
 async function loadAll(){
   const d=dt(new Date());if(d!==TODAY)TODAY=d
   try{await Promise.all([loadStock(),loadMsgs()]);sync('Synchronisé','#f4c430')}catch(e){sync('Erreur de synchro','#c0392b');console.warn(e)}
-  S.ready=true;render();
+  S.ready=true;render();go();
 }
 let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(loadAll,400)};
 function live(){
@@ -67,7 +67,7 @@ const appOrders=()=>shown().filter(m=>m.kind==='commande'&&['sent','preparing'].
 const appTable=m=>{const d=m.data||{};return d.at||knownTable(d)}; // acceptée : la table choisie ; sinon celle tapée par le client
 const appFor=t=>{const A=appOrders().filter(m=>appTable(m)===t);return A.find(m=>m.order_status==='sent')||A[0]};
 const first=n=>String(n||'Client').split(' ')[0];
-const appCard=m=>{const d=m.data||{};return `<div class="acard"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(appTable(m)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
+const appCard=m=>{const d=m.data||{};return `<div class="acard" id="o-${m.id}"><p class="ahd"><b>${esc(m.name||'Client')}</b> · ${esc(appTable(m)||(d.mode==='sur place'?(d.table?'table '+d.table:'sur place'):'à emporter'))} · ${fmt(d.total)}<small>${esc(when(m.created_at))}</small></p>
   <ul class="alist">${(d.items||[]).map(i=>{const u=CTX.pic?.(i.n);return `<li>${u?`<img class="apic" src="${esc(u)}" alt="" loading="lazy">`:''}<b>${esc(i.q)} ×</b> ${esc(i.n)}</li>`}).join('')}</ul>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<div class="aact">${ordAct(m)}</div></div>`};
 const GO='<span class="tgo" aria-hidden="true"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>';
 /* état d'une tuile : à accepter (jaune) → en préparation (crème) → libre */
@@ -76,7 +76,7 @@ const tileHtml=t=>{const a=appFor(t),k=a?.order_status,sel=t===S.open?' sel':'';
   if(!a)return `<div class="tbl"><span class="n">${esc(t)}</span><span class="s">Libre</span></div>`; // vide : rien à ouvrir
   return `<button class="tbl ${cls}${sel}" data-table="${esc(t)}">${GO}<span class="n">${esc(t)}</span>${amt?`<span class="amt">${amt}</span>`:''}<span class="s">${lab}</span></button>`};
 /* commande de l'app sans table reconnue (à emporter…) : sa propre tuile jaune ; la toucher fait choisir la table en acceptant */
-const orphanHtml=m=>{const d=m.data||{};return `<button class="tbl st-acc" data-macc="${m.id}">${GO}<span class="n">${d.mode==='sur place'?'Sur place':'À emporter'}</span><span class="amt">${fmt(d.total)}</span><span class="s">À accepter · ${esc(first(m.name))}</span></button>`};
+const orphanHtml=m=>{const d=m.data||{};return `<button class="tbl st-acc" id="o-${m.id}" data-macc="${m.id}">${GO}<span class="n">${d.mode==='sur place'?'Sur place':'À emporter'}</span><span class="amt">${fmt(d.total)}</span><span class="s">À accepter · ${esc(first(m.name))}</span></button>`};
 V.tables=()=>{
   const T=tables();
   const orph=appOrders().filter(m=>m.order_status==='sent'&&!T.includes(appTable(m)));
@@ -119,7 +119,7 @@ const ordAct=m=>{const d=m.data||{},st=m.order_status||(d.order_id?'preparing':'
 V.messages=()=>{
   const M=msgs(),list=S.msgF==='new'?M.filter(m=>m.status!=='done'):M;
   const card=m=>{const p=S.mDel[m.id],items=`<p style="white-space:pre-wrap;margin:8px 0">${esc(m.body)}</p>`;
-    return `<div class="card mcard ${m.status}${p?' del" style="--d:'+(left(p)-DEL_MS)+'ms':''}">
+    return `<div id="m-${m.id}" class="card mcard ${m.status}${p?' del" style="--d:'+(left(p)-DEL_MS)+'ms':''}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag ${m.status==='new'?'red':''}">${m.status==='new'?'Nouveau':m.status==='done'?'Traité':'Lu'}</span><b>${esc(KIND[m.kind]||m.kind)}</b><span class="note" style="margin-inline-start:auto">${esc(when(m.created_at))}</span></div>
       <h3 style="margin:8px 0 0">${esc(m.name||'Client')} ${m.phone?`<small class="note">· ${esc(m.phone)}</small>`:''}</h3>
       ${items}
@@ -251,6 +251,13 @@ async function sortable(box){
     onEnd:()=>{S.dragging=false;const T=tables(),L=[...box.querySelectorAll('.tbl[data-name]:not(.drag)')].map(x=>x.dataset.name).filter(n=>T.includes(n));
       if(L.join('\n')!==T.join('\n'))CTX.setTables(L).then(render,er=>{writeErr(er);render()});else render()}});
 }
+/* notification touchée : #cmd=<id> ou #msg=<id> → onglet, table ouverte, défilement jusqu'à la commande / au message */
+function go(){const h=location.hash.match(/^#(cmd|msg)=(.+)$/);if(!h)return;
+  const c=h[1]==='cmd',id=(c?'c':'')+h[2],m=S.msgs.find(x=>String(x.id)===id);if(!m)return; // pas encore chargé : réessayé au prochain chargement
+  history.replaceState(null,'',location.pathname+(c?'':'#messages'));
+  if(c){if(S.tab!=='tables')setTab('tables');const t=appOrders().includes(m)&&appTable(m);if(t&&tables().includes(t)){S.open=t;render()}}
+  else{if(S.tab!=='messages')setTab('messages');if(m.status==='done'&&S.msgF!=='all'){S.msgF='all';render()}}
+  setTimeout(()=>{const el=$((c?'o-':'m-')+m.id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash')}},350)}
 function setTab(t){S.tab=t;ls.set('tab',t);CTX.onTab(t);$('eqView').innerHTML='';render();scrollTo(0,0)}
 
 // ---------- événements ----------
@@ -347,7 +354,7 @@ function askName(after){
 }
 
 return {
-  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!TABS.some(([k])=>k===S.tab))S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages')});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
+  start(ctx){document.documentElement.classList.toggle('fold',ls.get('fold',false));sb=ctx.sb;CTX=ctx;toast=ctx.toast;if(!TABS.some(([k])=>k===S.tab))S.tab='tables';ctx.onTab(S.tab);if(location.hash==='#messages'){S.tab='messages';ctx.onTab('messages')}addEventListener('hashchange',()=>{if(location.hash==='#messages')setTab('messages');else go()});if(!S.me&&ctx.me)S.me=ctx.me;if(S.me)$('eqWho').textContent=S.me;bind();render();loadAll();live()},
   stock:()=>S.stock,
   /* avant même que Supabase soit chargé (admin.html, si une session et un rôle sont connus) : menu + loader tout de suite */
   pre(){CTX={};const g=!V[S.tab];$('eq').hidden=g;$('gestion').hidden=!g;render()},

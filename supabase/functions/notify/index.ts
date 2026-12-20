@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     let sent = 0;
     for (const s of subs || []) {
       try {
-        const d = webpush.generateRequestDetails(s.data, JSON.stringify({ title, body: text, url: body.commande_id ? APP.replace("#messages", "") : APP, tag }), { TTL: 86400, urgency: "high" });
+        const d = webpush.generateRequestDetails(s.data, JSON.stringify({ title, body: text, url: body.commande_id ? `admin.html#cmd=${body.commande_id}` : body.message_id ? `admin.html#msg=${body.message_id}` : APP, tag }), { TTL: 86400, urgency: "high" });
         const r = await fetch(d.endpoint, { method: d.method, headers: d.headers as Record<string, string>, body: d.body });
         if (r.status === 404 || r.status === 410) await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
         else if (r.ok) sent++;
