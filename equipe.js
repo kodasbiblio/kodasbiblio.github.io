@@ -211,7 +211,7 @@ function stockSheet(id){
   ${s?'':`<div style="margin-top:8px"><label class="note">Quantité actuelle</label><input id="seQ" inputmode="decimal" value="0"></div>`}
   <div class="btns" style="margin-top:14px"><button class="pri" id="seOk">${s?'Enregistrer':'Ajouter'}</button><button id="seNo">Fermer</button></div>
   ${s?'<button class="dan" id="seDel" style="width:100%;margin-top:10px">Supprimer cet article du stock</button>':''}`;
-  $('eqSheet').classList.add('on');
+  $('eqSheet').classList.remove('full');$('eqSheet').classList.add('on'); // pas le plein écran de la fiche table
   if(!s&&INL.matches)$('seN').focus(); // téléphone : pas de clavier d'office, sinon iOS pousse le panneau vers le haut
   $('seNo').onclick=()=>$('eqSheet').classList.remove('on');
   $('seOk').onclick=()=>{
