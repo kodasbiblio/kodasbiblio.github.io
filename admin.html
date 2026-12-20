@@ -184,7 +184,7 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .tdet{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.eq .tdet.anim{animation:tdIn .25s cubic-bezier(.2,.8,.2,1)}@keyframes tdIn{from{opacity:0;translate:0 -8px}}@media(prefers-reduced-motion:reduce){.eq .tdet{animation:none}}
 /* ---- détail d'une table : en-tête, ticket crème (signature, comme la fiche commande du site), carte, barre de paiement ---- */
 .eq{--creme:#f2e8d5;--encre:#163026}
-.eq .tk-head{display:flex;align-items:center;gap:4px;min-height:44px}.eq .tk-head h2{margin:0;line-height:1.2} .eq .tk-head .tren{margin-inline-start:auto} /* crayon aligné à droite, centré sur la ligne du nom */
+.eq .tk-head{display:flex;align-items:center;gap:4px;min-height:44px}.eq .tk-head h2{margin:0;line-height:1.2} .eq .tk-head .tren{margin-inline-start:auto}.eq .tk-head .tren~.xc{margin-left:0} /* crayon aligné à droite, centré sur la ligne du nom */
 .eq .tq{display:flex;align-items:center;gap:2px;margin-inline-start:4px}
 .eq .tq button{width:36px;min-height:36px;padding:0;border-radius:50%;background:color-mix(in oklab,var(--encre) 9%,var(--creme));color:var(--encre);font-size:18px;line-height:1}
 .eq .tq b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
