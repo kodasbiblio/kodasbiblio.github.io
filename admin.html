@@ -127,7 +127,7 @@ label :is(input,select,textarea){font-weight:400}
 }
 .sheet [id$=Save],.eq .sheet .btns{position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px -6px #0006}
 .eq .sheet .btns{bottom:0;padding:10px 0;background:var(--bg);box-shadow:none}
-.eq .sheet .in{display:flex;flex-direction:column}.eq .sheet.full .in{min-height:100%}#eqSheetIn{flex:1;display:flex;flex-direction:column}#eqSheetIn>*{flex:none}
+.eq .sheet .in{display:flex;flex-direction:column}#eqSheetIn{flex:1;display:flex;flex-direction:column}#eqSheetIn>*{flex:none}
 .pic{display:flex;gap:12px;align-items:center}.pic img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--card)}
 .hrow{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .hrow:first-child{border-top:0}.hrow input[type=time]{padding:8px}
@@ -201,7 +201,6 @@ input:is([type=checkbox],[type=radio],[type=file]):focus{outline:none}input:is([
 .eq .rdlg .rno{background:var(--soft)}.eq .rdlg .rfill{background:var(--red);border-color:var(--red);color:#fff}
 @media(prefers-reduced-motion:no-preference){.eq .rdlg[open]{animation:tdIn .2s ease}}
 .vhd{display:flex;align-items:center;gap:8px;min-height:40px;margin:4px 0 14px}.vhd h2{flex:1;margin:0;font-size:22px;line-height:1.1} /* titre + bouton : même hauteur pendant le chargement et après */
-.eq .sheet.full>div{max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
 .eq .x.back{padding:0 6px;margin-inline-start:-6px}.eq .x.back svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .eq .tbl.sel{outline:2px solid var(--gt);outline-offset:3px} /* table dont le panneau est ouvert */
 .eq .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
