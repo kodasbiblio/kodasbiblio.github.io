@@ -121,7 +121,7 @@ label :is(input,select,textarea){font-weight:400}
   /* titre collé en haut (couvre la zone de l'encoche, l'encoche reste dessus) ; barre du bas : la marge du panneau passe dans la barre, sinon elle bouge en fin de défilement */
   #sheetBody>h2{position:sticky;top:0;z-index:3;margin-top:-25px;padding:25px 0 8px;background:var(--cr)}
   #sheet>div:has(.fbar){padding-bottom:0}#eqSheet>.in:has(#eqSheetIn>.btns){padding-bottom:0}#eqSheetIn>.btns{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}.fbar{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}}
-.sheet>div::before{content:"";display:block;position:sticky;top:0;z-index:4;width:40px;height:5px;margin:8px auto 12px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
+.sheet>div::before{content:"";display:block;position:sticky;top:8px;z-index:4;width:40px;height:5px;margin:8px auto 12px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
 .eq .sheet>div{background:var(--bg)}
 @keyframes fdIn{from{background:#0000}}@keyframes upIn{from{translate:0 100%}}@keyframes pgIn{from{translate:24px 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.sheet.on,.sheet>div{animation:none}}
