@@ -1714,6 +1714,7 @@ setTimeout(()=>heroAnim(),1200);
 const AR=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 const fix=root=>root.querySelectorAll(SEL).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.dir='auto';return}if(AR.test(el.textContent)){if(el.dir!=='auto')el.dir='auto'}else if(el.dir==='auto')el.removeAttribute('dir')});
 fix(document);let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix(document)})}).observe(document.body,{childList:true,subtree:true,characterData:true});}</script>
+<script>{/* 5 touches rapides sur le logo : admin (l'admin affiche la connexion si besoin) */let n=0,t;document.querySelector('.hlogo').addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5)location.href='admin.html'})}</script>
 <script>{/* la barre « Ta commande » est en bas de l'écran : on regarde si le bloc jaune passe sous elle (bande des 12 % du bas de l'écran) */
 const so=document.querySelector('.social'),pi=document.querySelector('.pied');if(so&&pi&&'IntersectionObserver' in window){
 /* le jaune reste collé sous le pied qui monte : jaune sous la barre seulement tant que le pied n'a pas atteint la bande */
