@@ -117,9 +117,9 @@ label :is(input,select,textarea){font-weight:400}
 .sheet>div{width:100%;max-width:640px;max-height:92vh;margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--cr);border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
 .fbar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;padding:10px 0;background:var(--cr)}.fbar>.btn{flex:1;margin:0;position:static;box-shadow:none}
 @media(max-width:1023px){#sheet>div{max-height:85dvh}
-  /* titre collé en haut (couvre la zone de l'encoche, l'encoche reste dessus) ; barre du bas jusqu'au bord, sinon le contenu passe dessous */
+  /* titre collé en haut (couvre la zone de l'encoche, l'encoche reste dessus) ; barre du bas : la marge du panneau passe dans la barre, sinon elle bouge en fin de défilement */
   #sheetBody>h2{position:sticky;top:0;z-index:3;margin-top:-25px;padding:25px 0 8px;background:var(--cr)}
-  .fbar{bottom:calc(-24px - env(safe-area-inset-bottom,0px));padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}}
+  #sheet>div:has(.fbar){padding-bottom:0}.fbar{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}}
 .sheet>div::before{content:"";display:block;position:sticky;top:0;z-index:4;width:40px;height:5px;margin:8px auto 12px;border-radius:3px;background:color-mix(in oklab,var(--mut) 45%,transparent)}
 .eq .sheet>div{background:var(--bg)}
 @keyframes fdIn{from{background:#0000}}@keyframes upIn{from{translate:0 100%}}@keyframes pgIn{from{translate:24px 0;opacity:0}}
