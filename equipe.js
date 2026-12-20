@@ -237,7 +237,8 @@ function render(){
   if(!S.ready){const ti=`<h2>${TABS.find(([k])=>k===S.tab)?.[1]||''}</h2>`;$('eqView').innerHTML=`<div class="vhd">${ti}</div><div class="ld big" aria-label="Chargement…"><i></i><i></i><i></i></div>`;return}
   $('eqView').innerHTML=V[S.tab]();
   const box=document.querySelector('.eq .tables.editing');if(box)sortable(box);
-  if(S.open&&S.tab==='tables'&&(INL.matches||!appFor(S.open)))sheet(); // la grille vient d'être refaite : on remet le détail déplié
+  const fa=document.activeElement,typing=fa&&(fa.isContentEditable||/INPUT|TEXTAREA/.test(fa.tagName));
+  if(S.open&&S.tab==='tables'&&(INL.matches||!typing))sheet(); // téléphone : le panneau suit l'état de la commande, sauf pendant qu'on renomme // la grille vient d'être refaite : on remet le détail déplié
 }
 /* glisser les tables : SortableJS (tactile + souris, animations), chargé seulement en mode édition */
 let Sortable;
