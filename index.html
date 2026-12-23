@@ -1218,6 +1218,17 @@ html[data-tv] #tv:not(.tv2){
 #tv:not(.tv2) .tv-card-img .tv-lam{color:rgba(245,197,24,.85)}
 #tv:not(.tv2) .tv-seg{background:rgba(22,48,38,.12)}
 #tv:not(.tv2) .tv-pause{background:rgba(251,246,234,.92);color:var(--tv-jc)}
+/* petits boutons discrets de la carte TV : rafraîchir les données, plein écran */
+#tv:not(.tv2) .tv-tools{position:absolute;left:4.6vw;top:50%;transform:translateY(-50%);display:flex;gap:8px}
+#tv:not(.tv2) .tv-tool{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(22,48,38,.14);background:rgba(22,48,38,.04);color:rgba(22,48,38,.55);opacity:.55;cursor:pointer;outline:none;transition:opacity .2s,background .2s,color .2s,border-color .2s}
+#tv:not(.tv2) .tv-tool:hover,#tv:not(.tv2) .tv-tool:focus-visible{opacity:1;color:#163026;border-color:rgba(245,197,24,.85);background:rgba(22,48,38,.08)}
+#tv:not(.tv2) .tv-tool[hidden]{display:none}
+#tv:not(.tv2) .tv-tool svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tv:not(.tv2) .tv-tool .ic-exit{display:none}
+#tv:not(.tv2).tv-fs-on .tv-tool .ic-enter{display:none}
+#tv:not(.tv2).tv-fs-on .tv-tool .ic-exit{display:block}
+#tv:not(.tv2) .tv-tool-refresh.spin svg{animation:tvSpin .7s linear infinite}
+@media(prefers-reduced-motion:reduce){#tv:not(.tv2) .tv-tool-refresh.spin svg{animation:none}}
 
 /* ===== Mode TV 2 : la vitrine en images (html[data-tv="2"], activé par ?tv=2) =====
    Plein écran sur les photos de img/ : fond ambiant flouté, photo encadrée, Ken Burns lent, grands titres et prix en pastille. */
@@ -2709,6 +2720,10 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
   :`<div class="tv-deco" aria-hidden="true"></div>
     <div class="tv-tete">
       <div class="tv-marque"><span class="logo" role="img" aria-label="Kodas Biblio"></span><span class="tv-menu" role="img" aria-label="Menu"></span></div>
+      <div class="tv-tools">
+        <button type="button" class="tv-tool tv-tool-refresh" aria-label="Rafraîchir le menu" title="Rafraîchir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button type="button" class="tv-tool tv-tool-fs" aria-label="Plein écran" title="Plein écran (F)"><svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
+      </div>
       <div class="tv-hh"><img src="img/happy-hour.webp" alt="Happy Hour" decoding="async"><p><span><b>−10%</b> sur tout le menu</span><span class="tv-hh-mag">en disant « <mark>HAPPY KODAS</mark> »</span><small>de 20h à 22h</small></p></div>
     </div>
     <div class="tv-scene"><div class="tv-lams" aria-hidden="true"></div><div class="tv-slides"></div></div>
@@ -2742,13 +2757,13 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     set.querySelector('.close').onclick=tv2PipClose;
     set.addEventListener('click',e=>{if(e.target===set)tv2PipClose()});
     addEventListener('storage',e=>{if(e.key===TV2_PIP_KEY)tv2PipMount()});
-    const rb=TV.querySelector('.tv-tool-refresh'),fb=TV.querySelector('.tv-tool-fs');
-    rb.onclick=async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
-      const t0=Date.now();try{await load(true)}finally{setTimeout(()=>rb.classList.remove('spin'),Math.max(0,500-(Date.now()-t0)))}};
-    if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;
-    else fb.onclick=()=>tvFsToggle();
-    tvFsSync();
   }
+  const rb=TV.querySelector('.tv-tool-refresh'),fb=TV.querySelector('.tv-tool-fs');
+  rb.onclick=async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
+    const t0=Date.now();try{await load(true)}finally{setTimeout(()=>rb.classList.remove('spin'),Math.max(0,500-(Date.now()-t0)))}};
+  if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;
+  else fb.onclick=()=>tvFsToggle();
+  tvFsSync();
   TV.addEventListener('animationend',e=>{if(!tvPause&&(e.target.matches('.tv-seg.act i')||e.target.matches('.tv-timer i.act')))tvGo(tvi+1)});
   TV.addEventListener('click',e=>{if(e.target.closest('.tv-pip-set')||e.target.closest('.tv-tools'))return;
     if(tv2&&e.target.closest('.tv-marque')){clearTimeout(pipClickT);pipClickT=setTimeout(()=>pipClicks=0,1500);
