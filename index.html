@@ -1229,7 +1229,19 @@ html[data-tv] #tv:not(.tv2){
 #tv.tv2 .tv-slide{padding:0;display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .95s ease,visibility 0s linear .95s}
 #tv.tv2 .tv-slide.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.05s ease,visibility 0s linear 0s}
 /* en-tête et pied posés sur la photo, toujours lisibles */
-#tv.tv2 .tv-tete{position:absolute;left:0;right:0;top:0;z-index:6;padding:3.2vh 4.6vw 5vh;background:linear-gradient(180deg,rgba(4,13,9,.8) 0%,rgba(4,13,9,.42) 55%,transparent 100%)}
+#tv.tv2 .tv-tete{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:3.2vh 4.6vw 5vh;background:linear-gradient(180deg,rgba(4,13,9,.8) 0%,rgba(4,13,9,.42) 55%,transparent 100%)}
+/* petits boutons discrets : rafraîchir les données, plein écran */
+#tv.tv2 .tv-tools{display:flex;gap:8px;flex:none}
+#tv.tv2 .tv-tool{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(4,13,9,.32);color:rgba(251,246,234,.55);opacity:.5;cursor:pointer;outline:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s,background .2s,color .2s,border-color .2s}
+#tv.tv2 .tv-tool:hover,#tv.tv2 .tv-tool:focus-visible{opacity:1;color:#fbf6ea;border-color:rgba(245,197,24,.7);background:rgba(4,13,9,.66)}
+#tv.tv2 .tv-tool[hidden]{display:none}
+#tv.tv2 .tv-tool svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tv.tv2 .tv-tool .ic-exit{display:none}
+#tv.tv2 .tv-fs-on .tv-tool .ic-enter{display:none}
+#tv.tv2 .tv-fs-on .tv-tool .ic-exit{display:block}
+#tv.tv2 .tv-tool-refresh.spin svg{animation:tvSpin .7s linear infinite}
+@keyframes tvSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#tv.tv2 .tv-tool-refresh.spin svg{animation:none}}
 #tv.tv2 .tv-heure{display:flex;flex-direction:column;align-items:stretch}
 #tv.tv2 .tv-heure b,
 #tv.tv2 .tv-heure small{display:flex;justify-content:space-between}
@@ -2171,8 +2183,8 @@ const CFG=window.KODAS_SUPABASE||{};
 const CK='kodas-data';
 try{apply(JSON.parse(localStorage.getItem(CK)))}catch(e){}
 let lastLoad=0;
-const load=async()=>{
-  if(!CFG.url||!CFG.key||Date.now()-lastLoad<30000)return;lastLoad=Date.now();
+const load=async(force)=>{
+  if(!CFG.url||!CFG.key||(!force&&Date.now()-lastLoad<30000))return;lastLoad=Date.now();
   const hd={apikey:CFG.key};if(/^eyJ/.test(CFG.key))hd.Authorization='Bearer '+CFG.key;
   const get=q=>fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+q,{headers:hd,cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   try{
@@ -2211,6 +2223,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#accueil
    Télécommande : ←/→ ou OK, Play/Pause, F (plein écran). */
 const TV=document.getElementById('tv');
 const TVMODE=document.documentElement.dataset.tv==='2'?2:1;
+/* plein écran (touche F ou bouton TV2) : API standard + préfixe webkit */
+const tvFsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const tvFsToggle=()=>{const d=document.documentElement;try{
+  if(tvFsOn()){const f=document.exitFullscreen||document.webkitExitFullscreen;f&&f.call(document)}
+  else{const f=d.requestFullscreen||d.webkitRequestFullscreen;const r=f&&f.call(d);r&&r.catch&&r.catch(()=>{})}
+}catch(e){}};
+const tvFsSync=()=>{const on=tvFsOn(),l=on?'Quitter le plein écran':'Plein écran';TV.classList.toggle('tv-fs-on',on);TV.querySelectorAll('.tv-tool-fs').forEach(b=>{b.setAttribute('aria-label',l);b.title=l+' (F)'})};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,tvFsSync));
 const TVCAP=118,TVD=11000,TVDF=12000;
 /* QR code de la carte : généré à l'affichage depuis l'adresse du site (aucune image à préparer) ;
    en local (localhost), il pointe vers le site en ligne pour rester scannable depuis un téléphone. */
@@ -2678,6 +2698,10 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     </div>
     <div class="tv-tete">
       <div class="tv-marque"><span class="logo" role="img" aria-label="Kodas Biblio"></span></div>
+      <div class="tv-tools">
+        <button type="button" class="tv-tool tv-tool-refresh" aria-label="Rafraîchir le menu" title="Rafraîchir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button type="button" class="tv-tool tv-tool-fs" aria-label="Plein écran" title="Plein écran (F)"><svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
+      </div>
     </div>
     <div class="tv-pied"><span class="tv-annonce"></span><div class="tv-droite"><span class="tv-count"></span><div class="tv-heure"><b>--:--</b><small></small></div></div></div>
     <div class="tv-prog" aria-hidden="true"></div>
@@ -2718,21 +2742,28 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     set.querySelector('.close').onclick=tv2PipClose;
     set.addEventListener('click',e=>{if(e.target===set)tv2PipClose()});
     addEventListener('storage',e=>{if(e.key===TV2_PIP_KEY)tv2PipMount()});
+    const rb=TV.querySelector('.tv-tool-refresh'),fb=TV.querySelector('.tv-tool-fs');
+    rb.onclick=async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
+      const t0=Date.now();try{await load(true)}finally{setTimeout(()=>rb.classList.remove('spin'),Math.max(0,500-(Date.now()-t0)))}};
+    if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;
+    else fb.onclick=()=>tvFsToggle();
+    tvFsSync();
   }
   TV.addEventListener('animationend',e=>{if(!tvPause&&(e.target.matches('.tv-seg.act i')||e.target.matches('.tv-timer i.act')))tvGo(tvi+1)});
-  TV.addEventListener('click',e=>{if(e.target.closest('.tv-pip-set'))return;
+  TV.addEventListener('click',e=>{if(e.target.closest('.tv-pip-set')||e.target.closest('.tv-tools'))return;
     if(tv2&&e.target.closest('.tv-marque')){clearTimeout(pipClickT);pipClickT=setTimeout(()=>pipClicks=0,1500);
       if(++pipClicks>=5){pipClicks=0;clearTimeout(pipClickT);tv2PipOpen&&tv2PipOpen()}return}
     if(e.target.closest('.tv-playbtn')){tvPauseSet(!tvPause);return}const b=e.target.closest('.tv-tuile');if(b){tvGo(+b.dataset.i||0);return}if(e.target.closest('.tv-pause'))return;const r=TV.getBoundingClientRect();tvGo(tvi+(e.clientX-r.left<r.width/2?-1:1))});
   addEventListener('keydown',e=>{
     if(!tvOn)return;
     if(e.target.closest&&e.target.closest('.tv-pip-set')){if(e.key==='Escape'){e.preventDefault();tv2PipClose&&tv2PipClose()}return}
+    if(e.target.closest&&e.target.closest('.tv-tools')&&(e.key==='Enter'||e.key===' '))return;
     const k=e.key;
     if(tv2&&(k==='m'||k==='M')){e.preventDefault();tv2PipOpen&&tv2PipOpen();return}
     if(['ArrowRight','ArrowDown','PageDown','Enter','MediaTrackNext'].includes(k)){e.preventDefault();tvGo(tvi+1)}
     else if(['ArrowLeft','ArrowUp','PageUp','MediaTrackPrevious'].includes(k)){e.preventDefault();tvGo(tvi-1)}
     else if(k===' '||k==='p'||k==='P'||k==='MediaPlayPause'){e.preventDefault();tvPauseSet(!tvPause)}
-    else if(k==='f'||k==='F'){e.preventDefault();const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen?.();else d.requestFullscreen?.().catch(()=>{})}});
+    else if(k==='f'||k==='F'){e.preventDefault();tvFsToggle()}});
   tvTick();setInterval(tvTick,1000);
   const tvRealign=()=>{if(tvOn&&TVMODE===1)tvAlignCols(TV)};
   addEventListener('resize',tvRealign);
