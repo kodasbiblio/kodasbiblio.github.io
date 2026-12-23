@@ -1267,6 +1267,12 @@ html[data-tv] #tv:not(.tv2){
 #tv.tv2 .tv-pip{position:absolute;top:0;left:0;z-index:8;width:356px;height:200px;border-radius:0 0 14px 0;overflow:hidden;background:#000;box-shadow:0 14px 34px rgba(0,0,0,.5);isolation:isolate}
 #tv.tv2 .tv-pip.sc{width:300px;height:166px}
 #tv.tv2 .tv-pip iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.tv-mus-ok{position:absolute;left:50%;top:50%;z-index:11;transform:translate(-50%,-50%);padding:2.4vh 2.6vw;border-radius:16px;background:var(--tv-j);color:#163026;font:800 clamp(20px,2vw,40px)/1.2 var(--texte);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+/* vidéo masquée (touche V ou bouton) : seulement transparente, sinon le navigateur couperait la musique */
+#tv.tv2.tv-vid-off .tv-pip{opacity:0;pointer-events:none}
+#tv.tv2:not(:has(.tv-pip)) .tv-tool-vid{display:none}
+#tv.tv2 .tv-tool-vid .ic-show,#tv.tv2.tv-vid-off .tv-tool-vid .ic-hide{display:none}
+#tv.tv2.tv-vid-off .tv-tool-vid .ic-show{display:block}
 /* réglage du lien musique (touche M ou 5 clics sur le logo), mémorisé dans le navigateur de la TV */
 #tv.tv2 .tv-pip-set{position:absolute;inset:0;z-index:12;display:grid;place-items:center;padding:4vw;background:rgba(3,10,7,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #tv.tv2 .tv-pip-set[hidden]{display:none}
@@ -2536,7 +2542,7 @@ const tv2PipHtml=raw0=>{
   return `<div class="tv-pip ${cls}" data-raw="${esc(raw)}"><iframe src="${esc(src)}" title="Musique" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
 };
 const tv2PipMount=()=>{
-  if(TVMODE!==2)return;
+  if(TVMODE!==2||window.KodasMusique?.active())return; /* dès qu'une playlist est lancée depuis l'admin, c'est musique.js qui joue */
   const url=tv2PipUrl().trim(),cur=TV.querySelector('.tv-pip');
   if(cur){
     if(cur.dataset.raw===url)return;
@@ -2713,6 +2719,7 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     <div class="tv-tete">
       <div class="tv-marque"><span class="logo" role="img" aria-label="Kodas Biblio"></span></div>
       <div class="tv-tools">
+        <button type="button" class="tv-tool tv-tool-vid"><svg class="ic-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg><svg class="ic-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button type="button" class="tv-tool tv-tool-refresh" aria-label="Rafraîchir le menu" title="Rafraîchir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
         <button type="button" class="tv-tool tv-tool-fs" aria-label="Plein écran" title="Plein écran (F)"><svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
       </div>
@@ -2735,11 +2742,12 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
   tvBuilt=true;
   let tv2PipOpen=null,tv2PipClose=null,pipClicks=0,pipClickT=0;
   if(tv2){
-    tv2PipMount();
+    {const s=document.createElement('script');s.src='musique.js';s.onload=s.onerror=tv2PipMount;document.head.append(s)}
     const set=TV.querySelector('.tv-pip-set'),form=set.querySelector('form'),inp=set.querySelector('#tvPipUrl'),err=set.querySelector('.tv-pip-err');
     tv2PipOpen=()=>{inp.value=tv2PipUrl().trim();err.textContent='';set.hidden=false;requestAnimationFrame(()=>{inp.focus();inp.select()})};
     tv2PipClose=()=>{set.hidden=true;err.textContent=''};
     form.addEventListener('submit',e=>{e.preventDefault();const url=inp.value.trim();
+      if(window.KodasMusique?.active()){err.textContent='La musique se règle maintenant dans l\'admin, onglet « Musique TV 2 ».';return}
       if(!url){err.textContent='Colle un lien YouTube ou SoundCloud, ou utilise « Retirer le lecteur ».';return}
       if(!tv2PipHtml(url)){err.textContent='Lien non reconnu : utilise un lien YouTube ou SoundCloud.';return}
       try{localStorage.setItem(TV2_PIP_KEY,url)}catch(x){}
@@ -2761,6 +2769,11 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     set.addEventListener('click',e=>{if(e.target===set)tv2PipClose()});
     addEventListener('storage',e=>{if(e.key===TV2_PIP_KEY)tv2PipMount()});
   }
+  /* masquer / afficher la vidéo, la musique continue ; choix mémorisé sur la TV */
+  const vidSet=off=>{TV.classList.toggle('tv-vid-off',off);const b=TV.querySelector('.tv-tool-vid'),l=off?'Afficher la vidéo':'Masquer la vidéo';b.title=l+' (V)';b.setAttribute('aria-label',l);
+    try{localStorage.setItem('kodas-tv2-video',off?'off':'on')}catch(e){}};
+  const vidToggle=()=>vidSet(!TV.classList.contains('tv-vid-off'));
+  if(tv2){let v='';try{v=localStorage.getItem('kodas-tv2-video')}catch(e){}vidSet(v==='off');TV.querySelector('.tv-tool-vid').onclick=vidToggle}
   const rb=TV.querySelector('.tv-tool-refresh'),fb=TV.querySelector('.tv-tool-fs');
   rb.onclick=async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
     const t0=Date.now();try{await load(true)}finally{setTimeout(()=>rb.classList.remove('spin'),Math.max(0,500-(Date.now()-t0)))}};
@@ -2788,6 +2801,7 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     if(e.target.closest&&e.target.closest('.tv-tools')&&(e.key==='Enter'||e.key===' '))return;
     const k=e.key;
     if(tv2&&(k==='m'||k==='M')){e.preventDefault();tv2PipOpen&&tv2PipOpen();return}
+    if(tv2&&(k==='v'||k==='V')){e.preventDefault();vidToggle();return}
     if(['ArrowRight','ArrowDown','PageDown','Enter','MediaTrackNext'].includes(k)){e.preventDefault();tvGo(tvi+1)}
     else if(['ArrowLeft','ArrowUp','PageUp','MediaTrackPrevious'].includes(k)){e.preventDefault();tvGo(tvi-1)}
     else if(k===' '||k==='p'||k==='P'||k==='MediaPlayPause'){e.preventDefault();tvPauseSet(!tvPause)}

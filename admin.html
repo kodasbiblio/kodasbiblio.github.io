@@ -143,6 +143,13 @@ label :is(input,select,textarea){font-weight:400}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
+/* Musique TV 2 */
+.mnow h3{overflow-wrap:anywhere}.mnow .msg{margin:4px 0 0}
+.mst{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--mut)}.mst i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}.mst.ok i{background:#2f9e63}.mst.ko i{background:var(--red)}
+.mbt{display:flex;justify-content:center;gap:14px;margin:14px 0}
+.mbt button,.mgo{display:grid;place-items:center;width:52px;height:52px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer}.mbt .pp,.mgo.on{background:var(--y);border-color:var(--y);color:#163026}.mgo{width:44px;height:44px}
+.mbt svg,.mgo svg{width:24px;height:24px;fill:currentColor}.mbt button:disabled{opacity:.4}
+#gestion .mvol{display:flex;align-items:center;gap:12px;margin:0}#gestion .mvol input{flex:1;width:auto;margin:0;padding:0;height:32px;accent-color:var(--gt)}.mvol output{width:44px;text-align:right;font-variant-numeric:tabular-nums}
 /* ---- équipe ---- */
 .eq,.bnav{--g:#1d4a36;--g2:#2c6b4f;--y:#f4c430;--bg:light-dark(#f6f3ea,#0f1813);--card:light-dark(#fff,#18251e);--ink:light-dark(#16221c,#eef2ec);--mut:light-dark(#5d6b63,#9db0a5);--line:light-dark(#e3ded0,#2a3a31);--red:light-dark(#c0392b,#ff7a6b);--soft:light-dark(#e9f1ec,#203329)}
 .eq{padding-bottom:84px}
@@ -420,6 +427,14 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
     <div class="card" id="infos"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
     <button class="btn y" id="addInfo">+ Ajouter un bloc</button>
   </section>
+
+  <section class="pad" id="t-musique" hidden>
+    <div class="vhd"><h2>Musique TV 2</h2></div>
+    <div class="card mnow" id="mNow"><div class="ld" aria-label="Chargement…"><i></i><i></i><i></i></div></div>
+    <p class="msg">Touche ▶ pour lancer une playlist tout de suite. À la fin, la suivante démarre, puis on revient à la première.</p>
+    <div class="card" id="mLists"></div>
+    <button class="btn y" id="addMus">+ Ajouter une playlist</button>
+  </section>
  </div>
  <nav class="bnav" id="bnav"></nav>
  <dialog class="more" id="more" aria-label="Plus" autofocus><div class="msh"><i class="grab"></i><div id="moreList"></div><button class="mclose" data-close>Fermer</button></div></dialog>
@@ -431,6 +446,7 @@ header,.bnav{transition:transform .25s ease,top .25s ease}
 
 <script src="config.js"></script>
 <script src="equipe.js"></script>
+<script src="musique.js"></script>
 <script>/* l'admin attend la bibliothèque Supabase (chargée depuis internet) : si on était déjà connecté sur cet appareil,
    on affiche tout de suite le menu, l'onglet et la page de Réglages retenus, avec des loaders ; start() prend le relais */
 try{const r=localStorage.getItem('kodas-role'),tok=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));
@@ -510,7 +526,7 @@ async function start(){
     const em=session.user.email||'',nm=em.split('@')[0].replace(/[._-]+/g,' ');
     window.KodasEquipe.start({sb,toast,pic:n=>ph(I.find(i=>i.name===n)?.photo_url),dataReady:()=>adminLoaded,me:nm.charAt(0).toUpperCase()+nm.slice(1),getTables:()=>String(S.tables||'Table 1\nTable 2\nTable 3').split('\n').map(x=>x.trim()).filter(Boolean),
       setTables:async L=>{const tables=L.join('\n');await q(sb.from('settings').upsert({id:1,tables}));S.tables=tables;$('tb').value=tables},
-      onTab:t=>{const g=['gestion','carte','offres','horaires','infos','reglages'].includes(t);$('eq').hidden=g;$('gestion').hidden=!g;if(g)page(t==='carte'?'menu':t==='gestion'?'home':t);firstTab=false}});}
+      onTab:t=>{const g=['gestion','carte','offres','horaires','infos','reglages','musique'].includes(t);$('eq').hidden=g;$('gestion').hidden=!g;if(g)page(t==='carte'?'menu':t==='gestion'?'home':t);firstTab=false}});}
   await loadAll();
 }
 let eqStarted=false,adminLoaded=false;
@@ -534,9 +550,9 @@ async function loadAll(){
 }
 
 /* ---------- Onglets ---------- */
-const PAGES=['home','menu','offres','horaires','infos','reglages'];
+const PAGES=['home','menu','offres','horaires','infos','reglages','musique'];
 /* onglet et page de Réglages retenus : au rechargement on revient au même endroit */
-const page=t=>{if(!PAGES.includes(t))t='home';PAGES.forEach(x=>$('t-'+x).hidden=x!==t);try{localStorage.setItem('kodas-page',t)}catch(e){}scrollTo(0,0)};
+const page=t=>{if(!PAGES.includes(t))t='home';PAGES.forEach(x=>$('t-'+x).hidden=x!==t);if(t==='musique')musOpen();try{localStorage.setItem('kodas-page',t)}catch(e){}scrollTo(0,0)};
 let firstTab=true;
 $('gestion').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t)page(b.dataset.t);else if(b.hasAttribute('data-home'))page('home');else if(b.dataset.go)window.KodasEquipe.go(b.dataset.go)});
@@ -795,6 +811,77 @@ function infoSheet(n){
     $('iDel').onclick=async()=>{if(!confirm('Supprimer ce bloc ?'))return;try{await q(sb.from('infos').delete().eq('id',o.id));closeSheet();await loadAll();toast('Supprimé')}catch(err){fail(err)}};
     const move=async d=>{const k=N.findIndex(x=>x.id===o.id),j=k+d;if(j<0||j>=N.length)return;const L=[...N];[L[k],L[j]]=[L[j],L[k]];
       try{await Promise.all(L.map((x,i)=>q(sb.from('infos').update({position:(i+1)*10}).eq('id',x.id))));closeSheet();await loadAll();toast('Déplacé')}catch(err){fail(err)}};
+    $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
+  }
+}
+
+/* ---------- Musique TV 2 (supabase/v9-musique.sql) ----------
+   L'admin écrit la télécommande (music_command), la TV la lit toutes les 5 s et dit ce qu'elle joue (musique.js). */
+let ML=[],MS=null,musT=0,musBusy=0,musDrag=false;
+const MI={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',next:'<path d="M6 5v14l9-7zM16 5h3v14h-3z"/>',prev:'<path d="M18 5v14l-9-7zM5 5h3v14H5z"/>'};
+const mico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg>`;
+const musVu=()=>!$('t-musique').hidden&&!document.hidden;
+async function musLoad(){
+  const n=musBusy;
+  try{const [l,s]=await Promise.all([q(sb.from('music_playlists').select('*').order('position').order('id')),q(sb.rpc('music_state'))]);
+    if(n!==musBusy)return;ML=l;MS=s;drawMus()}
+  catch(e){console.warn(e);
+    if(/PGRST20[25]|42P01|42883/.test(e.code||''))$('mNow').innerHTML='<p class="msg err">La base n\'est pas prête : exécute supabase/v9-musique.sql dans le SQL Editor de Supabase.</p>';
+    else if(!MS)$('mNow').innerHTML='<p class="msg err">Connexion impossible. Nouvel essai…</p>'}
+}
+function musOpen(){clearTimeout(musT);if(!eqStarted)return;const go=async()=>{if(!musVu()){musT=0;return}await musLoad();clearTimeout(musT);musT=setTimeout(go,3000)};go()}
+document.addEventListener('visibilitychange',()=>{if(musVu())musOpen()});
+function drawMus(){
+  const P=MS.player,T=MS.status,live=MS.age<70,lance=P.start_seq>0;
+  /* la TV n'a pas encore reçu le dernier ordre : on montre ce qui a été demandé */
+  const id=live&&!musAttend()?T.playlist_id:P.playlist_id,l=ML.find(x=>x.id===id);
+  const [c,t]=!lance?['','Aucune playlist lancée']:!live?['ko','TV 2 éteinte ou hors ligne']:T.state==='blocked'?['ko','Sur la TV : appuie sur OK pour autoriser le son']:!P.playing?['ok','En pause']:T.state==='playing'?['ok','En lecture sur la TV 2']:['ok','Chargement sur la TV…'];
+  if(!musDrag)$('mNow').innerHTML=`<p class="mst ${c}"><i></i>${t}</p><h3>${esc(l?.name||(ML.length?'Choisis une playlist':'Ajoute une première playlist'))}</h3>
+    <p class="msg">${lance&&live&&l&&!musAttend()?esc(T.title||'')+(T.total>1?` · ${T.track} / ${T.total}`:''):''}</p>
+    <div class="mbt"><button data-mc="prev" aria-label="Morceau précédent" ${lance?'':'disabled'}>${mico('prev')}</button><button class="pp" data-mc="${lance&&P.playing?'pause':'play'}" aria-label="${lance&&P.playing?'Pause':'Lecture'}" ${ML.length?'':'disabled'}>${mico(lance&&P.playing?'pause':'play')}</button><button data-mc="next" aria-label="Morceau suivant" ${lance?'':'disabled'}>${mico('next')}</button></div>
+    <label class="mvol">Volume<input type="range" id="mVol" min="0" max="100" step="5" value="${P.volume}"><output>${P.volume}</output></label>`;
+  $('mLists').innerHTML=ML.map(x=>`<div class="row"><button class="mgo${lance&&x.id===id?' on':''}" data-mp="${x.id}" aria-label="Lancer ${esc(x.name)}">${mico('play')}</button><div class="t" data-edit="${x.id}"><b>${esc(x.name)}</b><small>${lance&&x.id===id?'En cours · ':''}Toucher pour modifier</small></div></div>`).join('')||'<p class="msg">Aucune playlist. Ajoute par exemple « Morning », puis « Chill ».</p>';
+}
+/* vrai pendant les quelques secondes entre « lancer » et la réponse de la TV */
+let musDem=null;
+const musAttend=()=>{if(!musDem)return false;if(MS.status.playlist_id===musDem.id&&MS.age<70||Date.now()-musDem.t>15000){musDem=null;return false}return true};
+async function musCmd(a,v){
+  musBusy++;const P=MS.player;
+  if(a==='play'&&!P.start_seq){a='start';v=ML[0]?.id}
+  if(a==='start'){musDem={id:v,t:Date.now()};P.playlist_id=v;P.start_seq++;P.playing=true}else if(a==='volume')P.volume=v;else P.playing=a!=='pause';
+  drawMus();
+  try{await q(sb.rpc('music_command',{a,v:v??null}))}catch(e){musDem=null;fail(e)}
+  musBusy++;musOpen();
+}
+$('mNow').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(b&&MS)musCmd(b.dataset.mc)});
+$('mNow').addEventListener('input',e=>{if(e.target.id==='mVol'){musDrag=true;e.target.nextElementSibling.textContent=e.target.value}});
+$('mNow').addEventListener('change',e=>{if(e.target.id==='mVol'){musDrag=false;musCmd('volume',+e.target.value)}});
+$('mLists').addEventListener('click',e=>{const p=e.target.closest('[data-mp]'),ed=e.target.closest('[data-edit]');
+  if(p&&MS)musCmd('start',+p.dataset.mp);else if(ed)musSheet(ML.find(x=>x.id==ed.dataset.edit))});
+$('addMus').addEventListener('click',()=>musSheet({name:'',url:''}));
+function musSheet(m){
+  if(!MS)return;
+  openSheet(`<h2>${m.id?'Modifier la playlist':'Nouvelle playlist'}</h2>
+  <label>Nom<input id="muN" maxlength="60" value="${esc(m.name)}" placeholder="ex. Morning"></label>
+  <label>Lien YouTube<input id="muU" type="url" inputmode="url" value="${esc(m.url)}" placeholder="https://www.youtube.com/playlist?list=…"></label>
+  <p class="msg">Dans YouTube : ouvre la playlist, Partager, Copier le lien. Elle doit être publique ou non répertoriée.</p>
+  ${m.id?`<div style="display:flex;gap:8px;margin-top:12px"><button class="mini" id="up">▲ Monter</button><button class="mini" id="dn">▼ Descendre</button></div>`:''}
+  <p class="msg err" id="muMsg"></p>
+  <button class="btn" id="muSave">Enregistrer</button><button class="btn o" id="muCancel">Annuler</button>
+  ${m.id?'<button class="btn r" id="muDel">Supprimer la playlist</button>':''}`);
+  const fin=async t=>{closeSheet();await musLoad();toast(t)};
+  $('muCancel').onclick=closeSheet;
+  $('muSave').onclick=async()=>{const name=$('muN').value.trim(),url=$('muU').value.trim(),k=KodasLien(url),err=t=>{$('muMsg').textContent=t};
+    if(!name)return err('Il faut un nom.');
+    if(!k)return err('Lien non reconnu : colle un lien YouTube.');
+    if(/^(WL|LL|LM)$/.test(k.list))return err('Cette liste est privée (« À regarder plus tard » ou « J\'aime ») : la TV ne peut pas la lire. Crée une playlist publique ou non répertoriée.');
+    if(/^RD/.test(k.list)&&!k.v)return err('Ce lien est un Mix automatique : la TV ne peut pas le lire. Crée une vraie playlist.');
+    try{if(m.id)await q(sb.from('music_playlists').update({name,url}).eq('id',m.id));else await q(sb.from('music_playlists').insert({name,url,position:Math.max(0,...ML.map(x=>x.position))+10}));
+      await fin(/^RD/.test(k.list)?'Enregistré (Mix automatique : préfère une vraie playlist)':'Enregistré')}catch(e){err('Erreur : '+e.message)}};
+  if(m.id){
+    $('muDel').onclick=async()=>{if(!confirm('Supprimer cette playlist ?'))return;try{await q(sb.from('music_playlists').delete().eq('id',m.id));await fin('Supprimée')}catch(e){fail(e)}};
+    const move=async d=>{const k=ML.findIndex(x=>x.id===m.id),j=k+d;if(j<0||j>=ML.length)return;const L=[...ML];[L[k],L[j]]=[L[j],L[k]];
+      try{await Promise.all(L.map((x,i)=>q(sb.from('music_playlists').update({position:(i+1)*10}).eq('id',x.id))));await fin('Déplacée')}catch(e){fail(e)}};
     $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
   }
 }
