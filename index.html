@@ -1250,6 +1250,10 @@ html[data-tv] #tv:not(.tv2){
 #tv.tv2 .tv-pip-box label{display:block;margin:0 0 7px;font:700 12px/1 var(--texte);letter-spacing:.16em;text-transform:uppercase;color:var(--tv-j)}
 #tv.tv2 .tv-pip-box input{width:100%;height:52px;padding:0 15px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:500 16px/1.2 var(--texte);outline:none}
 #tv.tv2 .tv-pip-box input:focus{border-color:var(--tv-j);box-shadow:0 0 0 3px rgba(245,197,24,.18)}
+#tv.tv2 .tv-pip-row{display:flex;gap:10px}
+#tv.tv2 .tv-pip-row input{flex:1;min-width:0}
+#tv.tv2 .tv-pip-paste{flex:none;height:52px;padding:0 20px;border-radius:10px;border:1px solid var(--tv-j);background:transparent;color:var(--tv-j);font:700 14px/1 var(--texte);cursor:pointer;transition:background .15s,border-color .15s}
+#tv.tv2 .tv-pip-paste:hover{background:rgba(245,197,24,.12);border-color:#ffd633}
 #tv.tv2 .tv-pip-box .tv-pip-err{min-height:20px;margin:10px 0 12px;font:600 14px/1.35 var(--texte);color:#ff9c8a}
 #tv.tv2 .tv-pip-act{display:flex;flex-wrap:wrap;gap:10px}
 #tv.tv2 .tv-pip-act button{height:46px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fbf6ea;font:700 14px/1 var(--texte);cursor:pointer;transition:background .15s,border-color .15s}
@@ -2660,7 +2664,10 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
         <h2>Musique TV 2</h2>
         <p>Colle un lien YouTube ou SoundCloud : le lecteur s'affiche en haut à gauche et la musique continue pendant que les slides tournent.</p>
         <label for="tvPipUrl">Lien</label>
-        <input id="tvPipUrl" type="url" inputmode="url" spellcheck="false" placeholder="https://www.youtube.com/watch?v=… ou https://soundcloud.com/…">
+        <div class="tv-pip-row">
+          <input id="tvPipUrl" type="url" inputmode="url" spellcheck="false" placeholder="https://www.youtube.com/watch?v=… ou https://soundcloud.com/…">
+          <button type="button" class="tv-pip-paste">Coller</button>
+        </div>
         <p class="tv-pip-err" role="alert"></p>
         <div class="tv-pip-act">
           <button type="submit" class="ok">Enregistrer</button>
@@ -2695,6 +2702,18 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
       if(!tv2PipHtml(url)){err.textContent='Lien non reconnu : utilise un lien YouTube ou SoundCloud.';return}
       try{localStorage.setItem(TV2_PIP_KEY,url)}catch(x){}
       tv2PipMount();tv2PipClose()});
+    set.querySelector('.tv-pip-paste').onclick=async()=>{
+      err.textContent='';
+      try{
+        if(!navigator.clipboard?.readText)throw new Error('clipboard');
+        const txt=(await navigator.clipboard.readText()).trim();
+        if(!txt){err.textContent='Le presse-papiers est vide.';inp.focus();return}
+        inp.value=txt;inp.focus();inp.setSelectionRange(txt.length,txt.length);
+      }catch(x){
+        inp.focus();
+        err.textContent='Impossible de lire le presse-papiers : colle avec Ctrl+V (ou appui long).';
+      }
+    };
     set.querySelector('.off').onclick=()=>{try{localStorage.setItem(TV2_PIP_KEY,'')}catch(x){}tv2PipMount();tv2PipClose()};
     set.querySelector('.close').onclick=tv2PipClose;
     set.addEventListener('click',e=>{if(e.target===set)tv2PipClose()});
