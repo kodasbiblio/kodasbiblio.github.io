@@ -1218,6 +1218,9 @@ html[data-tv] #tv:not(.tv2){
 #tv:not(.tv2) .tv-card-img .tv-lam{color:rgba(245,197,24,.85)}
 #tv:not(.tv2) .tv-seg{background:rgba(22,48,38,.12)}
 #tv:not(.tv2) .tv-pause{background:rgba(251,246,234,.92);color:var(--tv-jc)}
+/* boutons outils (rafraîchir, plein écran) : visibles seulement après une activité de la souris/du pointeur, puis masqués par inactivité */
+#tv .tv-tools{opacity:0;pointer-events:none;transition:opacity .35s ease}
+#tv.tv-tools-on .tv-tools{opacity:1;pointer-events:auto}
 /* petits boutons discrets de la carte TV : rafraîchir les données, plein écran */
 #tv:not(.tv2) .tv-tools{position:absolute;left:4.6vw;top:50%;transform:translateY(-50%);display:flex;gap:8px}
 #tv:not(.tv2) .tv-tool{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(22,48,38,.14);background:rgba(22,48,38,.04);color:rgba(22,48,38,.55);opacity:.55;cursor:pointer;outline:none;transition:opacity .2s,background .2s,color .2s,border-color .2s}
@@ -2764,6 +2767,16 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
   if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;
   else fb.onclick=()=>tvFsToggle();
   tvFsSync();
+  let toolsT;
+  const toolsHide=()=>{
+    const tl=TV.querySelector('.tv-tools');
+    if(tl&&(tl.matches(':hover')||tl.querySelector(':focus-visible'))){toolsT=setTimeout(toolsHide,1000);return}
+    TV.classList.remove('tv-tools-on');
+  };
+  const toolsWake=()=>{TV.classList.add('tv-tools-on');clearTimeout(toolsT);toolsT=setTimeout(toolsHide,3000)};
+  addEventListener('pointermove',toolsWake,{passive:true});
+  addEventListener('pointerdown',toolsWake,{passive:true});
+  TV.addEventListener('focusin',e=>{if(e.target.closest('.tv-tools'))toolsWake()});
   TV.addEventListener('animationend',e=>{if(!tvPause&&(e.target.matches('.tv-seg.act i')||e.target.matches('.tv-timer i.act')))tvGo(tvi+1)});
   TV.addEventListener('click',e=>{if(e.target.closest('.tv-pip-set')||e.target.closest('.tv-tools'))return;
     if(tv2&&e.target.closest('.tv-marque')){clearTimeout(pipClickT);pipClickT=setTimeout(()=>pipClicks=0,1500);
