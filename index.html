@@ -1061,6 +1061,51 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 #tv:not(.tv2) .tv-card.cut .tv-card-img{background:none}
 .tv-card-img.cut::after{content:"";position:absolute;left:9%;bottom:var(--sh-b,13%);width:84%;height:10%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(58,44,26,.3) 0%,rgba(58,44,26,.14) 46%,transparent 74%);filter:blur(.6vh);pointer-events:none;z-index:0}
 .tv-card-img.cut img{position:relative;z-index:1;display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;padding:1.2vh .2vw 1.2vh .3vw;transform:scale(var(--cut-sc,1))}
+.tv-pdj-cards{--cut-sc:1.1}
+/* Petit-déj (?tv=1) : duos et extras réunis sur un seul écran, duos à gauche (2 × 3), extras à droite */
+#tv.tv-pdj-on:not(.tv2) .tv-slides{-webkit-mask-image:none;mask-image:none}
+.tv-pdj-screen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,60.5fr) minmax(0,39.5fr);grid-template-rows:minmax(0,1fr) auto;margin-bottom:-3vh}
+.tv-pdj-tt{gap:.55vw}
+#tv:not(.tv2) .tv-pdj-head{min-height:0;margin-bottom:var(--tv-pdj-mb,7vh)}
+.tv-pdj-screen h4{margin:0 0 1.3vh;font:800 1.05vw/1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-j)}
+.tv-pdj-duos{grid-column:1;grid-row:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding-right:2.4vw}
+.tv-pdj-cards{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1vw 1.5vw}
+.tv-pdj-screen .tv-card.cut .tv-card-img{flex-basis:42%}
+.tv-pdj-screen .tv-card-txt{gap:.45vh;padding:.6vh 1vw .6vh 0}
+.tv-pdj-screen .tv-card b{font-size:1.42vw}
+.tv-pdj-screen .tv-card p{font-size:.9vw;line-height:1.32}
+.tv-pdj-screen .tv-card .tv-prix{font-size:1.48vw}
+/* ombre de contact des 6 duos : même recette que « Nos suggestions », carte sans découpe pour que le flou ne soit jamais coupé */
+.tv-card.cut.tv-pdj{overflow:visible}
+.tv-pdj .tv-card-img.cut::after{left:8%;width:84%;bottom:2%;height:9%;filter:blur(.65vh);background:radial-gradient(ellipse at center,rgba(58,44,26,.3) 0%,rgba(58,44,26,.14) 46%,transparent 74%)}
+.tv-pdj-extras{grid-column:2;grid-row:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding-left:2.4vw;border-left:1px solid var(--tv-trait)}
+.tv-pdj-extras .tv-pdj-xlist{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.tv-pdj-extras .tv-it{padding:.58vh 0;gap:1.2vw}
+.tv-pdj-extras .tv-it:last-child{border-bottom:0}
+.tv-pdj-extras .tv-it .tv-nom b{font-size:1.38vw;line-height:1.14}
+.tv-pdj-extras .tv-it .tv-nom small{font-size:.73vw;line-height:1.26;margin-top:.1vh}
+.tv-pdj-extras .tv-it .tv-prix{font-size:1.48vw}
+.tv-pdj-sup{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:center;gap:1vw;margin-top:.8vh;padding-top:.7vh;margin-right:19vw;white-space:nowrap;transform:translateY(calc(.72vh + .55px))}
+.tv-pdj-rule{flex:1;min-width:2vw;height:1px;border-radius:99px;background:var(--tv-jc);opacity:.5}
+/* la bande s'arrête avant l'escalier du footer (QR/horloge) : deux filets de même largeur de part et d'autre du contenu, fondus vers l'extérieur */
+.tv-pdj-rule:first-child{-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.tv-pdj-rule:last-child{-webkit-mask-image:linear-gradient(270deg,transparent,#000 38%);mask-image:linear-gradient(270deg,transparent,#000 38%)}
+.tv-pdj-sup-list{flex:none;display:flex;align-items:center;gap:1.25vw}
+.tv-pdj-sup-opt{display:inline-flex;align-items:center;gap:.55vw;font:400 1.14vw/1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
+.tv-pdj-sup-opt>span:last-child{transform:translateY(.142vw)}
+.tv-pdj-sup-opt svg{flex:none;width:2.15vw;height:2.15vw;color:#d9a520;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tv-pdj-sup-opt svg .sf{fill:#fdf5e4}
+.tv-pdj-sup-opt svg .sg{fill:#fbe4ac}
+.tv-pdj-sup-opt svg .sd{fill:#dfa93d;stroke:none}
+.tv-pdj-sep{flex:none;width:1px;height:2.5vh;min-height:20px;border-radius:99px;background:var(--tv-jc);opacity:.45}
+.tv-pdj-sup-pay{display:inline-flex;align-items:baseline;gap:.55vw;font:500 1.12vw/1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
+.tv-pdj-sup-pay .tv-prix{font-size:1.48vw}
+.tv-pdj-sup h4{margin:0;font-size:.9vw;letter-spacing:.14em}
+.tv-pdj-sup-it{display:inline-flex;align-items:baseline;gap:1.2vw}
+.tv-pdj-sup-it .tv-nom{display:inline-flex;align-items:baseline;gap:.7vw}
+.tv-pdj-sup-it .tv-nom b{font:500 1.22vw/1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
+.tv-pdj-sup-it .tv-nom small{font:500 .85vw/1.2 var(--texte);color:var(--tv-doux)}
+.tv-pdj-sup-it .tv-prix{font-size:1.3vw}
 .tv-card small{font:800 .78vw/1.25 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
 .tv-card b{font:800 1.5vw/1.16 var(--titre);color:var(--tv-c);letter-spacing:-.01em}
 .tv-card .tv-prix{display:block;margin-top:0;font:700 1.55vw/1.15 var(--titre);color:var(--tv-c)}
@@ -1208,7 +1253,7 @@ html[data-tv] #tv:not(.tv2){
 #tv:not(.tv2) .tv-etat i{background:#2f8f5f;box-shadow:0 0 1.2vw rgba(47,143,95,.5)}
 #tv:not(.tv2) .tv-heure b{color:var(--tv-vert)}
 #tv:not(.tv2) .tv-qr-txt small{color:var(--tv-jc)}
-#tv:not(.tv2) :is(.tv-sur,.tv-pg,.tv-items h4,.tv-pied.anno .tv-annonce){color:var(--tv-jc)}
+#tv:not(.tv2) :is(.tv-sur,.tv-pg,.tv-items h4,.tv-pdj-screen h4,.tv-pied.anno .tv-annonce){color:var(--tv-jc)}
 #tv:not(.tv2) .tv-tt h2{color:var(--tv-vert)}
 /* 1er écran : les cartes remontent sous « Nos suggestions » */
 #tv:not(.tv2) .tv-promo>.tv-st{margin-bottom:0}
@@ -2264,7 +2309,7 @@ const tvQrHtml=()=>{
     return `<div class="tv-qr"><span class="tv-qr-code" role="img" aria-label="Scanner ce code avec votre téléphone pour ouvrir la carte"><svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#163026"/></svg></span></div>`;
   }catch(e){return ''}
 };
-let TVS=[],tvi=0,tvOn=false,tvPause=false,tvStamp='',tvBuilt=false;
+let TVS=[],tvi=0,tvOn=false,tvPause=false,tvStamp='',tvBuilt=false,tvPdjT=0;
 /* coût estimé d'une ligne en « vh » : sert à couper la carte en écrans qui tiennent sans déborder */
 const tvCost=it=>{const d=it[2]||'',n=String(it[0]||'');return 7.1+(d?2.7+(d.length>58?1.4:0):0)+(n.length>34?2:0)};
 const tvPages=M=>{const pages=[];let cur=[],cost=0;
@@ -2300,6 +2345,57 @@ const tvPages=M=>{const pages=[];let cur=[],cost=0;
       A.parts.pop();A.cost=na;B.parts.unshift(part);B.cost=nb}}
   return pages.map(p=>p.parts.flatMap(x=>x.toks))};
 const tvPrixHtml=(p,from,ko)=>ko?'<span class="tv-ko">Épuisé</span>':`<span class="tv-prix">${from?'<small>dès</small> ':''}${esc(fp(p))}<i>DT</i></span>`;
+/* Petit-déj (TV1) : produits détourés depuis les JPEG d'origine, pleine résolution (img/petit-dej/*.png), affichés comme les cartes de « Nos suggestions » */
+const TV_PDJ_IMG={'Duo classique':'duo-classique.png','Duo tunisien':'duo-tunisien.png','Duo fresh':'duo-fresh.png','Duo healthy':'duo-healthy.png','Duo gourmand':'duo-gourmand.png','Duo parisien':'duo-parisien.png'};
+/* icônes des suppléments du petit-déj : d'après les dessins fournis (img/petit-dej/svg), nettoyés et recolorés pour le menu TV1 */
+const TV_SUP_ICO={
+  mlewi:`<svg viewBox="22 -1 470 470" aria-hidden="true"><path class="sf" stroke-width="26" d="M30 290C45 250 95 225 170 180L340 80Q380 60 410 80C440 105 455 130 458 165C490 190 492 235 470 272C420 355 330 397 220 397C120 397 25 350 30 290Z"/><path stroke-width="22" d="M458 165C465 230 420 290 350 320C290 345 240 320 175 300C110 278 58 270 58 303C60 335 110 362 165 350C215 340 240 370 300 360C365 345 420 300 450 225"/><g stroke-width="14"><path d="M55 262Q100 245 160 270M95 310Q140 335 215 325M400 120Q415 150 405 185M365 118Q382 140 378 165M330 122Q345 135 342 148M385 235Q350 275 270 288"/></g><g stroke-width="28" opacity=".75"><path d="M150 232L190 242M208 250L245 262M302 180L322 158M300 240Q330 236 340 214"/></g><g stroke-width="14" opacity=".7"><path d="M215 188l15-6 8 8 14-9M110 325l35 8M205 372h25M430 275l12-22"/></g></svg>`,
+  oeuf:`<svg viewBox="-30 14 400 400" aria-hidden="true"><path class="sf" stroke-width="23" d="M165 55C105 55 50 170 50 255C50 330 98 373 165 373C235 373 290 330 290 255C290 170 225 55 165 55Z"/><path stroke-width="11" d="M147 317Q205 325 242 270"/></svg>`,
+  fromage:`<svg viewBox="19 -9 475 475" aria-hidden="true"><path class="sg" stroke-width="26" d="M35 240L265 58Q278 48 293 53L440 108Q478 135 478 170L473 325Q472 345 452 348L60 405Q36 408 37 385L40 332C70 320 68 295 38 290Z"/><path stroke-width="26" d="M40 243L465 165"/><g class="sd"><path d="M247 118c12-12 52 2 58 15 8 22-20 22-40 15-18-6-28-18-18-30z"/><path d="M142 295c8-14 26-10 36-18 14-12 32-14 30 5-3 25-32 45-52 42-15-3-20-16-14-29z"/><circle cx="377" cy="260" r="29"/></g></svg>`,
+  huile:`<svg viewBox="-41 14 420 420" aria-hidden="true"><path class="sf" stroke-width="24" d="M108 46H226Q238 46 236 62L232 75Q228 90 212 92V132C225 165 283 180 283 240V360Q283 402 240 402H100Q55 402 55 360V240C55 180 112 165 125 132V92Q106 90 104 75L102 62Q100 46 108 46Z"/><path stroke-width="13" d="M125 93H212"/><path stroke-width="22" d="M104 221H232V330Q232 345 223 352"/><path stroke-width="24" d="M270 110L283 120"/></svg>`
+};
+const tvPdjHtml=M=>{
+  /* en-tête : « Compose » + « ton petit-déj » en titre + « de 9h30 à 14h00 », sur la même ligne */
+  const note=String(M.n||'').replace(/\s+/g,' ').trim(),cat=String(M.c||'Petit-déj');
+  let before='',big=cat,after='';
+  const i=note.toLowerCase().indexOf(cat.toLowerCase());
+  if(i>=0){
+    const pre=note.slice(0,i);let bigStart=i;
+    const mt=/(^|\s)(ton\s+)$/i.exec(pre);
+    if(mt)bigStart=i-mt[2].length;
+    before=note.slice(0,bigStart).replace(/[\s,]+$/,'');
+    big=note.slice(bigStart,i+cat.length);
+    after=note.slice(i+cat.length).replace(/^[\s,]+/,'');
+  }else if(note){before=note;big=cat;after=''}
+  const head=note&&i>=0
+    ?`<div class="tv-st tv-pdj-head"><div class="tv-tt tv-pdj-tt">${before?`<p>${esc(before)}</p>`:''}<h2>${esc(big)}</h2>${after?`<p>${esc(after)}</p>`:''}</div></div>`
+    :`<div class="tv-st tv-pdj-head"><div class="tv-tt"><h2>${esc(cat)}</h2>${M.n?`<p>${esc(M.n)}</p>`:''}</div></div>`;
+  const duos=[],extraGroups=[];let duoTitle='1. Choisis ton duo';
+  M.g.forEach(g=>{
+    const items=(g.i||[]).filter(Boolean),ds=items.filter(it=>TV_PDJ_IMG[it[0]]),xs=items.filter(it=>!TV_PDJ_IMG[it[0]]);
+    if(ds.length){duos.push(...ds);if(g.h)duoTitle=g.h}
+    if(xs.length)extraGroups.push({h:g.h||'',items:xs});
+  });
+  const card=([n,p,d,,ko])=>{const f=TV_PDJ_IMG[n];return `<article class="tv-card cut tv-pdj${ko?' ko':''}"><div class="tv-card-img cut"><img src="img/petit-dej/${esc(f)}" alt="" loading="lazy"></div><div class="tv-card-txt"><b dir="auto">${esc(n)}</b>${d?`<p dir="auto">${esc(d)}</p>`:''}${tvPrixHtml(p,false,ko)}</div></article>`};
+  const itHtml=([n,p,d,,ko])=>`<div class="tv-it${ko?' ko':''}"><div class="tv-nom"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</div>${ko?'<span class="tv-ko">Épuisé</span>':tvPrixHtml(p)}</div>`;
+  const mainGroups=extraGroups.filter(g=>!/^suppl[eé]/i.test(g.h)),supGroups=extraGroups.filter(g=>/^suppl[eé]/i.test(g.h));
+  const extras=mainGroups.map(g=>`${g.h?`<h4>${esc(g.h)}</h4>`:''}<div class="tv-pdj-xlist">${g.items.map(itHtml).join('')}</div>`).join('');
+  const supItems=supGroups.flatMap(g=>g.items),supLabel=(supGroups.find(g=>g.h)||{}).h||'Suppléments';
+  let sup='';
+  if(supItems.length){
+    const [sn,sp,sd,,sko]=supItems[0];
+    const toks=supItems.length===1&&!sd?String(sn||'').split(/\s*(?:,|\sou\s)\s*/i).map(x=>x.trim()).filter(Boolean):[];
+    if(toks.length>1){
+      const ic=k=>/mlewi/i.test(k)?'mlewi':/(œuf|oeuf)/i.test(k)?'oeuf':/fromage/i.test(k)?'fromage':/huile/i.test(k)?'huile':'';
+      const opts=toks.map(t=>{const k=ic(t);return `<span class="tv-pdj-sup-opt">${k?TV_SUP_ICO[k]:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></span>`}).join('<i class="tv-pdj-sep" aria-hidden="true"></i>');
+      const pay=sko?'<span class="tv-ko">Épuisé</span>':`<span class="tv-pdj-sup-pay"><span>Suppléments :</span>${tvPrixHtml(sp)}</span>`;
+      sup=`<div class="tv-pdj-sup" role="group" aria-label="${esc(supLabel)}"><span class="tv-pdj-rule" aria-hidden="true"></span><div class="tv-pdj-sup-list">${opts}<i class="tv-pdj-sep" aria-hidden="true"></i>${pay}</div><span class="tv-pdj-rule" aria-hidden="true"></span></div>`;
+    }else{
+      sup=`<div class="tv-pdj-sup" role="group" aria-label="${esc(supLabel)}"><h4>${esc(supLabel)}</h4>${supItems.map(([n,p,d,,ko])=>`<span class="tv-pdj-sup-it${ko?' ko':''}"><span class="tv-nom"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</span>${ko?'<span class="tv-ko">Épuisé</span>':tvPrixHtml(p)}</span>`).join('')}</div>`;
+    }
+  }
+  return `${head}<div class="tv-pdj-screen"><section class="tv-pdj-duos"><h4>${esc(duoTitle)}</h4><div class="tv-cards n2 tv-pdj-cards">${duos.map(card).join('')}</div></section><section class="tv-pdj-extras">${extras}</section>${sup}</div>`;
+};
 const tvCatHtml=(M,page,pi,pages)=>{
   /* regroupe les items par titre : un petit groupe (≤ une colonne) reste d'un seul bloc dans sa colonne,
      un groupe plus haut qu'une colonne peut se répartir sur les deux colonnes */
@@ -2407,6 +2503,22 @@ const tvAlignCols=root=>{if(!root||TVMODE!==1)return;
       else list.forEach(x=>{x.classList.add('tv-up');x.style.setProperty('--tv-up-shift',(H+mb).toFixed(2)+'px')});
     });
   });
+  /* Petit-déj : le titre « 1. Choisis ton duo » se cale verticalement sur « Arôme » (Macchiato coffee) */
+  const pdjHead=root.querySelector('.tv-pdj-head');
+  if(pdjHead){
+    pdjHead.style.removeProperty('--tv-pdj-mb');
+    const slides=root.classList.contains('tv-slides')?root:(root.querySelector('.tv-slides')||root);
+    const pdjTitle=slides.querySelector('.tv-pdj-duos>h4');
+    const itemsH4=[...slides.querySelectorAll('.tv-items h4')];
+    const ref=itemsH4.find(h=>nrm(h.textContent)==='arome')||itemsH4[0];
+    if(pdjTitle&&ref){
+      const diff=ref.getBoundingClientRect().top-pdjTitle.getBoundingClientRect().top;
+      if(Math.abs(diff)>.05){
+        const base=parseFloat(getComputedStyle(pdjHead).marginBottom)||0;
+        pdjHead.style.setProperty('--tv-pdj-mb',(base+diff).toFixed(2)+'px');
+      }
+    }
+  }
 };
 const tvFeatured=()=>OFFERS.filter(o=>!/soda|match|cowork/i.test((o.t||'')+' '+(o.k||''))).map(o=>({img:o.img,k:o.k,t:o.t,p:o.p,s:o.s}));
 /* icône dessinée du bouton match (ballon de foot) et illustration de l'écran match (gobelet de soda + ballon) */
@@ -2455,7 +2567,10 @@ const tvSlides1=()=>{const S=[];
       <div class="tv-offre-txt"><b>${esc(o.t)}</b><small>${esc(o.s||'')}</small>${tvPrixHtml(o.p)}</div>
     </article>`).join('')}</div>`});
   /* écran Kodas & Go juste après les Offres */
-  const pushCat=({M,ci})=>{const pg=tvPages(M);pg.forEach((page,pi)=>S.push({k:'cat-'+ci+'-'+pi,d:TVD,ico:catIco(M),html:tvCatHtml(M,page,pi,pg.length)}))};
+  const isPdj=({M})=>M.g.some(g=>(g.i||[]).some(it=>it&&TV_PDJ_IMG[it[0]]));
+  const pushCat=({M,ci})=>{
+    if(isPdj({M})){S.push({k:'cat-'+ci+'-0',d:13000,ico:catIco(M),pdj:1,html:tvPdjHtml(M)});return}
+    const pg=tvPages(M);pg.forEach((page,pi)=>S.push({k:'cat-'+ci+'-'+pi,d:TVD,ico:catIco(M),html:tvCatHtml(M,page,pi,pg.length)}))};
   const isKgo=({M})=>/^kodas\s*&\s*go/i.test(M.c),cats=MENU.map((M,ci)=>({M,ci}));
   cats.filter(isKgo).forEach(pushCat);
   /* écran match : l'offre soda est mise en avant sur son propre écran */
@@ -2601,6 +2716,14 @@ const tvKey=k=>{const m=/^cat-(\d+)-/.exec(k);return m?'cat-'+m[1]:String(k).rep
 /* TV2 : famille d'écran (le flou ne sert qu'aux passages entre familles) */
 const tv2Fam=k=>k==='t2-intro'?'intro':/^t2-off-/.test(k)?'off':/^t2-cat-/.test(k)?'cat':/^t2-it-/.test(k)?'it':String(k);
 const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TVS.length)%TVS.length;
+  /* Petit-déj réuni : le masque est levé dès que l'écran Petit-déj entre (et reste levé pendant qu'il sort),
+     pour que toute la colonne « Ajoute tes extras » glisse comme un seul bloc avec le reste de l'écran */
+  const pdjSlide=TVMODE===1&&!!(TVS[tvi]&&TVS[tvi].pdj);
+  const pdjPrev=TVMODE===1&&prev!==tvi&&!!(TVS[prev]&&TVS[prev].pdj);
+  clearTimeout(tvPdjT);
+  if(pdjSlide)TV.classList.add('tv-pdj-on');
+  else if(pdjPrev)tvPdjT=setTimeout(()=>TV.classList.remove('tv-pdj-on'),560);
+  else TV.classList.remove('tv-pdj-on');
   const slides=[...TV.querySelectorAll('.tv-slide')],lams=[...TV.querySelectorAll('.tv-lams .tv-lam')],inc=slides[tvi],incL=lams[tvi];
   const dir=(TVS.length>1&&tvi===(prev-1+TVS.length)%TVS.length)?'b':'f';
   const same=TVMODE===1&&prev!==tvi&&!!(TVS[prev]&&TVS[tvi])&&tvKey(TVS[prev].k)===tvKey(TVS[tvi].k);
