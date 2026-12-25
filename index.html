@@ -1085,14 +1085,15 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-cards{flex:none;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:calc(.8 * var(--u)) calc(1.15 * var(--u))}
 .tv-pdj-screen .tv-card{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0}
 .tv-pdj-screen .tv-card.cut .tv-card-img{flex:0 0 auto;width:100%;height:calc(6.8 * var(--u))}
-.tv-pdj-screen .tv-card-txt{flex:0 0 auto;flex-direction:row;align-items:baseline;justify-content:space-between;text-align:left;gap:calc(.5 * var(--u));padding:calc(.25 * var(--u)) calc(.35 * var(--u)) 0}
-.tv-pdj-screen .tv-pdj-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(.06 * var(--u))}
-.tv-pdj-screen .tv-card b{font-size:calc(1.62 * var(--u));line-height:1.16}
-.tv-pdj-screen .tv-card .tv-pdj-title{display:block;flex:none;width:100%;padding:0;text-align:left}
-.tv-pdj-screen .tv-card p{flex:none;min-width:0;font-size:calc(1.12 * var(--u));line-height:1.15;white-space:normal;text-align:left}
+.tv-pdj-screen .tv-card-txt{flex:0 0 auto;display:block;text-align:left;padding:calc(.25 * var(--u)) calc(.35 * var(--u)) 0}
+.tv-pdj-screen .tv-card-txt::after{content:"";display:block;clear:both}
+.tv-pdj-screen .tv-pdj-col{min-width:0;display:block}
+.tv-pdj-screen .tv-card b{font-size:calc(1.62 * var(--u));line-height:1.16;letter-spacing:-.015em}
+.tv-pdj-screen .tv-card .tv-pdj-title{display:block;flex:none;width:100%;padding:0;text-align:left;white-space:nowrap}
+.tv-pdj-screen .tv-card p{flex:none;min-width:0;margin-top:calc(.06 * var(--u));font-size:calc(1.12 * var(--u));line-height:1.15;white-space:normal;text-align:left}
 .tv-pdj-screen .tv-card .tv-prix{flex:none;font-size:calc(1.8 * var(--u));margin-top:0}
 /* prix et calories estimées empilés : chiffre des calories comme le prix, unité « kcal » comme la devise « DT » */
-.tv-pdj-pay{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:calc(.12 * var(--u));text-align:right}
+.tv-pdj-pay{float:right;display:flex;flex-direction:column;align-items:flex-end;gap:calc(.12 * var(--u));margin-left:calc(.35 * var(--u));text-align:right}
 .tv-pdj-pay .tv-prix{margin-top:0}
 /* chiffre des calories plus discret que le prix et le nom ; l'unité « kcal » garde la taille de la devise */
 .tv-pdj-pay .tv-prix.tv-pdj-kcal{font-size:calc(1.28 * var(--u));line-height:1.15}
@@ -1109,10 +1110,11 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-exphoto.ko{opacity:.42}
 .tv-pdj-eximg{position:relative;flex:none;width:100%;height:calc(8.2 * var(--u));border-radius:0;overflow:hidden;background:radial-gradient(circle at 50% 42%,#356b53,#183629)}
 .tv-pdj-eximg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(1.06) saturate(1.04)}
-.tv-pdj-exinfo{position:static;min-width:0;display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:calc(.5 * var(--u));padding:calc(.25 * var(--u)) calc(.1 * var(--u)) 0;background:none;text-shadow:none}
-.tv-pdj-excol{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(.06 * var(--u))}
+.tv-pdj-exinfo{position:static;min-width:0;display:block;padding:calc(.25 * var(--u)) calc(.1 * var(--u)) 0;background:none;text-shadow:none}
+.tv-pdj-exinfo::after{content:"";display:block;clear:both}
+.tv-pdj-excol{min-width:0;display:block}
 .tv-pdj-excol b{display:block;min-width:0;font:800 calc(1.52 * var(--u)) / 1.16 var(--titre);color:var(--tv-c);letter-spacing:-.01em;text-align:left;unicode-bidi:plaintext}
-.tv-pdj-excol small{display:block;font:500 calc(1.02 * var(--u)) / 1.15 var(--texte);color:var(--tv-doux);unicode-bidi:plaintext}
+.tv-pdj-excol small{display:block;margin-top:calc(.06 * var(--u));font:500 calc(1.02 * var(--u)) / 1.15 var(--texte);color:var(--tv-doux);unicode-bidi:plaintext}
 .tv-pdj-exinfo .tv-prix{flex:none;font:700 calc(1.75 * var(--u)) / 1.1 var(--titre);color:var(--tv-c);font-variant-numeric:tabular-nums}
 .tv-pdj-exlist{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding-left:calc(1.2 * var(--u))}
 .tv-pdj-exlist .tv-it{padding:calc(.18 * var(--u)) 0;gap:calc(1.2 * var(--u))}
@@ -2450,11 +2452,11 @@ const tvPdjHtml=M=>{
   /* titres de sections : le numéro « 1. » / « 2. » passe dans un cercle */
   const pdjHead=t=>{const m=/^\s*(\d+)\s*[.)]\s*(.*)$/.exec(String(t||''));return m?`<span class="tv-pdj-num" dir="ltr">${esc(m[1])}</span><span>${esc(m[2])}</span>`:esc(t||'')};
   /* descriptions multi-lignes des duos : « Café + mlewi » / « Sucré : … » / « Salé : … » */
-  const pdjDesc=d=>String(d||'').replace(/\r/g,'').replace(/\s*\n+\s*/g,'\n').trim().replace(/^Café \+ mlewi\.?\s+(?=Sucré\s*:)/i,'Café + mlewi\n').replace(/[.\s]+(?=Salé\s*:)/i,'\n').split(/\n+/).map(x=>x.trim().replace(/[.\s]+$/,'')).filter(Boolean).join(' • ');
+  const pdjDesc=d=>String(d||'').replace(/\r/g,'').replace(/\s*\n+\s*/g,'\n').trim().replace(/^Café \+ mlewi\.?\s+(?=Sucré\s*:)/i,'Café + mlewi\n').replace(/[.\s]+(?=Salé\s*:)/i,'\n').split(/\n+/).map(x=>x.trim().replace(/[.\s]+$/,'')).filter(Boolean);
   /* calories estimées des plats en photo : mêmes estimations que la vitrine TV2, lues depuis l'image de la carte */
   const pdjKcalHtml=it=>{const kc=tv2Kcal(it[3]);return kc?`<span class="tv-prix tv-pdj-kcal"><span class="tv-pdj-approx">≈</span> ${kc}<i>kcal</i></span>`:''};
-  const pdjPayHtml=(it,ko)=>`<div class="tv-pdj-pay">${tvPrixHtml(it[1],false,ko)}${pdjKcalHtml(it)}</div>`;
-  const card=it=>{const [n,p,d,,ko]=it,f=TV_PDJ_IMG[n],desc=pdjDesc(d);return `<article class="tv-card cut tv-pdj${ko?' ko':''}"><div class="tv-card-img cut"><img src="img/petit-dej/${esc(f)}" alt="" loading="lazy"></div><div class="tv-card-txt"><div class="tv-pdj-col"><b class="tv-pdj-title" dir="auto">${esc(n.replace(/^Duo\s+/i,'').replace(/^./,c=>c.toUpperCase()))}</b>${d?`<p dir="auto">${esc(desc)}</p>`:''}</div>${pdjPayHtml(it,ko)}</div></article>`};
+  const pdjPayHtml=(it,ko)=>`<div class="tv-pdj-pay">${tvPrixHtml(it[1],false,ko)}</div>`;
+  const card=it=>{const [n,p,d,,ko]=it,f=TV_PDJ_IMG[n],desc=pdjDesc(d);return `<article class="tv-card cut tv-pdj${ko?' ko':''}"><div class="tv-card-img cut"><img src="img/petit-dej/${esc(f)}" alt="" loading="lazy"></div><div class="tv-card-txt">${pdjPayHtml(it,ko)}<div class="tv-pdj-col"><b class="tv-pdj-title" dir="auto">${esc(n.replace(/^Duo\s+/i,'').replace(/^./,c=>c.toUpperCase()))}</b>${desc.length?`<p dir="auto">${desc.map(x=>esc(x)).join('<br>')}</p>`:''}</div></div></article>`};
   const itHtml=([n,p,d,,ko])=>`<div class="tv-it${ko?' ko':''}"><div class="tv-nom"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</div>${ko?'<span class="tv-ko">Épuisé</span>':tvPrixHtml(p)}</div>`;
   const mainGroups=extraGroups.filter(g=>!/^suppl[eé]/i.test(g.h)),supGroups=extraGroups.filter(g=>/^suppl[eé]/i.test(g.h));
   const mainItems=mainGroups.flatMap(g=>g.items);
@@ -2463,7 +2465,7 @@ const tvPdjHtml=M=>{
   /* extras sans photo (colonne de droite) : classés du plus cher au moins cher, à prix égal l'ordre de la carte est gardé */
   const exPrix=it=>{const n=parseFloat(String(it[1]).replace(',','.'));return Number.isFinite(n)?n:0};
   const exSimpleItems=mainItems.filter(it=>!TV_PDJ_EXTRA_IMG[it[0]]).sort((a,b)=>exPrix(b)-exPrix(a));
-  const exPhotoHtml=it=>{const [n,p,d,,ko]=it;return `<article class="tv-pdj-exphoto${ko?' ko':''}"><div class="tv-pdj-eximg"><img src="img/petit-dej/extra/${esc(TV_PDJ_EXTRA_IMG[n])}" alt="" loading="lazy"></div><div class="tv-pdj-exinfo"><div class="tv-pdj-excol"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</div>${pdjPayHtml(it,ko)}</div></article>`};
+  const exPhotoHtml=it=>{const [n,p,d,,ko]=it;return `<article class="tv-pdj-exphoto${ko?' ko':''}"><div class="tv-pdj-eximg"><img src="img/petit-dej/extra/${esc(TV_PDJ_EXTRA_IMG[n])}" alt="" loading="lazy"></div><div class="tv-pdj-exinfo">${pdjPayHtml(it,ko)}<div class="tv-pdj-excol"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</div></div></article>`};
   const supItems=supGroups.flatMap(g=>g.items),supLabel=(supGroups.find(g=>g.h)||{}).h||'Suppléments';
   let sup='';
   if(supItems.length){
