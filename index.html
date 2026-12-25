@@ -571,7 +571,7 @@ html.suivant :is(.papier .ftable,#oNom,#oNote,.papier .fpied){display:none!impor
 @keyframes gD{from{translate:100% 0}}@keyframes gG{from{translate:-100% 0}}
 .pback{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 8px;padding:0;border:0;background:none;color:var(--doux);font-weight:600}
 .pback:hover{color:var(--lien)}
-/* extras : « ← Les duos » au bout de la ligne du titre, pour que « Ajoute tes extras » tombe pile à la place de « Petit-déj » (pas de saut en glissant) */
+/* extras : « ← Les duos » au bout de la ligne du titre, pour que « Ajoute des extras » tombe pile à la place de « Petit-déj » (pas de saut en glissant) */
 .pdjx{position:relative}
 .pdjx>.pback{position:absolute;right:16px;top:-7px;margin:0;font-size:15px} /* centré sur la ligne du titre (28px × 1.05) */
 .pdjx>h3{padding-right:124px}.pback span{transition:translate .2s}.pback:hover span{translate:-3px 0}
@@ -984,7 +984,23 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 #tv:not(.tv2)[data-dir="b"] .tv-slide.leaving{transform:translateX(100%)}
 /* écran au repos : caché net, sans transition (sinon il retraverse l'écran quand on retire .leaving) */
 #tv:not(.tv2) .tv-slide:not(.on):not(.leaving){visibility:hidden;transition:none!important}
-@media(prefers-reduced-motion:reduce){#tv:not(.tv2) .tv-slide,#tv:not(.tv2) .tv-slide.on,#tv:not(.tv2) .tv-slide.leaving{transition:none!important;transform:none!important}}
+/* sous-écrans d'une même catégorie : le titre reste en place, seul le contenu glisse légèrement en fondu */
+#tv:not(.tv2) .tv-slide.tv-same,
+#tv:not(.tv2)[data-dir="b"] .tv-slide.tv-same,
+#tv:not(.tv2) .tv-slide.tv-same.on,
+#tv:not(.tv2) .tv-slide.tv-same.leaving{transform:none}
+#tv:not(.tv2) .tv-slide.tv-same .tv-items{opacity:0;transform:translateX(4vw)}
+#tv:not(.tv2)[data-dir="b"] .tv-slide.tv-same .tv-items{transform:translateX(-4vw)}
+#tv:not(.tv2) .tv-slide.tv-same.on .tv-items{opacity:1;transform:translateX(0)}
+#tv:not(.tv2)[data-dir="f"] .tv-slide.tv-same.leaving .tv-items{opacity:0;transform:translateX(-4vw)}
+#tv:not(.tv2)[data-dir="b"] .tv-slide.tv-same.leaving .tv-items{opacity:0;transform:translateX(4vw)}
+#tv:not(.tv2) .tv-slide.tv-same .tv-pg{opacity:0}
+#tv:not(.tv2) .tv-slide.tv-same.on .tv-pg{opacity:1}
+#tv.tv-anim:not(.tv2) .tv-slide.tv-same.on{transition:visibility 0s}
+#tv.tv-anim:not(.tv2) .tv-slide.tv-same.leaving{transition:visibility 0s linear .42s}
+#tv.tv-anim:not(.tv2) .tv-slide.tv-same .tv-items{transition:transform .42s cubic-bezier(.22,.75,.25,1),opacity .34s ease}
+#tv.tv-anim:not(.tv2) .tv-slide.tv-same .tv-pg{transition:opacity .3s ease}
+@media(prefers-reduced-motion:reduce){#tv:not(.tv2) .tv-slide,#tv:not(.tv2) .tv-slide.on,#tv:not(.tv2) .tv-slide.leaving{transition:none!important;transform:none!important}#tv:not(.tv2) .tv-slide.tv-same .tv-items,#tv:not(.tv2) .tv-slide.tv-same .tv-pg{transition:none!important}}
 .tv-st{flex:none;display:flex;align-items:center;gap:2vw;margin-bottom:5vh;min-height:9.4vh;--tvdx:1.8vw}
 #tv[data-dir="b"] .tv-slide.on .tv-st{--tvdx:-1.8vw}
 .tv-slide.on .tv-st{animation:tvHead .58s cubic-bezier(.16,.8,.24,1) both}
@@ -992,10 +1008,6 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 /* sous-écrans d'une même catégorie : le titre, le sous-titre et le grand dessin de droite restent en place */
 #tv:not(.tv2) .tv-slide.tv-same .tv-st{animation:none}
 #tv:not(.tv2) .tv-slide.tv-same.leaving .tv-st{visibility:hidden}
-#tv.tv-anim:not(.tv2) .tv-slide.tv-same.on .tv-st{animation:tvHeadSame .52s cubic-bezier(.25,.75,.2,1) both}
-#tv.tv-anim:not(.tv2)[data-dir="b"] .tv-slide.tv-same.on .tv-st{animation-name:tvHeadSameB}
-@keyframes tvHeadSame{from{opacity:1;transform:translateX(-100vw)}to{opacity:1;transform:none}}
-@keyframes tvHeadSameB{from{opacity:1;transform:translateX(100vw)}to{opacity:1;transform:none}}
 @keyframes tvHead{from{opacity:0;transform:translateX(var(--tvdx,1.8vw))}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#tv:not(.tv2) .tv-slide.on .tv-st{animation:none!important}}
 .tv-ico{display:grid;place-items:center;width:8.4vh;height:8.4vh;background:none;color:#163026;font:800 3.6vh var(--titre);flex:none}
@@ -1078,13 +1090,14 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-screen .tv-card .tv-pdj-title{display:block;flex:none;width:100%;padding:0;text-align:left}
 .tv-pdj-screen .tv-card p{flex:none;min-width:0;font-size:.62vw;line-height:1.24;white-space:normal;text-align:left}
 .tv-pdj-screen .tv-card .tv-prix{flex:none;font-size:1.28vw;margin-top:0}
-/* prix et calories estimées empilés : chiffre des calories comme le prix, unité « cal » comme la devise « DT » */
+/* prix et calories estimées empilés : chiffre des calories comme le prix, unité « kcal » comme la devise « DT » */
 .tv-pdj-pay{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:.15vh;text-align:right}
 .tv-pdj-pay .tv-prix{margin-top:0}
-/* chiffre des calories plus discret que le prix et le nom ; l'unité « cal » garde la taille et la largeur de la devise */
+/* chiffre des calories plus discret que le prix et le nom ; l'unité « kcal » garde la taille de la devise */
 .tv-pdj-pay .tv-prix.tv-pdj-kcal{font-size:.95vw;line-height:1.15}
 .tv-pdj-pay .tv-prix i{display:inline-block;width:1.6em;text-align:left}
-.tv-pdj-pay .tv-pdj-kcal i{font-size:.7168vw}
+.tv-pdj-pay .tv-pdj-kcal i{font-size:.7168vw;width:auto}
+.tv-pdj-pay .tv-pdj-approx{font-size:.68em;opacity:.5;margin-right:.12em;vertical-align:.08em}
 /* ombre de contact des 6 duos : même recette que « Nos suggestions », carte sans découpe pour que le flou ne soit jamais coupé */
 .tv-card.cut.tv-pdj{overflow:visible}
 .tv-pdj .tv-card-img.cut::after{left:8%;width:84%;bottom:2%;height:9%;filter:blur(.65vh);background:radial-gradient(ellipse at center,rgba(58,44,26,.3) 0%,rgba(58,44,26,.14) 46%,transparent 74%)}
@@ -1114,7 +1127,8 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-sup-opt svg .sd{fill:#dfa93d;stroke:none}
 .tv-pdj-sep{flex:none;width:1px;height:2.5vh;min-height:20px;border-radius:99px;background:var(--tv-jc);opacity:.45}
 .tv-pdj-sup-pay{display:inline-flex;align-items:baseline;gap:.55vw}
-.tv-pdj-sup-title{font:800 1.05vw/1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
+.tv-pdj-sup-title,.tv-pdj-sup-choix{font:800 1.05vw/1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
+.tv-pdj-sup-choix{margin-left:-.55vw}
 .tv-pdj-sup-colon{margin-left:-.38vw;font:700 1.28vw/1.1 var(--titre);color:var(--tv-c)}
 .tv-pdj-sup-pay .tv-prix{font:700 1.28vw/1.1 var(--titre);color:var(--tv-c)}
 .tv-pdj-sup h4{margin:0;font-size:.9vw;letter-spacing:.14em}
@@ -1202,7 +1216,7 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-seg i{display:block;width:100%;height:100%;background:var(--tv-j);transform-origin:left center;transform:scaleX(0)}
 .tv-seg.act i{animation:tvprog var(--d,11s) linear forwards}
 @keyframes tvprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#tv.pause .tv-seg.act i,#tv.pause .tv-timer i.act{animation-play-state:paused}
+#tv.pause .tv-seg.act i,#tv.pause .tv-timer i.act,#tv.tv-hold .tv-seg.act i,#tv.tv-hold .tv-timer i.act{animation-play-state:paused}
 .tv-pause{position:absolute;left:50%;top:1.6vh;z-index:2;display:none;transform:translateX(-50%);padding:.8vh 1.4vw;border-radius:99px;background:rgba(8,18,14,.82);border:1px solid var(--tv-trait);font:700 1vw/1 var(--texte);letter-spacing:.1em;text-transform:uppercase;color:var(--tv-j);pointer-events:none}
 #tv.pause .tv-pause{display:block}
 /* pied de la carte TV (?tv=1) : zone QR + heure plus haute à droite, séparateur en marche d'escalier, coins arrondis en squircle, tuiles centrées et lecture à gauche ; la tuile active passe du jaune au vert pendant le compte à rebours */
@@ -1263,7 +1277,7 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
   from{background-size:0% 100%}
   to{background-size:100% 100%}
 }
-#tv.pause .tv-tuile.act{animation-play-state:paused}
+#tv.pause .tv-tuile.act,#tv.tv-hold .tv-tuile.act{animation-play-state:paused}
 /* palette claire de la carte TV (?tv=1) : le vert devient crème, le blanc devient vert, les produits en noir doux */
 html[data-tv] #tv:not(.tv2){
   --tv-vert:#27523f;              /* vert plus clair, proche du header sombre du site */
@@ -1405,6 +1419,7 @@ html[data-tv] #tv:not(.tv2){
 #tv.tv2 .t2-prix small{font:700 clamp(12px,1vw,24px)/1 var(--texte);letter-spacing:.18em;text-transform:uppercase;color:var(--tv-j);margin-right:.5vw}
 #tv.tv2 .t2-prix i{font-style:normal;font-size:.46em;font-weight:400;letter-spacing:.08em;color:inherit;margin-left:.08em}
 #tv.tv2 .t2-kcal{font:600 clamp(14px,1.18vw,28px)/1 var(--texte);letter-spacing:.06em;color:#fbf6ea;white-space:nowrap}
+#tv.tv2 .t2-approx{font-size:.72em;opacity:.55;margin-right:.18em;letter-spacing:0}
 #tv.tv2 .t2-photo{position:relative;flex:none;width:35vw;height:73vh;margin:0;border-radius:2.2vw;overflow:hidden;background:#0d1f18;isolation:isolate;box-shadow:0 4vh 8vh rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.15)}
 #tv.tv2 .t2-photo.wide{width:40vw;height:50vh}
 #tv.tv2 .t2-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;filter:saturate(1.15) contrast(1.04) brightness(1.06)}
@@ -1630,7 +1645,7 @@ html[data-tv] #tv:not(.tv2){
     <div class="papier ihoraires"><p class="fhead" data-i="horloge">Horaires</p><div class="hours" id="hours"></div></div>
     <div class="icol">
       <div id="infos">
-  <div class="info"><i data-i="cafe" aria-hidden="true"></i><div><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute tes extras.</p></div></div>
+  <div class="info"><i data-i="cafe" aria-hidden="true"></i><div><h3>Petit-déjeuner</h3><p>De 9h30 à 14h00 : choisis ton duo dès 4,5 DT, puis ajoute des extras.</p></div></div>
   <div class="info"><i data-i="pc" aria-hidden="true"></i><div><h3>Coworking</h3><p>Prends une table, branche ton PC. Pendant les vacances scolaires, le coworking est gratuit avec une consommation.</p></div></div>
   <div class="info"><i data-i="match" aria-hidden="true"></i><div><h3>Matchs en direct</h3><p>Les grands matchs passent sur l'écran. Pendant le match, ton soda est offert avec chaque plat. Réserve ta table dans l'app.</p></div></div>
       </div>
@@ -1916,7 +1931,7 @@ let OFFERS=[
 let MENU=[
   {c:'Petit-déj',n:'Compose ton petit-déj, de 9h30 à 14h00',g:[
     {h:'1. Choisis ton duo',i:[['Duo classique','4.5','Café + viennoiserie','duo-classique.webp'],['Duo tunisien','5.5','Café + mlewi\nSucré : chocolat ou beurre & chamia.\nSalé : fromage harissa','mlewi.webp'],['Duo fresh','6','Jus + viennoiserie','duo-fresh.webp'],['Duo healthy','6.5','Bowl granola + café','duo-healthy.webp'],['Duo gourmand','10','Café + omelette toast club, jambon ou thon, petite salade','duo-gourmand.webp'],['Duo parisien','10','Café + crêpe salée ou chocolat','duo-parisien.webp']]},
-    {h:'2. Ajoute tes extras',i:[['عظمتين في الزبدة','6','Signature. Fromage triangle, harissa, huile d\'olive, olives','nebli.webp'],['Ojja','6','Signature','ojja.webp'],['Plat Nébli','6.5','2 œufs à la coque, harissa, fromage, olives, huile d\'olive. Mlewi ou 2 toasts offerts','nebli-plat.webp'],['Plat Hlou','6.5','2 œufs à la coque, zibda, dattes, maajoun, chamia. Mlewi ou 2 toasts offerts','hlou.webp'],['Omelette','4'],['Mini salade tunisienne','3'],['Bsiisa','3.5'],['Grain d\'Or','3.5'],['Thon ou jambon','2']]},
+    {h:'2. Ajoute des extras',i:[['عظمتين في الزبدة','6','Signature. Fromage triangle, harissa, huile d\'olive, olives','nebli.webp'],['Ojja','6','Signature','ojja.webp'],['Plat Nébli','6.5','2 œufs à la coque, harissa, fromage, olives, huile d\'olive. Mlewi ou 2 toasts offerts','nebli-plat.webp'],['Plat Hlou','6.5','2 œufs à la coque, zibda, dattes, maajoun, chamia. Mlewi ou 2 toasts offerts','hlou.webp'],['Omelette','4'],['Mini salade tunisienne','3'],['Bsiisa','3.5'],['Grain d\'Or','3.5'],['Thon ou jambon','2']]},
     {h:'Suppléments',i:[['Mlewi, œuf, fromage ou huile d\'olive','1']]}]},
   {c:'Kodas & Go',n:'Offre de lancement, à emporter : un café + un cookie au choix',g:[{i:[['Café + cookie lotus','9.9','','cookie.webp'],['Café + cookie pistache','9.9','','cookie-pistache.webp'],['Café + cookie chocolat noisette','9.9','','cookie-choco.webp']]}]},
   {c:'Coffee',g:[{i:[['Express','2.8'],['Express macchiato','3.2'],['Nescafé','3.2'],['Chocolat au lait','3.2'],['Americano','3.2'],['Direct latté','3.5','','direct.webp'],['Americano double','4'],['Café turc','4'],['Cappuccino','4'],['Hot chocolate','5','','hotchoc.webp'],['Hot choco marshmallows','7']]}]},
@@ -2114,10 +2129,10 @@ const drawMoment=()=>{const D=pdjData(),am=D&&pdjOpen(D);let h='';
     /* 2 écrans : 1. les duos ; après un duo, 2. les extras (avec Retour) */
     h=dir==='pdj2'
       ?`<div class="pdjv pdjx"><button type="button" class="pback" data-retour><span aria-hidden="true">←</span> Les duos</button>`
-        +`<h3>${esc((D.xs[0]&&D.xs[0].h)||'Ajoute tes extras').replace(/^\d+\.\s*/,'')}</h3>${CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
+        +`<h3>${esc((D.xs[0]&&D.xs[0].h)||'Ajoute des extras').replace(/^\d+\.\s*/,'')}</h3>${CXn?`<p class="pok">✓ ${esc(CXn)} ajouté. Un extra avec ?</p>`:''}`
         +X.map(x=>row(x.n,x.p,x.d,x.img,0,`data-x="${esc(x.k)}"`)).join('')
         +`<button type="button" class="btn pfin" data-retour>C'est tout</button></div>`
-      :`<div class="pdjv"><h3>Petit-déj</h3><p class="bn">Choisis ton duo boisson + plat, puis tes extras. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,false)+`</div>`;}
+      :`<div class="pdjv"><h3>Petit-déj</h3><p class="bn">Choisis ton duo boisson + plat, puis des extras. ${am?`Servi jusqu'à ${hh(D.to)}.`:D.from?`Servi de ${hh(D.from)} à ${hh(D.to)}.`:''}</p>`+duosHtml(D,false)+`</div>`;}
   $('cMoment').innerHTML=h};
 /* duos → extras : le nouvel écran arrive de droite ; Retour : de gauche. Classe retirée après, sinon elle rejoue au retour sur l'onglet */
 const glisse=(sens,fn)=>{fn();const v=$('cMoment').firstElementChild;if(!v||RM.matches)return;v.classList.add(sens==='avant'?'gD':'gG');
@@ -2264,12 +2279,15 @@ const etat=()=>{const D=pdjData();
   document.querySelector('.ctabs [data-t="moment"]').classList.toggle('vif',!!(D&&D.to&&pdjOpen(D)))};drawHours();etat();setInterval(()=>{drawHours();etat();drawMoment()},60000);
 
 /* ---- Données en direct depuis Supabase (si configuré) ---- */
+/* wording figé côté site : même si la base contient encore l'ancien libellé, on affiche toujours le bon */
+const motJuste=t=>String(t||'').replace(/\bAjoute tes extras\b/g,'Ajoute des extras').replace(/\bajoute tes extras\b/g,'ajoute des extras');
 const apply=D=>{
   if(!D||!D.items||!D.categories)return;
   const t=iso(new Date());
   MENU=D.categories.filter(c=>c.visible&&!c.staff_only).map(c=>{
     const g=[];D.items.filter(i=>i.category_id===c.id&&i.visible).forEach(i=>{
-      let last=g[g.length-1];if(!last||last.h!==(i.section||'')){last={h:i.section||'',i:[]};g.push(last)}
+      const sec=motJuste(i.section||'');
+      let last=g[g.length-1];if(!last||last.h!==sec){last={h:sec,i:[]};g.push(last)}
       last.i.push([i.name,String(+i.price),i.description||'',i.photo_url||'',!i.available]);
     });return {c:c.name,n:c.note||'',g};
   }).filter(c=>c.g.length);
@@ -2283,7 +2301,7 @@ const apply=D=>{
   if(SET.instagram){IG=SET.instagram.replace(/^@/,'').trim();$('igLink').href='https://instagram.com/'+IG;$('igTxt').textContent='@'+IG}
   /* icône d'un bloc Infos d'après son titre (sinon : un livre) */
   const icoInfo=t=>/d[ée]j|caf|brunch/i.test(t)?'cafe':/cowork|travail|wi-?fi|pc/i.test(t)?'pc':/match|foot|direct/i.test(t)?'match':'livre';
-  if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><i data-i="${icoInfo(i.title)}" aria-hidden="true"></i><div><h3>${esc(i.title)}</h3>${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}</div></div>`).join('');
+  if(D.infos)$('infos').innerHTML=D.infos.filter(i=>i.visible).map(i=>`<div class="info"><i data-i="${icoInfo(i.title)}" aria-hidden="true"></i><div><h3>${esc(motJuste(i.title))}</h3>${i.body?`<p>${esc(motJuste(i.body)).replace(/\n/g,'<br>')}</p>`:''}</div></div>`).join('');
   drawHours();etat();drawCarte();tvSync();
 };
 const CFG=window.KODAS_SUPABASE||{};
@@ -2341,6 +2359,18 @@ const tvFsToggle=()=>{const d=document.documentElement;try{
 const tvFsSync=()=>{const on=tvFsOn(),l=on?'Quitter le plein écran':'Plein écran';TV.classList.toggle('tv-fs-on',on);TV.querySelectorAll('.tv-tool-fs').forEach(b=>{b.setAttribute('aria-label',l);b.title=l+' (F)'})};
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,tvFsSync));
 const TVCAP=118,TVD=11000,TVDF=12000;
+const TV_MOVE_MS=matchMedia('(prefers-reduced-motion:reduce)').matches?0:520;
+/* durée d'affichage d'une page de carte : plus il y a de lignes/descriptions, plus on laisse de temps (8,5 à 15 s) */
+const TVDMIN=8500,TVMAX=15000;
+const tvDurFor=html=>{
+  const h=String(html||'');
+  const items=(h.match(/class="tv-it\b/g)||[]).length;
+  const desc=(h.match(/<small\b[^>]*dir="auto"/g)||[]).length;
+  const heads=(h.match(/<h4\b/g)||[]).length;
+  const plain=h.replace(/<svg[\s\S]*?<\/svg>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const ms=items?6500+items*420+desc*350+Math.max(0,heads-1)*250:7000+plain.length*6;
+  return Math.round(Math.min(TVMAX,Math.max(TVDMIN,ms))/500)*500;
+};
 /* QR code de la carte : généré à l'affichage depuis l'adresse du site (aucune image à préparer) ;
    en local (localhost), il pointe vers le site en ligne pour rester scannable depuis un téléphone. */
 const tvQrUrl=()=>{const h=location.hostname;return (/^(localhost|127\.|0\.0\.0\.0|\[::1\])$/i.test(h)?'https://kodasbiblio.github.io':location.origin)+'/#carte'};
@@ -2353,7 +2383,7 @@ const tvQrHtml=()=>{
     return `<div class="tv-qr"><span class="tv-qr-code" role="img" aria-label="Scanner ce code avec votre téléphone pour ouvrir la carte"><svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#163026"/></svg></span></div>`;
   }catch(e){return ''}
 };
-let TVS=[],tvi=0,tvOn=false,tvPause=false,tvStamp='',tvBuilt=false,tvPdjT=0;
+let TVS=[],tvi=0,tvOn=false,tvPause=false,tvStamp='',tvBuilt=false,tvPdjT=0,tvNavUntil=0,tvHoverHold=false;
 /* coût estimé d'une ligne en « vh » : sert à couper la carte en écrans qui tiennent sans déborder */
 const tvCost=it=>{const d=it[2]||'',n=String(it[0]||'');return 7.1+(d?2.7+(d.length>58?1.4:0):0)+(n.length>34?2:0)};
 const tvPages=M=>{const pages=[];let cur=[],cost=0;
@@ -2362,7 +2392,7 @@ const tvPages=M=>{const pages=[];let cur=[],cost=0;
   M.g.forEach(g=>{const L=(g.i||[]).filter(Boolean);if(!L.length)return;const hc=g.h?4:0;
     const gc=hc+L.reduce((s,it)=>s+tvCost(it),0);
     if(gc<=TVCAP){
-      /* un groupe (« 2. Ajoute tes extras », « Tacos ou mlewi »…) reste d'un seul bloc sur un écran :
+      /* un groupe (« 2. Ajoute des extras », « Tacos ou mlewi »…) reste d'un seul bloc sur un écran :
          s'il ne tient pas dans la place restante, il passe sur l'écran suivant */
       if(cur.length&&cost+gc>TVCAP)flush();
       const toks=[];if(g.h)toks.push({t:'h',x:g.h});
@@ -2422,13 +2452,13 @@ const tvPdjHtml=M=>{
   /* descriptions multi-lignes des duos : « Café + mlewi » / « Sucré : … » / « Salé : … » */
   const pdjDesc=d=>String(d||'').replace(/\r/g,'').replace(/\s*\n+\s*/g,'\n').trim().replace(/^Café \+ mlewi\.?\s+(?=Sucré\s*:)/i,'Café + mlewi\n').replace(/[.\s]+(?=Salé\s*:)/i,'\n').split(/\n+/).map(x=>x.trim().replace(/[.\s]+$/,'')).filter(Boolean).join(' • ');
   /* calories estimées des plats en photo : mêmes estimations que la vitrine TV2, lues depuis l'image de la carte */
-  const pdjKcalHtml=it=>{const kc=tv2Kcal(it[3]);return kc?`<span class="tv-prix tv-pdj-kcal">${kc}<i>cal</i></span>`:''};
+  const pdjKcalHtml=it=>{const kc=tv2Kcal(it[3]);return kc?`<span class="tv-prix tv-pdj-kcal"><span class="tv-pdj-approx">≈</span> ${kc}<i>kcal</i></span>`:''};
   const pdjPayHtml=(it,ko)=>`<div class="tv-pdj-pay">${tvPrixHtml(it[1],false,ko)}${pdjKcalHtml(it)}</div>`;
   const card=it=>{const [n,p,d,,ko]=it,f=TV_PDJ_IMG[n],desc=pdjDesc(d);return `<article class="tv-card cut tv-pdj${ko?' ko':''}"><div class="tv-card-img cut"><img src="img/petit-dej/${esc(f)}" alt="" loading="lazy"></div><div class="tv-card-txt"><div class="tv-pdj-col"><b class="tv-pdj-title" dir="auto">${esc(n.replace(/^Duo\s+/i,'').replace(/^./,c=>c.toUpperCase()))}</b>${d?`<p dir="auto">${esc(desc)}</p>`:''}</div>${pdjPayHtml(it,ko)}</div></article>`};
   const itHtml=([n,p,d,,ko])=>`<div class="tv-it${ko?' ko':''}"><div class="tv-nom"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</div>${ko?'<span class="tv-ko">Épuisé</span>':tvPrixHtml(p)}</div>`;
   const mainGroups=extraGroups.filter(g=>!/^suppl[eé]/i.test(g.h)),supGroups=extraGroups.filter(g=>/^suppl[eé]/i.test(g.h));
   const mainItems=mainGroups.flatMap(g=>g.items);
-  const extraTitle=(mainGroups.find(g=>g.h)||{}).h||'2. Ajoute tes extras';
+  const extraTitle=(mainGroups.find(g=>g.h)||{}).h||'2. Ajoute des extras';
   const exPhotoItems=mainItems.filter(it=>TV_PDJ_EXTRA_IMG[it[0]]);
   /* extras sans photo (colonne de droite) : classés du plus cher au moins cher, à prix égal l'ordre de la carte est gardé */
   const exPrix=it=>{const n=parseFloat(String(it[1]).replace(',','.'));return Number.isFinite(n)?n:0};
@@ -2442,8 +2472,8 @@ const tvPdjHtml=M=>{
     if(toks.length>1){
       const ic=k=>/mlewi/i.test(k)?'mlewi':/(œuf|oeuf)/i.test(k)?'oeuf':/fromage/i.test(k)?'fromage':/huile/i.test(k)?'huile':'';
       const opts=toks.map(t=>{const k=ic(t);return `<span class="tv-pdj-sup-opt">${k?`<img src="img/petit-dej/svg/new/${TV_SUP_ICO[k]}" alt="" loading="lazy">`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></span>`}).join('<i class="tv-pdj-sep" aria-hidden="true"></i>');
-      const pay=sko?'<span class="tv-ko">Épuisé</span>':`<span class="tv-pdj-sup-pay"><span class="tv-pdj-sup-title">Suppléments</span>${tvPrixHtml(sp)}<span class="tv-pdj-sup-colon" aria-hidden="true">:</span></span>`;
-      sup=`<div class="tv-pdj-sup" role="group" aria-label="${esc(supLabel)}"><div class="tv-pdj-sup-list">${pay}${opts}</div></div>`;
+      const pay=sko?'<span class="tv-ko">Épuisé</span>':`<span class="tv-pdj-sup-pay"><span class="tv-pdj-sup-title">En plus pour</span>${tvPrixHtml(sp)}<span class="tv-pdj-sup-choix">, au choix</span><span class="tv-pdj-sup-colon" aria-hidden="true">:</span></span>`;
+      sup=`<div class="tv-pdj-sup" role="group" aria-label="En plus pour ${esc(fp(sp))} DT au choix"><div class="tv-pdj-sup-list">${pay}${opts}</div></div>`;
     }else{
       sup=`<div class="tv-pdj-sup" role="group" aria-label="${esc(supLabel)}"><h4>${esc(supLabel)}</h4>${supItems.map(([n,p,d,,ko])=>`<span class="tv-pdj-sup-it${ko?' ko':''}"><span class="tv-nom"><b dir="auto">${esc(n)}</b>${d?`<small dir="auto">${esc(d)}</small>`:''}</span>${ko?'<span class="tv-ko">Épuisé</span>':tvPrixHtml(p)}</span>`).join('')}</div>`;
     }
@@ -2497,9 +2527,10 @@ const OFFRES_TV=[
 const tvCardImg=(img,cut)=>`<div class="tv-card-img${cut?' cut':''}"${cut&&(cut.sh||cut.sc)?` style="${cut.sh?`--sh-b:${cut.sh};`:''}${cut.sc?`--cut-sc:${cut.sc}`:''}"`:''}>${cut?`<img src="${esc(cut.src)}" alt="" data-tint-src="${esc(ph(img))}" loading="lazy">`:img?`<img src="${esc(ph(img))}" alt="" loading="lazy">`:'<span class="tv-lam" aria-hidden="true">Λ</span>'}</div>`;
 /* teinte de la carte : on lit la couleur dominante de la photo (petite toile 36×36) et on en tire un fond pastel doux,
    assez clair pour garder le texte lisible ; résultat mis en cache par image */
-const tvTintCache=new Map();
+const tvTintCache=new Map(),tvTintLoad=new Map();
+const tvTintKey=u=>{try{return new URL(u,location.href).href}catch(e){return String(u||'')}};
 const tvTintOf=im=>{
-  const url=im.currentSrc||im.src;if(!url)return '';
+  const url=tvTintKey(im.currentSrc||im.src);if(!url)return '';
   if(tvTintCache.has(url))return tvTintCache.get(url);
   let out='';
   try{
@@ -2532,13 +2563,38 @@ const tvTintOf=im=>{
   }catch(e){/* image distante sans CORS : on garde le fond par défaut */}
   tvTintCache.set(url,out);return out;
 };
+const tvTintFor=url=>{
+  const key=tvTintKey(url);if(!key)return Promise.resolve('');
+  if(tvTintCache.has(key))return Promise.resolve(tvTintCache.get(key));
+  if(tvTintLoad.has(key))return tvTintLoad.get(key);
+  const p=new Promise(res=>{
+    const tmp=new Image();
+    tmp.onload=()=>res(tvTintOf(tmp));
+    tmp.onerror=()=>{tvTintCache.set(key,'');res('')};
+    tmp.src=url;
+  }).then(t=>{tvTintLoad.delete(key);return t});
+  tvTintLoad.set(key,p);return p;
+};
 const tvTintSlides=root=>{if(!root)return;root.querySelectorAll('.tv-card').forEach(card=>{
   const im=card.querySelector('.tv-card-img img');if(!im)return;
   const apply=()=>{if(!im.naturalWidth)return;const t=tvTintOf(im);if(t)card.style.setProperty('--tint',t)};
   const ts=im.dataset.tintSrc;
-  if(ts){const tmp=new Image();tmp.onload=()=>{const t=tvTintOf(tmp);if(t)card.style.setProperty('--tint',t)};tmp.src=ts;return}
+  if(ts){
+    const key=tvTintKey(ts),c=tvTintCache.get(key);
+    if(c!==undefined){if(c)card.style.setProperty('--tint',c);return}
+    tvTintFor(ts).then(t=>{if(t)card.style.setProperty('--tint',t)});return;
+  }
   if(im.complete&&im.naturalWidth)apply();else im.addEventListener('load',apply,{once:true});
 })};
+/* précharge l'écran suivant : images rendues eager + décodées et teintes calculées avant qu'il n'entre */
+const tvWarmSlide=sl=>{
+  if(!sl||TVMODE!==1)return;
+  sl.querySelectorAll('img').forEach(im=>{
+    if(im.loading==='lazy')im.loading='eager';
+    if(im.dataset.tintSrc)tvTintFor(im.dataset.tintSrc);
+    if(im.decode)im.decode().catch(()=>{});
+  });
+};
 const tvAlignCols=root=>{if(!root||TVMODE!==1)return;
   root.querySelectorAll('.tv-up').forEach(el=>el.classList.remove('tv-up'));
   root.querySelectorAll('.tv-items h4').forEach(h=>h.style.removeProperty('--tv-hmb'));
@@ -2638,6 +2694,7 @@ const tvSlides1=()=>{const S=[];
   /* la carte, catégorie par catégorie */
   cats.filter(x=>!isKgo(x)).forEach(pushCat);
   if(!S.length)S.push({k:'vide',d:TVD,html:'<div class="tv-vide">La carte arrive…</div>'});
+  S.forEach(s=>{if(/^cat-/.test(s.k)&&!s.pdj)s.d=tvDurFor(s.html)});
   return S};
 
 /* ---- Mode TV 2 : la vitrine en images (?tv=2) ----
@@ -2734,7 +2791,7 @@ const tv2Slides=()=>{const S=[];
         <div class="t2-copy">
           <h2 dir="auto">${esc(o.t)}</h2>
           ${o.s?`<p class="t2-desc" dir="auto">${esc(o.s)}</p>`:''}
-          ${o.p?`<div class="t2-prixwrap"><span class="t2-prix">${prix?`${esc(prix[1])}<i>DT</i>`:esc(o.p)}</span>${kcal?`<span class="t2-kcal">≈ ${kcal} kcal</span>`:''}</div>`:''}
+          ${o.p?`<div class="t2-prixwrap"><span class="t2-prix">${prix?`${esc(prix[1])}<i>DT</i>`:esc(o.p)}</span>${kcal?`<span class="t2-kcal"><span class="t2-approx">≈</span> ${kcal} kcal</span>`:''}</div>`:''}
         </div>
         <figure class="t2-photo wide"><img src="${esc(tv2Img(o.img))}" alt="${esc(o.t)}" decoding="async" style="object-position:${tv2Pos(o.img)}"></figure>
       </div>`});
@@ -2758,7 +2815,7 @@ const tv2Slides=()=>{const S=[];
           <h2 dir="auto">${esc(it.title)}</h2>
           ${it.sub?`<span class="t2-sub" dir="auto">${esc(it.sub)}</span>`:''}
           ${it.desc?`<p class="t2-desc" dir="auto">${esc(it.desc)}</p>`:''}
-          <div class="t2-prixwrap"><span class="t2-prix">${it.from?'<small>dès</small> ':''}${esc(fp(it.p))}<i>DT</i></span>${tv2Kcal(it.img)?`<span class="t2-kcal">≈ ${tv2Kcal(it.img)} kcal</span>`:''}</div>
+          <div class="t2-prixwrap"><span class="t2-prix">${it.from?'<small>dès</small> ':''}${esc(fp(it.p))}<i>DT</i></span>${tv2Kcal(it.img)?`<span class="t2-kcal"><span class="t2-approx">≈</span> ${tv2Kcal(it.img)} kcal</span>`:''}</div>
         </div>
         <figure class="t2-photo${full?' wide':''}"><img src="${esc(tv2Img(it.img))}" alt="${esc(it.title)}" decoding="async" style="object-position:${tv2Pos(it.img)}"></figure>
       </div>`})});
@@ -2769,9 +2826,14 @@ const tvSlides=()=>TVMODE===2?tv2Slides():tvSlides1();
 const tvKey=k=>{const m=/^cat-(\d+)-/.exec(k);return m?'cat-'+m[1]:String(k).replace(/-\d+$/,'')};
 /* TV2 : famille d'écran (le flou ne sert qu'aux passages entre familles) */
 const tv2Fam=k=>k==='t2-intro'?'intro':/^t2-off-/.test(k)?'off':/^t2-cat-/.test(k)?'cat':/^t2-it-/.test(k)?'it':String(k);
-const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TVS.length)%TVS.length;
+const tvGo=(i,quiet,dirHint)=>{
+  if(!TVS.length)return;
+  const now=performance.now();
+  if(!quiet&&now<tvNavUntil)return;
+  const prev=tvi;tvi=(i%TVS.length+TVS.length)%TVS.length;
+  if(!quiet&&prev!==tvi)tvNavUntil=now+TV_MOVE_MS;
   /* Petit-déj réuni : le masque est levé dès que l'écran Petit-déj entre (et reste levé pendant qu'il sort),
-     pour que toute la colonne « Ajoute tes extras » glisse comme un seul bloc avec le reste de l'écran */
+     pour que toute la colonne « Ajoute des extras » glisse comme un seul bloc avec le reste de l'écran */
   const pdjSlide=TVMODE===1&&!!(TVS[tvi]&&TVS[tvi].pdj);
   const pdjPrev=TVMODE===1&&prev!==tvi&&!!(TVS[prev]&&TVS[prev].pdj);
   clearTimeout(tvPdjT);
@@ -2779,7 +2841,11 @@ const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TV
   else if(pdjPrev)tvPdjT=setTimeout(()=>TV.classList.remove('tv-pdj-on'),560);
   else TV.classList.remove('tv-pdj-on');
   const slides=[...TV.querySelectorAll('.tv-slide')],lams=[...TV.querySelectorAll('.tv-lams .tv-lam')],inc=slides[tvi],incL=lams[tvi];
-  const dir=(TVS.length>1&&tvi===(prev-1+TVS.length)%TVS.length)?'b':'f';
+  let dir=dirHint==='b'?'b':'f';
+  if(TVS.length>1&&prev!==tvi&&!dirHint){
+    const n=TVS.length,fwd=(tvi-prev+n)%n,back=(prev-tvi+n)%n;
+    dir=fwd<=back?'f':'b';
+  }
   const same=TVMODE===1&&prev!==tvi&&!!(TVS[prev]&&TVS[tvi])&&tvKey(TVS[prev].k)===tvKey(TVS[tvi].k);
   const blur=TVMODE===2&&prev!==tvi&&!!(TVS[prev]&&TVS[tvi])&&tv2Fam(TVS[prev].k)!==tv2Fam(TVS[tvi].k);
   const olds=slides.filter((el,j)=>j!==tvi&&el.classList.contains('on'));
@@ -2788,7 +2854,7 @@ const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TV
   olds.forEach(el=>el.classList.toggle('tv-same',same));
   const leave=el=>{
     el.classList.remove('on');el.classList.add('leaving');
-    const done=()=>{clearTimeout(el._t);el.removeEventListener('transitionend',te);el.classList.remove('leaving');el.classList.remove('tv-same');el.classList.remove('tv-blur')};
+    const done=()=>{clearTimeout(el._t);el.removeEventListener('transitionend',te);if(el.classList.contains('on'))return;el.classList.remove('leaving');el.classList.remove('tv-same');el.classList.remove('tv-blur')};
     const te=e=>{if(e.target!==el)return;if(e.propertyName==='transform'||(TVMODE===2&&e.propertyName==='opacity'))done()};
     el.addEventListener('transitionend',te);
     el._t=setTimeout(done,TVMODE===2?1100:700);
@@ -2811,7 +2877,7 @@ const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TV
     if(inc)inc.classList.add('on');if(!same&&incL)incL.classList.add('on');
     olds.forEach(leave);if(!same)oldsL.forEach(leave);
   }
-  if(TVMODE===1)tvTintSlides(inc);
+  if(TVMODE===1){tvTintSlides(inc);if(slides.length)tvWarmSlide(slides[(tvi+1)%slides.length])}
   const segs=TV.querySelectorAll('.tv-seg');
   segs.forEach((s,j)=>{s.classList.toggle('act',j===tvi);if(j!==tvi){const b=s.querySelector('i');if(b)b.style.animation='none'}});
   const bar=segs[tvi]&&segs[tvi].querySelector('i');
@@ -2839,7 +2905,10 @@ const tvGo=(i,quiet)=>{if(!TVS.length)return;const prev=tvi;tvi=(i%TVS.length+TV
   const c=TV.querySelector('.tv-count');if(c)c.textContent=(tvi+1)+' / '+TVS.length;
   if(TVMODE===1&&tvPause&&TVS[tvi]){try{localStorage.setItem(TV_FIXE_KEY,TVS[tvi].k)}catch(e){}}};
 let tvUiWake=null;
+const tvHoldSync=()=>{if(TV)TV.classList.toggle('tv-hold',tvHoverHold||document.hidden)};
 const tvPauseSet=(v,fromInit)=>{tvPause=v;TV.classList.toggle('pause',v);
+  if(!v)tvHoverHold=false;
+  tvHoldSync();
   const b=TV.querySelector('.tv-playbtn');
   if(b){const l=v?'Lecture':'Pause';b.setAttribute('aria-label',l);b.title=l+' (Espace)'}
   if(TVMODE===1&&!fromInit){try{if(v&&TVS[tvi])localStorage.setItem(TV_FIXE_KEY,TVS[tvi].k);else localStorage.removeItem(TV_FIXE_KEY)}catch(e){}}
@@ -2963,6 +3032,8 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
   if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;
   else fb.onclick=()=>tvFsToggle();
   tvFsSync();
+  document.addEventListener('visibilitychange',tvHoldSync);
+  tvHoldSync();
   let toolsT;
   const toolsHide=()=>{
     const tl=TV.querySelector('.tv-tools');
@@ -2994,14 +3065,19 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     addEventListener('keydown',tvUiShow);
     addEventListener('touchstart',tvUiShow,{passive:true});
     TV.addEventListener('focusin',e=>{if(e.target.closest('.tv-pied-main'))tvUiShow()});
+    const holdTargets=[TV.querySelector('.tv-playbtn'),TV.querySelector('.tv-tuiles')];
+    holdTargets.forEach(el=>{if(!el)return;
+      el.addEventListener('pointerenter',()=>{tvHoverHold=true;tvHoldSync()});
+      el.addEventListener('pointerleave',()=>{tvHoverHold=false;tvHoldSync()});
+    });
     tvUiShow();
   }
   TV.addEventListener('focusin',e=>{if(e.target.closest('.tv-tools'))toolsWake()});
-  TV.addEventListener('animationend',e=>{if(!tvPause&&(e.target.matches('.tv-seg.act i')||e.target.matches('.tv-timer i.act')))tvGo(tvi+1)});
+  TV.addEventListener('animationend',e=>{if(!tvPause&&!TV.classList.contains('tv-hold')&&(e.target.matches('.tv-seg.act i')||e.target.matches('.tv-timer i.act')))tvGo(tvi+1,false,'f')});
   TV.addEventListener('click',e=>{if(e.target.closest('.tv-pip-set')||e.target.closest('.tv-tools'))return;
     if(tv2&&e.target.closest('.tv-marque')){clearTimeout(pipClickT);pipClickT=setTimeout(()=>pipClicks=0,1500);
       if(++pipClicks>=5){pipClicks=0;clearTimeout(pipClickT);tv2PipOpen&&tv2PipOpen()}return}
-    if(e.target.closest('.tv-playbtn')){tvPauseSet(!tvPause);return}const b=e.target.closest('.tv-tuile');if(b){tvGo(+b.dataset.i||0);return}if(e.target.closest('.tv-pause'))return;const r=TV.getBoundingClientRect();tvGo(tvi+(e.clientX-r.left<r.width/2?-1:1))});
+    if(e.target.closest('.tv-playbtn')){tvPauseSet(!tvPause);return}const b=e.target.closest('.tv-tuile');if(b){tvGo(+b.dataset.i||0);return}if(e.target.closest('.tv-pause'))return;const r=TV.getBoundingClientRect(),next=e.clientX-r.left>=r.width/2;tvGo(tvi+(next?1:-1),false,next?'f':'b')});
   addEventListener('keydown',e=>{
     if(!tvOn)return;
     if(e.target.closest&&e.target.closest('.tv-pip-set')){if(e.key==='Escape'){e.preventDefault();tv2PipClose&&tv2PipClose()}return}
@@ -3009,8 +3085,8 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
     const k=e.key;
     if(tv2&&(k==='m'||k==='M')){e.preventDefault();tv2PipOpen&&tv2PipOpen();return}
     if(tv2&&(k==='v'||k==='V')){e.preventDefault();vidToggle();return}
-    if(['ArrowRight','ArrowDown','PageDown','Enter','MediaTrackNext'].includes(k)){e.preventDefault();tvGo(tvi+1)}
-    else if(['ArrowLeft','ArrowUp','PageUp','MediaTrackPrevious'].includes(k)){e.preventDefault();tvGo(tvi-1)}
+    if(['ArrowRight','ArrowDown','PageDown','Enter','MediaTrackNext'].includes(k)){e.preventDefault();tvGo(tvi+1,false,'f')}
+    else if(['ArrowLeft','ArrowUp','PageUp','MediaTrackPrevious'].includes(k)){e.preventDefault();tvGo(tvi-1,false,'b')}
     else if(k===' '||k==='p'||k==='P'||k==='MediaPlayPause'){e.preventDefault();tvPauseSet(!tvPause)}
     else if(k==='f'||k==='F'){e.preventDefault();tvFsToggle()}});
   tvTick();setInterval(tvTick,1000);
