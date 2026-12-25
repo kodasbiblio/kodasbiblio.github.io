@@ -1076,52 +1076,52 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-cards{--cut-sc:1}
 /* Petit-déj (?tv=1) : duos sur toute la largeur (3 × 2), puis extras en dessous : 4 extras en photo (2 × 2) à gauche et les extras sans photo en face à droite.
    --u suit la largeur, mais plafonne sur les fenêtres plus larges que le 16:9 pour que le bloc tienne toujours en hauteur */
-.tv-pdj-screen{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:-3vh}
+.tv-pdj-screen{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
 .tv-pdj-tt{gap:calc(.55 * var(--u))}
 #tv:not(.tv2) .tv-pdj-head{min-height:0;margin-bottom:var(--tv-pdj-mb,7vh)}
-.tv-pdj-screen h4{margin:0 0 calc(.55 * var(--u));display:flex;align-items:center;gap:calc(.6 * var(--u));font:800 calc(1.05 * var(--u)) / 1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-j)}
-.tv-pdj-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:calc(1.24 * var(--u));height:calc(1.24 * var(--u));box-sizing:border-box;border:calc(.08 * var(--u)) solid currentColor;border-radius:50%;font:800 calc(.92 * var(--u)) / 1 var(--texte);letter-spacing:0;text-transform:none;color:var(--tv-jc)}
+.tv-pdj-screen h4{margin:0 0 calc(.5 * var(--u));display:flex;align-items:center;gap:calc(.6 * var(--u));font:800 calc(1.12 * var(--u)) / 1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-j)}
+.tv-pdj-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:calc(1.34 * var(--u));height:calc(1.34 * var(--u));box-sizing:border-box;border:calc(.09 * var(--u)) solid currentColor;border-radius:50%;font:800 calc(.96 * var(--u)) / 1 var(--texte);letter-spacing:0;text-transform:none;color:var(--tv-jc)}
 .tv-pdj-duos{flex:none;min-width:0;min-height:0;display:flex;flex-direction:column}
 .tv-pdj-cards{flex:none;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:calc(.8 * var(--u)) calc(1.15 * var(--u))}
 .tv-pdj-screen .tv-card{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0}
-.tv-pdj-screen .tv-card.cut .tv-card-img{flex:0 0 auto;width:100%;height:calc(8 * var(--u))}
-.tv-pdj-screen .tv-card-txt{flex:0 0 auto;flex-direction:row;align-items:baseline;justify-content:space-between;text-align:left;gap:calc(.5 * var(--u));padding:calc(.31 * var(--u)) calc(.35 * var(--u)) 0}
+.tv-pdj-screen .tv-card.cut .tv-card-img{flex:0 0 auto;width:100%;height:calc(6.8 * var(--u))}
+.tv-pdj-screen .tv-card-txt{flex:0 0 auto;flex-direction:row;align-items:baseline;justify-content:space-between;text-align:left;gap:calc(.5 * var(--u));padding:calc(.25 * var(--u)) calc(.35 * var(--u)) 0}
 .tv-pdj-screen .tv-pdj-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(.06 * var(--u))}
-.tv-pdj-screen .tv-card b{font-size:calc(1.38 * var(--u));line-height:1.16}
+.tv-pdj-screen .tv-card b{font-size:calc(1.62 * var(--u));line-height:1.16}
 .tv-pdj-screen .tv-card .tv-pdj-title{display:block;flex:none;width:100%;padding:0;text-align:left}
-.tv-pdj-screen .tv-card p{flex:none;min-width:0;font-size:calc(.95 * var(--u));line-height:1.26;white-space:normal;text-align:left}
-.tv-pdj-screen .tv-card .tv-prix{flex:none;font-size:calc(1.55 * var(--u));margin-top:0}
+.tv-pdj-screen .tv-card p{flex:none;min-width:0;font-size:calc(1.12 * var(--u));line-height:1.15;white-space:normal;text-align:left}
+.tv-pdj-screen .tv-card .tv-prix{flex:none;font-size:calc(1.8 * var(--u));margin-top:0}
 /* prix et calories estimées empilés : chiffre des calories comme le prix, unité « kcal » comme la devise « DT » */
 .tv-pdj-pay{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:calc(.12 * var(--u));text-align:right}
 .tv-pdj-pay .tv-prix{margin-top:0}
 /* chiffre des calories plus discret que le prix et le nom ; l'unité « kcal » garde la taille de la devise */
-.tv-pdj-pay .tv-prix.tv-pdj-kcal{font-size:calc(1.1 * var(--u));line-height:1.15}
+.tv-pdj-pay .tv-prix.tv-pdj-kcal{font-size:calc(1.28 * var(--u));line-height:1.15}
 .tv-pdj-pay .tv-prix i{display:inline-block;width:1.6em;text-align:left}
-.tv-pdj-pay .tv-pdj-kcal i{font-size:calc(.8 * var(--u));width:auto}
+.tv-pdj-pay .tv-pdj-kcal i{font-size:calc(.92 * var(--u));width:auto}
 .tv-pdj-pay .tv-pdj-approx{font-size:.68em;opacity:.5;margin-right:.12em;vertical-align:.08em}
 /* ombre de contact des 6 duos : même recette que « Nos suggestions », carte sans découpe pour que le flou ne soit jamais coupé */
 .tv-card.cut.tv-pdj{overflow:visible}
 .tv-pdj .tv-card-img.cut::after{left:8%;width:84%;bottom:2%;height:9%;filter:blur(calc(.36 * var(--u)));background:radial-gradient(ellipse at center,rgba(58,44,26,.3) 0%,rgba(58,44,26,.14) 46%,transparent 74%)}
-.tv-pdj-extras{flex:none;min-width:0;min-height:0;display:flex;flex-direction:column;margin-top:calc(3 * var(--u));margin-bottom:calc(.6 * var(--u))}
+.tv-pdj-extras{flex:none;min-width:0;min-height:0;display:flex;flex-direction:column;margin-top:calc(1.2 * var(--u));margin-bottom:calc(.6 * var(--u))}
 .tv-pdj-exbody{flex:none;min-height:0;display:grid;grid-template-columns:minmax(0,73fr) minmax(0,27fr);column-gap:0;align-items:stretch}
 .tv-pdj-exphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,auto);gap:calc(.35 * var(--u));min-width:0;min-height:0;padding-right:0;align-items:start}
 .tv-pdj-exphoto{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;min-height:0;height:auto;border-radius:0;overflow:visible;background:none}
 .tv-pdj-exphoto.ko{opacity:.42}
-.tv-pdj-eximg{position:relative;flex:none;width:100%;height:calc(9.4 * var(--u));border-radius:0;overflow:hidden;background:radial-gradient(circle at 50% 42%,#356b53,#183629)}
+.tv-pdj-eximg{position:relative;flex:none;width:100%;height:calc(8.2 * var(--u));border-radius:0;overflow:hidden;background:radial-gradient(circle at 50% 42%,#356b53,#183629)}
 .tv-pdj-eximg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(1.06) saturate(1.04)}
 .tv-pdj-exinfo{position:static;min-width:0;display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:calc(.5 * var(--u));padding:calc(.25 * var(--u)) calc(.1 * var(--u)) 0;background:none;text-shadow:none}
 .tv-pdj-excol{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(.06 * var(--u))}
-.tv-pdj-excol b{display:block;min-width:0;font:800 calc(1.3 * var(--u)) / 1.16 var(--titre);color:var(--tv-c);letter-spacing:-.01em;text-align:left;unicode-bidi:plaintext}
-.tv-pdj-excol small{display:block;font:500 calc(.86 * var(--u)) / 1.26 var(--texte);color:var(--tv-doux);unicode-bidi:plaintext}
-.tv-pdj-exinfo .tv-prix{flex:none;font:700 calc(1.5 * var(--u)) / 1.1 var(--titre);color:var(--tv-c);font-variant-numeric:tabular-nums}
+.tv-pdj-excol b{display:block;min-width:0;font:800 calc(1.52 * var(--u)) / 1.16 var(--titre);color:var(--tv-c);letter-spacing:-.01em;text-align:left;unicode-bidi:plaintext}
+.tv-pdj-excol small{display:block;font:500 calc(1.02 * var(--u)) / 1.15 var(--texte);color:var(--tv-doux);unicode-bidi:plaintext}
+.tv-pdj-exinfo .tv-prix{flex:none;font:700 calc(1.75 * var(--u)) / 1.1 var(--titre);color:var(--tv-c);font-variant-numeric:tabular-nums}
 .tv-pdj-exlist{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding-left:calc(1.2 * var(--u))}
 .tv-pdj-exlist .tv-it{padding:calc(.18 * var(--u)) 0;gap:calc(1.2 * var(--u))}
-.tv-pdj-exlist .tv-it .tv-nom b{font-size:calc(1.45 * var(--u));line-height:1.16}
-.tv-pdj-exlist .tv-it .tv-nom small{font-size:calc(1.05 * var(--u));line-height:1.26}
-.tv-pdj-exlist .tv-it .tv-prix{font-size:calc(1.55 * var(--u))}
+.tv-pdj-exlist .tv-it .tv-nom b{font-size:calc(1.68 * var(--u));line-height:1.16}
+.tv-pdj-exlist .tv-it .tv-nom small{font-size:calc(1.2 * var(--u));line-height:1.26}
+.tv-pdj-exlist .tv-it .tv-prix{font-size:calc(1.8 * var(--u))}
 .tv-pdj-sup{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:calc(1 * var(--u));margin-top:auto;padding-top:calc(.4 * var(--u));margin-right:calc(19 * var(--u));white-space:nowrap;transform:translateY(calc(.4 * var(--u)))}
 .tv-pdj-sup-list{flex:none;display:flex;align-items:center;gap:calc(1.6 * var(--u))}
-.tv-pdj-sup-opt{display:inline-flex;align-items:center;gap:calc(.55 * var(--u));font:400 calc(1.14 * var(--u)) / 1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
+.tv-pdj-sup-opt{display:inline-flex;align-items:center;gap:calc(.55 * var(--u));font:400 calc(1.28 * var(--u)) / 1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
 .tv-pdj-sup-opt svg{flex:none;width:calc(2.15 * var(--u));height:calc(2.15 * var(--u));color:#d9a520;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .tv-pdj-sup-opt img{flex:none;display:block;width:calc(2.15 * var(--u));height:calc(2.15 * var(--u));object-fit:contain}
 .tv-pdj-sup-opt svg .sf{fill:#fdf5e4}
@@ -1129,16 +1129,16 @@ html[data-tv] #tv{display:flex;position:fixed;inset:0;z-index:1000;flex-directio
 .tv-pdj-sup-opt svg .sd{fill:#dfa93d;stroke:none}
 .tv-pdj-sep{flex:none;width:max(1px,calc(.05 * var(--u)));height:calc(1.4 * var(--u));border-radius:99px;background:var(--tv-jc);opacity:.45}
 .tv-pdj-sup-pay{display:inline-flex;align-items:baseline;gap:calc(.55 * var(--u))}
-.tv-pdj-sup-title,.tv-pdj-sup-choix{font:800 calc(1.05 * var(--u)) / 1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
+.tv-pdj-sup-title,.tv-pdj-sup-choix{font:800 calc(1.18 * var(--u)) / 1.2 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
 .tv-pdj-sup-choix{margin-left:calc(-.55 * var(--u))}
-.tv-pdj-sup-colon{margin-left:calc(-.38 * var(--u));font:700 calc(1.28 * var(--u)) / 1.1 var(--titre);color:var(--tv-c)}
-.tv-pdj-sup-pay .tv-prix{font:700 calc(1.28 * var(--u)) / 1.1 var(--titre);color:var(--tv-c)}
-.tv-pdj-sup h4{margin:0;font-size:calc(.9 * var(--u));letter-spacing:.14em}
+.tv-pdj-sup-colon{margin-left:calc(-.38 * var(--u));font:700 calc(1.42 * var(--u)) / 1.1 var(--titre);color:var(--tv-c)}
+.tv-pdj-sup-pay .tv-prix{font:700 calc(1.42 * var(--u)) / 1.1 var(--titre);color:var(--tv-c)}
+.tv-pdj-sup h4{margin:0;font-size:calc(1 * var(--u));letter-spacing:.14em}
 .tv-pdj-sup-it{display:inline-flex;align-items:baseline;gap:calc(1.2 * var(--u))}
 .tv-pdj-sup-it .tv-nom{display:inline-flex;align-items:baseline;gap:calc(.7 * var(--u))}
-.tv-pdj-sup-it .tv-nom b{font:500 calc(1.22 * var(--u)) / 1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
-.tv-pdj-sup-it .tv-nom small{font:500 calc(.85 * var(--u)) / 1.2 var(--texte);color:var(--tv-doux)}
-.tv-pdj-sup-it .tv-prix{font-size:calc(1.3 * var(--u))}
+.tv-pdj-sup-it .tv-nom b{font:500 calc(1.36 * var(--u)) / 1.15 var(--texte);color:var(--tv-blanc);letter-spacing:-.005em}
+.tv-pdj-sup-it .tv-nom small{font:500 calc(.96 * var(--u)) / 1.2 var(--texte);color:var(--tv-doux)}
+.tv-pdj-sup-it .tv-prix{font-size:calc(1.45 * var(--u))}
 .tv-card small{font:800 .78vw/1.25 var(--texte);letter-spacing:.13em;text-transform:uppercase;color:var(--tv-jc)}
 .tv-card b{font:800 1.5vw/1.16 var(--titre);color:var(--tv-c);letter-spacing:-.01em}
 .tv-card .tv-prix{display:block;margin-top:0;font:700 1.55vw/1.15 var(--titre);color:var(--tv-c)}
@@ -2987,7 +2987,7 @@ if(document.documentElement.hasAttribute('data-tv')&&TV){
       </div>
     </div>
     <div class="tv-scene"><div class="tv-lams" aria-hidden="true"></div><div class="tv-slides"></div></div>
-    <div class="tv-pied tv-pied-tuiles"><div class="tv-pied-main"><button type="button" class="tv-playbtn" aria-label="Pause" title="Pause (Espace)"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6.1v11.8l9.2-5.9z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="4.8" width="4" height="14.4" rx="2" fill="currentColor"/><rect x="13.8" y="4.8" width="4" height="14.4" rx="2" fill="currentColor"/></svg></button><div class="tv-tuiles" aria-hidden="true"></div><p class="tv-citation" aria-hidden="true"><span class="tv-cit-in"><span class="tv-cit-ar" lang="ar" dir="rtl">هنا الفن حتى لا تقتلنا الحقيقة</span></span></p><p class="tv-scan">Scanne pour voir le menu sur ton téléphone<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5H6v9H2.5zM6 10.5l3.6-3.8c1.3-1.2 3.1 0 2.2 1.5L10.5 10.5H20a1.5 1.5 0 0 1 0 3h-6.5H14a1.25 1.25 0 0 1 0 2.5h-.8a1.25 1.25 0 0 1 0 2.5H9.5c-1.3 0-2.3-.5-3.5-1"></path></svg></p></div><div class="tv-droite">${qr}<div class="tv-heure"><b>--:--</b><span class="tv-hr" aria-hidden="true"></span><small></small></div></div></div>
+    <div class="tv-pied tv-pied-tuiles"><div class="tv-pied-main"><button type="button" class="tv-playbtn" aria-label="Pause" title="Pause (Espace)"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 8.3v7.4q0 2.2 1.852 1.012l5.496-3.522q1.852-1.188 0-2.378l-5.496-3.522Q8.6 6.1 8.6 8.3z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="4.8" width="4" height="14.4" rx="2" fill="currentColor"/><rect x="13.8" y="4.8" width="4" height="14.4" rx="2" fill="currentColor"/></svg></button><div class="tv-tuiles" aria-hidden="true"></div><p class="tv-citation" aria-hidden="true"><span class="tv-cit-in"><span class="tv-cit-ar" lang="ar" dir="rtl">هنا الفن حتى لا تقتلنا الحقيقة</span></span></p><p class="tv-scan">Scanne pour voir le menu sur ton téléphone<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5H6v9H2.5zM6 10.5l3.6-3.8c1.3-1.2 3.1 0 2.2 1.5L10.5 10.5H20a1.5 1.5 0 0 1 0 3h-6.5H14a1.25 1.25 0 0 1 0 2.5h-.8a1.25 1.25 0 0 1 0 2.5H9.5c-1.3 0-2.3-.5-3.5-1"></path></svg></p></div><div class="tv-droite">${qr}<div class="tv-heure"><b>--:--</b><span class="tv-hr" aria-hidden="true"></span><small></small></div></div></div>
     <span class="tv-timer" aria-hidden="true"><i></i></span>`;
   tvBuilt=true;
   let tv2PipOpen=null,tv2PipClose=null,pipClicks=0,pipClickT=0;
